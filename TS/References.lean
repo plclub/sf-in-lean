@@ -2972,6 +2972,392 @@ theorem factorial_4 : ∃ (ρ : Store), <{ factorial 4 }> / [] ⟶* .const 24 / 
 end RefsAndNontermination
 ```
 
+# References and Subtyping
+
+:::terse
+How does subtyping interact with mutable references? Making `Ref`
+covariant, the way the result of an arrow type is, turns out to be
+unsound: it lets a write through one view of a location violate
+what another view assumes about its contents.
+:::
+
+::::full
+How do references fit in a type system with {ref "Sub"}[Subtyping], as
+is commonly used in object-oriented languages?
+::::
+
+## Recalling Subtyping
+
+::::full
+Recall the grammar of types `τ`, so far built from `Nat`, `Unit`,
+arrow types, and reference types. We extend it with one more base
+type, `⊤`, the maximum element of the subtype relation:
+::::
+
+```bnf
+τ ::= "..." ("other forms unchanged")
+    | "⊤" ;
+```
+
+::::full
+Recall (from {ref "Sub"}[Subtyping]) the subsumption rule, which lets a
+term be used at a supertype of its derived type:
+::::
+
+```display +centered
+Γ ⊢ t₁ ⦂ τ₁
+ τ₁ <: τ₂
+-----------  (sub)
+Γ ⊢ t₁ ⦂ τ₂
+```
+
+::::full
+Also recall the subtyping rules for these types `τ`: reflexivity and
+transitivity, the rule for `⊤`, and the rule for arrow types, which is
+contravariant in the argument type and covariant in the result type.
+::::
+
+```display +centered
+      σ <: υ
+      υ <: τ
+      ------        (trans)
+      σ <: τ
+
+      ------        (refl)
+      τ <: τ
+
+      ------        (⊤)
+      σ <: ⊤
+
+     τ₁ <: σ₁
+     σ₂ <: τ₂
+------------------  (arrow)
+σ₁ → σ₂ <: τ₁ → τ₂
+```
+
+## Subtyping Reference Types
+
+What should the subtyping rule for `Ref τ` be? A good guess
+is to treat `Ref` covariantly.
+
+```display +centered
+    τ <: τ'
+---------------  (ref_co_wrong)
+Ref τ <: Ref τ'
+```
+
+::::full
+That is, one reference type is a subtype of another if the types of
+their contents are subtypes. Intuitive as it seems, this rule
+unsound. To see why, consider the following function, which has type
+`Ref ⊤ → ⊤ → Unit`.
+::::
+
+```display
+λx:Ref ⊤. λy:⊤. x := y
+```
+
+::::full
+Now consider a program that uses the function:
+::::
+
+```display
+let f:Ref ⊤ → ⊤ → Unit = λx:Ref ⊤. λy:⊤. x := y in
+let x:Ref (Unit → Unit) = ref (λx:Unit. x) in
+f x 1
+```
+
+::::terse
+This program typechecks and behaves safely, evaluating to `Unit`.
+What about the following program?
+::::
+
+::::full
+This program typechecks. The term `ref (λx:Unit. x)` has
+type `Ref (Unit → Unit)`, and rule `ref_co_wrong` lets us treat that as a subtype
+of `Ref ⊤`, so the call `f x` is well typed. While the program evaluates
+safely (producing a unit value), it seems fishy: we initialized the reference
+with a function, but then assigned to it a number. Could this go wrong?
+Yes, it can, as we can see by extending the program:
+::::
+
+```display
+let f:Ref ⊤ → ⊤ → Unit = λx:Ref ⊤. λy:⊤. x := y in
+let x:Ref (Unit → Unit) = ref (λx:Unit. x) in
+f x 1;
+!x ()
+```
+
+::::full
+This program also typechecks: variable `x` has type `Ref (Unit →
+Unit)`, so `!x` is a function that takes a `Unit`, and thus `!x ()`
+typechecks, and the whole program has type `Unit`. But the program
+will get stuck when evaluated, because the value in the location
+pointed to by `x` is the number `1`, not a function, as a result of
+the assignment on the line above!
+
+What happened?
+
+A good way to think about it is that the rule `(ref_co_wrong)`
+is only sound in contexts in which the location is
+_read_. It is safe to dereference a location of type `Ref Nat` in a
+context expecting a `Ref ⊤`, because dereferencing the storage
+produces a `Nat`, which (by subtyping) can be used wherever a `⊤` is
+needed. What happened in our example is that we applied this rule in a
+context where the location is _written_. The assignment can
+violate the assumptions made about the type of the same location at other
+places in the typing derivation: one point in the derivation treats the
+location's type as `Ref Nat <: Ref ⊤` (the call to `f x 1`), but
+another treats it as `Ref (Nat → Nat) <: Ref ⊤`. The problem is that
+`f` acts on its assumption and writes the contents of the location,
+which then breaks the assumption made at the other program point.
+::::
+
+## An Invariant Rule
+
+The solution is to change the subtyping rule for references to be
+_invariant_:
+
+```display +centered
+    τ₁ = τ₂
+----------------  (ref)
+Ref τ₁ <: Ref τ₂
+```
+
+::::terse
+This rule prevents our problematic program, but prevents some safe programs
+like `(λx:Ref ⊤. !x) (ref 1)`.
+::::
+
+::::full
+This rule prevents our problematic program from typechecking.
+
+It also prevents some safe programs. For example, we can no longer
+typecheck the safe program `(λx:Ref ⊤. !x) (ref 1)`, because `Ref Nat`
+is not a subtype of `Ref ⊤`.
+::::
+
+## Read-Only References
+
+We can add back a bit of generality by introducing another type for
+_read-only_ references, which we write `RefRO τ`.
+
+Supporting it takes three changes to the system.
+
+::::full
+First, change the typing rule for `!t` to require `t` to have type
+`RefRO τ` instead of `Ref τ`. The other reference typing rules are
+unchanged.
+::::
+
+```display +centered
+Γ ⊢ t₁ ⦂ RefRO τ₁
+-----------------  (derefRO)
+Γ ⊢ !t₁ ⦂ τ₁
+```
+
+::::full
+Second, add a subtyping rule that says every reference is also
+a read-only reference.
+::::
+
+```display +centered
+----------------  (refRO_of_ref)
+Ref τ <: RefRO τ
+```
+
+::::full
+Third, add a subtyping rule making `RefRO` covariant, since a
+read-only reference is only ever read from.
+::::
+
+```display +centered
+      τ₁ <: τ₂
+--------------------  (refRO)
+RefRO τ₁ <: RefRO τ₂
+```
+
+The earlier safe program typechecks: we read through a `RefRO ⊤`
+instead of a `Ref ⊤`:
+
+```display
+(λx:RefRO ⊤. !x) (ref 1)
+```
+
+::::full
+The argument `ref 1` has type `Ref Nat`; rule `refRO_of_ref` gives `Ref
+Nat <: RefRO Nat`, and rule `refRO` together with transitivity gives
+`RefRO Nat <: RefRO ⊤`, so the application typechecks by subsumption.
+The body `!x` then typechecks by the new `derefRO` rule.
+::::
+
+:::::full
+::::exercise (rating := 2) (name := "refro_soundness_informal") (optional := true) (manual := true)
+Give an informal argument for why the extension with `RefRO` is
+sound. What invariant on the store typing is needed for `Progress`,
+and must be preserved by `Preservation`?
+
+:::solution
+The store-typing invariant does not need to change at all. Recall
+that a store `ρ` is well typed with respect to a store typing `δ` —
+written `δ ⊢ ρ` — when every location `l` satisfies
+`∅ / δ ⊢ ρ[l] ⦂ δ[l]` under the (now subtyping-enriched) typing
+relation `⊢`. Because `⊢` already includes the rule of subsumption,
+this already says that `ρ[l]` has *at least* type `δ[l]` — exactly
+the same definition used before subtyping was added.
+
+`progress` only needs `δ ⊢ ρ` to guarantee that whenever a derivation
+bottoms out at `loc l`, `l` is actually a valid index into `ρ`, so
+that `!(loc l)` and `loc l := v` can always take a step. Adding
+`RefRO` does not change which terms elaborate to a `loc l` in the
+first place, so this part of the argument is untouched.
+
+Preservation is where the real argument is needed, for the new
+`derefRO` case. Any derivation of `t ⦂ RefRO τ` for a `t` that reduces
+to `loc l` must, by induction on the derivation, bottom out at
+`loc l ⦂ Ref δ[l]` — the only rule that directly types a location —
+followed by `refRO_of_ref` and then some number of `refRO`/`trans`
+steps. Each `refRO` step only *widens* the type, so the net effect is
+`δ[l] <: τ`. Since `ρ` is well typed, `ρ[l]` has type `δ[l]`, and
+`δ[l] <: τ` lets subsumption give `ρ[l]` type `τ` as well — exactly
+what `derefRO` needs. Because `Ref` itself stays invariant, the
+`assign` case is untouched: whatever is written at `loc l` still has
+(exactly) type `δ[l]`, so `δ ⊢ ρ` continues to hold after the step.
+:::
+
+:::grade
+`GRADE_MANUAL 2: refro_soundness_informal`
+:::
+::::
+:::::
+
+:::::full
+::::exercise (rating := 3) (name := "refwo_design") (optional := true) (manual := true)
+Suppose we added a dual, _write-only_ reference type, `RefWO τ`,
+which permits assignment but not dereference.
+
+1. What should the subtyping rule for `RefWO` itself be?
+2. What should the subtyping rule relating `Ref` and `RefWO` be, and
+   how does the typing rule for assignment need to change?
+3. Give an example program that typechecks using these new rules but
+   would not typecheck without them.
+4. Give an informal argument for why these new rules are sound.
+
+:::solution
+1. A write-only reference is used only to accept values, so it should
+   be _contravariant_: a reference that accepts at least `τ₁`-typed
+   writes can safely be treated as one that only ever accepts
+   narrower `τ₂`-typed writes, whenever `τ₂ <: τ₁`.
+
+```display +centered
+      τ₂ <: τ₁
+--------------------  (refWO)
+RefWO τ₁ <: RefWO τ₂
+```
+
+2. Every reference is in particular a write-only reference:
+
+```display +centered
+----------------  (refWO_of_ref)
+Ref τ <: RefWO τ
+```
+
+   The typing rule for assignment changes to require `t₁` to have
+   type `RefWO τ₂` instead of `Ref τ₂` (mirroring how `!t` came to
+   require `RefRO τ`):
+
+```display +centered
+Γ ⊢ t₁ ⦂ RefWO τ₂
+Γ ⊢ t₂ ⦂ τ₂
+-------------------  (assignWO)
+Γ ⊢ t₁ := t₂ ⦂ Unit
+```
+
+3. Without `RefWO`, the only way to type an assignment is to use a
+   reference's exact `Ref` type. With `RefWO` it is more expressive.
+   For example:
+
+```display
+let f:RefWO Nat → Unit = λx:RefWO Nat. x := 5 in
+let r:Ref ⊤ = ref (λz:Unit. z) in
+f r
+```
+
+   Typing `r`'s initial value `λz:Unit. z` at `⊤` (by subsumption,
+   since `Unit → Unit <: ⊤`) before applying the `ref` rule gives
+   `r ⦂ Ref ⊤`. Then `Ref ⊤ <: RefWO ⊤` by `refWO_of_ref`, and
+   `RefWO ⊤ <: RefWO Nat` by `refWO` (since `Nat <: ⊤`), so `r`
+   typechecks as `f`'s argument, and the function writes
+   `5` into the location. This call would not have been allowed
+   before, i.e., in which `f` is typed as `Ref Nat → Unit`, the
+   invariant (ref) rule would _not_ allow `Ref ⊤ <: Ref Nat`.
+
+   What stops us from also reading back through `r`, after the assignment
+   by `f`, and hitting the same problem as before?
+   `r` has one static type fixed when it was constructed — individual occurrences
+   may raise that type further by subsumption, but none can recover a narrower type
+   like `Ref (Nat → Nat)`. This means we cannot typecheck the problematic
+   program, slightly adjusted to add the `RefWO` type:
+
+```display
+let f:RefWO Nat → Unit = λx:RefWO Nat. x := 5 in
+let r:Ref ⊤ = ref (λz:Unit. z) in
+f r;
+!r ()
+```
+
+   For `!r ()` to typecheck, `r` would need some type
+   `RefRO (τ' → τ'')`. But the only type reachable from `r`'s fixed
+   `Ref ⊤` is `RefRO ⊤` (via `refRO_of_ref`), and `⊤` is not a
+   subtype of any arrow type, so no `refRO` step can narrow it to one.
+   The capability that let us write through `r` and a function-typed
+   read of `r` are mutually exclusive in the same scope.
+
+4. The argument mirrors the one for `RefRO`. Following any derivation
+   of `t ⦂ RefWO τ` for a `t` reducing to `loc l` back to the `loc`
+   rule, through `refWO_of_ref` and any number of `refWO`/`trans`
+   steps, each `refWO` step only *narrows* the type, so the net effect
+   is `τ <: δ[l]`. When `assignWO` is then used to write a
+   `τ₂`-typed value with `τ₂ <: τ`, transitivity gives `τ₂ <: δ[l]`,
+   so by subsumption the value written also has type `δ[l]` — exactly
+   what `δ ⊢ ρ` requires at `l` after the step. Since `Ref` is
+   unchanged and still invariant, a location's *declared* type `δ[l]`
+   is never altered, only the type of the (always compatible) value
+   stored there, so `δ ⊢ ρ` is preserved exactly as before.
+:::
+
+:::grade
+`GRADE_MANUAL 3: refwo_design`
+:::
+::::
+:::::
+
+## A Bit of History
+
+::::full
+The challenge of subtyping mutable locations has an interesting
+history. Early versions of the object-oriented programming language
+Eiffel had the incorrect, covariant subtyping rule for references
+(among {citet Bib.cook1989}[other subtyping errors]).
+::::
+
+The Java programming language employs the unsound rule as applied to
+arrays of reference type:
+
+```display +centered
+      τ₁ <: τ₂
+--------------------  (array)
+Array τ₁ <: Array τ₂
+```
+
+It addresses the unsoundness by inserting a dynamic check: the
+declared type of the contents of an array is included in its run-time
+representation, and any attempted run-time assignment to the array
+that is not a subtype of this type (as would be the case in our
+problematic example above) is rejected, resulting in a thrown
+exception. This approach makes the type system simpler, but at the
+cost of run-time overhead and the need to handle failures.
+
 # Additional Exercises
 
 :::suppressPreviousHeaderWhenTerse
