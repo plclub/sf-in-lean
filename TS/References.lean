@@ -3366,7 +3366,7 @@ stored there, so `δ ⊢ ρ` is preserved exactly as before.
 The challenge of subtyping mutable locations has an interesting
 history. Early versions of the object-oriented programming language
 Eiffel had the incorrect, covariant subtyping rule for references
-(among {citet Bib.cook1989}[other subtyping errors]).
+(among other subtyping errors; see {citet Bib.cook1989}[]).
 ::::
 
 The Java programming language employs the unsound rule as applied to
