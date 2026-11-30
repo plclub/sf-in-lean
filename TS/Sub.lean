@@ -862,9 +862,9 @@ answer. (`A` here and below represents an arbitrary base type.)
 
 ```display
 ∀ τ,
-     ~(τ = Bool ∨ ∃ n, τ = A) →
+     ¬(τ = Bool ∨ τ = A) →
      ∃ σ,
-        σ <: τ  ∧  σ <> τ
+        σ <: τ  ∧  σ ≠ τ
 ```
 
 :::solution
