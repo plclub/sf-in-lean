@@ -1542,7 +1542,7 @@ theorem append_nil (l : NatList) :
 
 ```lean
 theorem reverse_append (l₁ l₂ : NatList) :
-   (l₁ ++ l₂).reverse = l₂.reverse ++ l₁.reverse := by
+    (l₁ ++ l₂).reverse = l₂.reverse ++ l₁.reverse := by
   solution!
     induction l₁ with
     | nil => rw [nil_append, reverse_nil, append_nil]
