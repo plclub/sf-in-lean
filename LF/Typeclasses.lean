@@ -379,8 +379,12 @@ a hand-written `DefaultValue` instance earlier.
 If you prefer a specific instance you can provide it explicitly, by using `@` to make
 the instance argument explicit. Here we provide our {name}`instNatbeq` instance specifically.
 
-```lean
+```lean (name := evalInstNatbeq)
 #eval @List.elemPoly Nat instNatbeq 1 [1,2,3]
+```
+
+```leanOutput evalInstNatbeq
+true
 ```
 
 ::::exercise (rating := 1) (name := "List.elem_poly_eq_elem_nat")
