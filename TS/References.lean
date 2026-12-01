@@ -1647,6 +1647,9 @@ theorem cyclic_store:
           R₀ := (λX:Nat. (!R₁) X))
         (ref (λX:Nat. (!R₀) X)))
       (ref (λX:Nat. X)) }>
+      -- `let R₀ : Ref (Nat → Nat) = ref (λX:Nat. X) in`
+      -- `let R₁ : Ref (Nat → Nat) = ref (λX:Nat. (!R₀) X) in`
+      -- `R₀ := (λX:Nat. (!R₁) X)`
     repeat
       apply Multi.step
       solve_by_elim using StlcRefEval
@@ -2249,6 +2252,13 @@ Intuition: Since the store can grow during reduction, we
 need to let the store _typing_ grow too...
 ::::
 
+::::dev "Michael Hicks (mwhicks1)" PotentialImprovement
+Can we use ⊆ notation here for store typings, just like we do
+for contexts Γ? That will create a nice symmetry. We would just
+reuse the notation, since store typings are lists, and contexts
+are partial maps (functions).
+::::
+
 ```lean
 inductive Extends : StoreTy → StoreTy → Prop where
   | nil (δ' : StoreTy) : Extends δ' []
@@ -2455,8 +2465,8 @@ theorem store_weakening {Γ : Context} {δ δ' : StoreTy} {t : Tm} {τ : Ty}
 
 We can use the `store_weakening` lemma to prove that if a store is
 well typed with respect to a store typing, then the store extended
-with a new term `τ` will still be well typed with respect to the
-store typing extended with `τ`'s type.
+with a new term `t₁` will still be well typed with respect to the
+store typing extended with `t₁`'s type, `τ₁`.
 
 ```lean
 theorem store_well_typed_app {δ : StoreTy} {ρ : Store} {t₁ : Tm} {τ₁ : Ty}
@@ -2498,14 +2508,16 @@ theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
 
     generalize heq : (∅ : Context) = Γ at hTy
     -- discharge the goals where `t` doesn't step
-    induction hTy generalizing t' with (subst_vars; try (inversion hEval; done))
+    induction hTy generalizing t' with (
+      subst_vars; try (inversion hEval; done))
     | app h₁ h₂ ih₁ ih₂ =>
       inversion hEval with
       | appAbs =>
         inversion h₁ with | abs h =>
         exists δ; constructor
         apply extends_refl; constructor
-        apply_rules [substitution_preserves_typing, extends_refl] using StlcRefTyping
+        apply_rules [substitution_preserves_typing, extends_refl]
+          using StlcRefTyping
         assumption
       | app₁ hs =>
         have ⟨δ', hExt, hTy', hStoreTy'⟩ := ih₁ hs rfl
@@ -2642,7 +2654,8 @@ This proof is pretty long, and once again, with judicious
 use of automation, we can make it much shorter:
 
 ```lean
-theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
+theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty}
+  {ρ ρ' : Store}
   (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
   (hStoreTy : δ ⊢ ρ)
   (hEval : t / ρ ⟶ t' / ρ') :
@@ -2658,11 +2671,13 @@ theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Stor
         (try
           -- same trick as in the progress proof above, to get
           -- around our unnamed `ih`
-          obtain ⟨δ', hExt, hTy', hStoreTy'⟩ : ∃ δ', Extends δ' δ ∧ _ ∧ (δ' ⊢ ρ') := by
+          obtain ⟨δ', hExt, hTy', hStoreTy'⟩ :
+              ∃ δ', Extends δ' δ ∧ _ ∧ (δ' ⊢ ρ') := by
             solve_by_elim
           exists δ'; constructor
           assumption; constructor
-          constructor <;> solve_by_elim [store_weakening] using StlcRefTyping
+          constructor <;>
+            solve_by_elim [store_weakening] using StlcRefTyping
           assumption) <;>
         -- handle the cases where the store doesn't grow
         (try
@@ -2967,6 +2982,29 @@ theorem factorial_4 : ∃ (ρ : Store), <{ factorial 4 }> / [] ⟶* .const 24 / 
 :::
 ::::
 :::::
+
+::::dev "Mike Hicks (mwhicks1)" PotentialImprovement
+We develop a fixed-point combinator in terms of references to make
+the connection to iteration even more plain. Here is an example
+in OCaml that we could flesh out (or make into an exercise) as
+our lambda-calc with references:
+```display
+let fixnat f =
+  let r = ref (fun x -> 0) in
+  let c = f (fun x -> !r x) in
+  r := c;
+  c
+;;
+
+let fact' f n =
+  if n = 0 then 1
+  else n * (f (n-1))
+;;
+
+let fact = fixnat fact'
+;;
+```
+::::
 
 ```lean
 end RefsAndNontermination
