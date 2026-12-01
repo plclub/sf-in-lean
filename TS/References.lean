@@ -3223,7 +3223,8 @@ Now, our safe program typechecks: we read through a `RefRO ⊤`
 instead of a `Ref ⊤`:
 
 ```display
-(λx:RefRO ⊤. !x) (ref 1)
+-- (λx:Ref ⊤. !x) (ref 1) TYPE INCORRECT
+(λx:RefRO ⊤. !x) (ref 1) -- Ok!
 ```
 
 ::::full
@@ -3243,7 +3244,7 @@ where `Student <: Person`:
 let bob: Ref Student = ... in
 let age: RefRO Person → Nat = λp:RefRO Person. (!p).age in
 let x:Nat = age bob in
-(!bob).gpa
+bob.gpa := 2
 ```
 
 ::::full
@@ -3253,8 +3254,8 @@ rule `refRO_of_ref` gives `Ref Student <: RefRO Student`, and since
 `Student <: Person`, rule `refRO` gives `RefRO Student <: RefRO Person`;
 by transitivity, `Ref Student <: RefRO Person`.
 Crucially, this application does not affect the typing of `bob` after the call;
-it still has type `Ref Student`, so we can project `gpa` from `!bob`, which we could
-not do if it had type `Person` rather than type `Student`.
+it still has type `Ref Student`, so we can assign to `gpa` from `bob`, which we could
+not do if it had type `RefRO Person` rather than type `Ref Student`.
 ::::
 
 :::::full
