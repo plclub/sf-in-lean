@@ -840,39 +840,39 @@ F = (λF. λX. if X=0 then 1 else X * (F (pred X)))
 
     3 * (2 * (fix F (pred 2)))
 
-⟶ fixAbs + 2 × mult₂ + app₁
+⟶ fixAbs + 2 * mult₂ + app₁
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 2)))
 
-⟶ predNat + 2 × mult₂ + app₂
+⟶ predNat + 2 * mult₂ + app₂
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 1))
 
-⟶ appAbs + 2 × mult₂
+⟶ appAbs + 2 * mult₂
 
     3 * (2 * (if 1=0 then 1 else 1 * (fix F (pred 1))))
 
-⟶ if0Nonzero + 2 × mult₂
+⟶ if0Nonzero + 2 * mult₂
 
     3 * (2 * (1 * (fix F (pred 1))))
 
-⟶ fixAbs + 3 × mult₂ + app₁
+⟶ fixAbs + 3 * mult₂ + app₁
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 1))))
 
-⟶ predNat + 3 × mult₂ + app₂
+⟶ predNat + 3 * mult₂ + app₂
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 0)))
 
-⟶ appAbs + 3 × mult₂
+⟶ appAbs + 3 * mult₂
 
     3 * (2 * (1 * (if 0=0 then 1 else 0 * (fix F (pred 0)))))
 
-⟶ if0Zero + 3 × mult₂
+⟶ if0Zero + 3 * mult₂
 
     3 * (2 * (1 * 1))
 
-⟶ multNats + 2 × mult₂
+⟶ multNats + 2 * mult₂
 
     3 * (2 * 1)
 
