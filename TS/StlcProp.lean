@@ -2607,9 +2607,9 @@ end StlcArith
 :::dev PotentialImprovement
 ```
 (a) Is there a type τ that makes
-X ↦ τ ; ∅ ⊢ if0 ((λX:Nat. pred X) X.fst) then X.snd else (X.fst, X.fst) ⦂ Nat * Nat
+X ↦ τ ; ∅ ⊢ if0 ((λX:Nat. pred X) X.fst) then X.snd else (X.fst, X.fst) ⦂ Nat × Nat
 provable? If so, what is it?
-Answer: Yes: τ = Nat * (Nat * Nat).
+Answer: Yes: τ = Nat × (Nat × Nat).
 (b) Are there types σ and τ that make
 ∅ ⊢ λX:τ. λY:τ. X Y ⦂ σ
 provable? If so, what are they?

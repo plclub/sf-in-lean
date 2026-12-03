@@ -1529,7 +1529,7 @@ inductive IsAValue : Aexp → Prop where
 Here is the small-step relation for arithmetic expressions.  A compound
 expression reduces its left operand first; once that is a value, it reduces
 its right operand; once both are values, it computes the result.  (We show
-the rules for `+` in full; those for `−` and `×` have exactly the same
+the rules for `+` in full; those for `−` and `*` have exactly the same
 shape.)
 
 ```display +centered
@@ -1813,7 +1813,7 @@ that at most one rule ever applies to a given term.
 :::::exercise (rating := 3) (name := "astep_deterministic")
 The arithmetic step relation is deterministic.  (Structurally this is the
 value-based determinism proof from the toy language, repeated for `+`, `−`,
-and `×`; the impossible cross-cases close because a value `num n` cannot step.)
+and `*`; the impossible cross-cases close because a value `num n` cannot step.)
 
 ```lean
 theorem astep_deterministic : Deterministic AStep := by
