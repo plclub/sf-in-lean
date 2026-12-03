@@ -364,7 +364,7 @@ In general, the elements of a type `τ₁ + τ₂` consist of the
 elements of `τ₁` tagged with the token `inl`, plus the elements of
 `τ₂` tagged with `inr`.
 
-(As we've seen in Lean programming, one important use of sums is
+As we've seen in Lean programming, one important use of sums is
 signaling errors:
 
 ```display +centered
@@ -575,7 +575,7 @@ directly.
 Below we give the syntax, semantics, and typing rules for lists.
 Except for the fact that explicit type annotations are mandatory
 on `nil` and cannot appear on `cons`, these lists are essentially
-identical to those we built in Rocq.  We use `case`, rather than
+identical to those we built in Lean.  We use `case`, rather than
 `head` and `tail` operators, to destruct lists, to avoid dealing
 with questions like "what is the `head` of the empty list?"
 
@@ -662,8 +662,8 @@ like this:
 
 ```display +centered
 let Fact = λX:Nat.
-             if X=0 then 1 else X * (Fact (pred X))) in
-Fact 3.
+             if X=0 then 1 else X * (Fact (pred X)) in
+Fact 3
 ```
 
 Note that the right-hand side of this binder mentions `Fact`, the
@@ -704,7 +704,7 @@ reduction.
 For example, instead of
 ```display +centered
 Fact = λX:Nat.
-          if X=0 then 1 else X * (Fact (pred X)))
+          if X=0 then 1 else X * (Fact (pred X))
 ```
 
 we will write:
@@ -840,39 +840,39 @@ F = (λF. λX. if X=0 then 1 else X * (F (pred X)))
 
     3 * (2 * (fix F (pred 2)))
 
-⟶ fixAbs + 2 × mult₂ + app₁
+⟶ fixAbs + 2 * mult₂ + app₁
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 2)))
 
-⟶ predNat + 2 x mult₂ + app₂
+⟶ predNat + 2 * mult₂ + app₂
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 1))
 
-⟶ appAbs + 2 x mult₂
+⟶ appAbs + 2 * mult₂
 
     3 * (2 * (if 1=0 then 1 else 1 * (fix F (pred 1))))
 
-⟶ if0Nonzero + 2 x mult₂
+⟶ if0Nonzero + 2 * mult₂
 
     3 * (2 * (1 * (fix F (pred 1))))
 
-⟶ fixAbs + 3 x mult₂ + app₁
+⟶ fixAbs + 3 * mult₂ + app₁
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 1))))
 
-⟶ predNat + 3 × mult₂ + app₂
+⟶ predNat + 3 * mult₂ + app₂
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 0)))
 
-⟶ appAbs + 3 × mult₂
+⟶ appAbs + 3 * mult₂
 
     3 * (2 * (1 * (if 0=0 then 1 else 0 * (fix F (pred 0)))))
 
-⟶ if0Zero + 3 x mult₂
+⟶ if0Zero + 3 * mult₂
 
     3 * (2 * (1 * 1))
 
-⟶ multNats + 2 x mult₂
+⟶ multNats + 2 * mult₂
 
     3 * (2 * 1)
 
@@ -910,9 +910,9 @@ Is this a well-typed Stlc term? What does it evaluate to?
 
    (B) yes, diverges
 
-   (C) yes, [42]
+   (C) yes, 42
 
-   (D) yes, [0]
+   (D) yes, 0
 ```
 :::
 
@@ -1008,7 +1008,7 @@ _pair_ of recursive functions (illustrating the fact that the type
 ```display +centered
 let EvenOdd =
      fix
-       (λEo: ((Nat → Nat) * (Nat → Nat)).
+       (λEo: ((Nat → Nat) × (Nat → Nat)).
           (λN:Nat. if0 N then 1 else (snd Eo (pred N)),
            λN:Nat. if0 N then 0 else (fst Eo (pred N)))) in
 let Even = fst EvenOdd in
