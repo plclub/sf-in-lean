@@ -175,6 +175,16 @@ def disselkoen2024: InProceedings where
   year := 2024
   url := "https://doi.org/10.1145/3663529.3663854"
 
+def cook1989 : Article where
+  title   := inlines!"A Proposal for Making Eiffel Type-safe"
+  authors := #[inlines!"William R. Cook"]
+  journal := inlines!"The Computer Journal"
+  year    := 1989
+  month   := none
+  volume  := inlines!"32"
+  number  := inlines!"4"
+  pages   := (305, 311)
+
 end Bib
 
 end SFLMeta

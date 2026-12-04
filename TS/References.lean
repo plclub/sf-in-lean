@@ -646,6 +646,12 @@ inductive Tm.IsValue : Tm → Prop :=
 
 attribute [StlcRefEval] Tm.IsValue.abs Tm.IsValue.nat Tm.IsValue.unit Tm.IsValue.loc_
 ```
+
+We write `loc_` rather than `loc` because `loc` is a keyword
+introduced by the `<{ ... }>` notation for references; the trailing
+underscore avoids a clash when naming this case in `induction`/
+`cases`. The same applies to `ref_` below.
+
 Extending substitution to handle the new syntax of terms is
 straightforward: substituting into a pointer leaves it
 unchanged.
@@ -708,7 +714,7 @@ R:=succ(!R); !R
 as an abbreviation for
 
 ```
-(λX:Unit, !R) (R:=succ(!R))
+(λX:Unit. !R) (R:=succ(!R))
 ```
 
 This has the effect of reducing two expressions in order and
@@ -746,10 +752,19 @@ Formally, we introduce sequencing as a _derived form_
 `tseq` that expands into an abstraction and an application.
 ::::
 
+```recall
+abbrev Tm.tseq (t₁ t₂ : Tm) : Tm :=
+  Tm.app (.abs "X" .unit t₂) t₁
+```
+
+::::full
+We also give it its own sequencing notation, using semi-colon.
+::::
+
 ```lean
 /-- info: <{ R := succ (!R) ; !R }> : Tm -/
 #guard_msgs in
-#check <{R := succ (!R); !R}>
+#check Tm.tseq <{R := succ (!R)}> <{!R}>
 ```
 
 ## References and Aliasing
@@ -765,7 +780,7 @@ not the contents of the cell itself.
 For example, after reducing
 
 ```display
-let R = ref 5 in
+let R = ref 4 in
 let S = R in
 S := 82;
 (!R)+1
@@ -779,10 +794,10 @@ The possibility of aliasing can make programs with references
 quite tricky to reason about.  For example, the expression
 
 ```display
-R := 5; R := !S
+R := 4; R := !S
 ```
 
-assigns `5` to `R` and then immediately overwrites it with `S`'s
+assigns `4` to `R` and then immediately overwrites it with `S`'s
 current value; this has exactly the same effect as the single
 assignment
 
@@ -795,7 +810,7 @@ aliases for the same cell!
 ```display
 let R = ref 0 in
 let S = R in
-R := 5; R := !S
+R := 4; R := !S
 ```
 
 ## Shared State
@@ -911,7 +926,7 @@ Newarray = λ_:Unit. ref (λN:Nat.0)
 To look up an element of an array, we apply the function
 to the desired index.
 ```display
-Lookup = λA:NatArray, λN:Nat. (!A) N
+Lookup = λA:NatArray. λN:Nat. (!A) N
 ```
 
 The interesting part of the encoding is the `Update` function.  It
@@ -921,7 +936,7 @@ that, when it is asked for the value at this very index, returns the new
 value that was given to `Update`, while on all other indices it passes the
 lookup to the function that was previously stored in the reference.
 ```
-Update = \A:NatArray, \M:Nat, \V:Nat,
+Update = λA:NatArray. λM:Nat. λV:Nat.
   let Oldf = !A in
   A := (λN:Nat. if Equal M N then V else Oldf N);
 ```
@@ -935,7 +950,7 @@ lists and trees.
 
 If we defined `Update` more compactly like this
 ```display
-Update = \A:NatArray, \M:Nat, \V:Nat,
+Update = λA:NatArray. λM:Nat. λV:Nat.
     A := (λN:Nat. if Equal M N then V else (!A) N);
 ```
 would it behave the same?
@@ -1013,9 +1028,11 @@ reached by the program.
 
 This is _not_ just a question of taste in language design: it is
 extremely difficult to achieve type safety in the presence of an
-explicit deallocation operation.
+explicit deallocation operation; only the Rust language has
+made this practical, at the cost of significantly constraining the
+creation and use of aliases.
 
-One reason for this is the familiar _dangling reference_ problem:
+One reason for this difficulty is the familiar _dangling reference_ problem:
 we allocate a cell holding a number, save a reference to it in
 some data structure, use it for a while, then deallocate it and
 allocate a new cell holding a boolean, possibly reusing the same
@@ -1222,6 +1239,7 @@ First, we augment existing reduction rules with stores:
 Now we can give the rules for the new constructs:
 
 ```display +centered
+             v.IsValue
 ------------------------------------    (refValue)
      ref v / ρ ⟶ loc ρ.length / ρ,v
 
@@ -1237,6 +1255,7 @@ Now we can give the rules for the new constructs:
 ---------------------------             (deref)
        !t₁ / ρ ⟶ !t₁' / ρ'
 
+               v.IsValue
              l < ρ.length
 --------------------------------------- (assign)
 loc l := v / ρ ⟶ unit / List.set ρ l v
@@ -1245,6 +1264,7 @@ loc l := v / ρ ⟶ unit / List.set ρ l v
 --------------------------------        (assign₁)
   t₁ := t₂ / ρ ⟶ t₁' := t₂ / ρ'
 
+           v₁.IsValue
         t₂ / ρ ⟶ t₂' / ρ'
 --------------------------------        (assign₂)
   v₁ := t₂ / ρ ⟶ v₁ := t₂' / ρ'
@@ -1268,15 +1288,15 @@ To carry through this change, we first need to augment all of our
 existing reduction rules with stores:
 
 ```display +centered
-            value v₂
+            v₂.IsValue
 ---------------------------------- (appAbs)
-(λx:τ₂,t₁) v₂ / ρ ⟶ [x:=v₂]t₁ / ρ
+(λx:τ₂.t₁) v₂ / ρ ⟶ [x:=v₂]t₁ / ρ
 
            t₁ / ρ ⟶ t₁' / ρ'
 --------------------------------   (app₁)
         t₁ t₂ / ρ ⟶ t₁' t₂ / ρ'
 
-           value v₁
+           v₁.IsValue
            t₂ / ρ ⟶ t₂' / ρ'
 --------------------------------   (app₂)
         v₁ t₂ / ρ ⟶ v₁ t₂' / ρ'
@@ -1333,6 +1353,7 @@ reduce `t₂` until it becomes a value (of any sort):
 ------------------------------ (assign₁)
 t₁ := t₂ / ρ ⟶ t₁' := t₂ / ρ'
 
+         v₁.IsValue
       t₂ / ρ ⟶ t₂' / ρ'
 ------------------------------ (assign₂)
 v₁ := t₂ / ρ ⟶ v₁ := t₂' / ρ'
@@ -1343,6 +1364,7 @@ the form `l:=v`, which we execute by updating the store to make
 location `l` contain `v`:
 
 ```display +centered
+           v.IsValue
          l < ρ.length
 -------------------------------- (assign)
 loc l := v / ρ ⟶ unit / [l:=v]ρ
@@ -1367,6 +1389,7 @@ the end of the current store — i.e., location `ρ.length` — and yield
 a new store that extends `ρ` with the new value `v`.
 
 ```display +centered
+           v.IsValue
 -------------------------------- (refValue)
 ref v / ρ ⟶ loc ρ.length / ρ, v
 ```
@@ -1389,13 +1412,17 @@ contents have become garbage.
 Here are the rules again, formally:
 ::::
 
+::::details "Notation"
 ```lean
 section
 set_option hygiene false in
 local notation:40
   t:71 " / " ρ:41 " ⟶ " t':71 " / " ρ':41 =>
   Step (t, ρ) (t', ρ')
+```
+::::
 
+```lean
 inductive Step : Tm × Store → Tm × Store → Prop where
   -- pure STLC
   | appAbs {x : String} {τ₂ : Ty} {t₁ v₂ : Tm} {ρ : Store}
@@ -1465,13 +1492,6 @@ inductive Step : Tm × Store → Tm × Store → Prop where
       <{ v₁ := t₂ }> / ρ ⟶ <{ v₁ := t₂' }> / ρ'
 end
 
-scoped notation:40
-  t:71 " / " ρ:41 " ⟶ " t':71 " / " ρ':41 =>
-  Step (t, ρ) (t', ρ')
-scoped notation:40
-  t:71 " / " ρ:41 " ⟶* " t':71 " / " ρ':41 =>
-  Multi Step (t, ρ) (t', ρ')
-
 attribute [StlcRefEval] Step.appAbs Step.app₁ Step.app₂
     Step.succ Step.succNat Step.pred Step.predConst
     Step.multConst Step.mult₁ Step.mult₂
@@ -1479,6 +1499,17 @@ attribute [StlcRefEval] Step.appAbs Step.app₁ Step.app₂
     Step.refValue Step.ref_ Step.derefLoc Step.deref Step.assign
     Step.assign₁ Step.assign₂
 ```
+
+::::details "Notation"
+```lean
+scoped notation:40
+  t:71 " / " ρ:41 " ⟶ " t':71 " / " ρ':41 =>
+  Step (t, ρ) (t', ρ')
+scoped notation:40
+  t:71 " / " ρ:41 " ⟶* " t':71 " / " ρ':41 =>
+  Multi Step (t, ρ) (t', ρ')
+```
+::::
 
 # Typing
 
@@ -1599,7 +1630,7 @@ For example, what is the type of location `0` in the following store?
 ```
 
 :::::full
-::::exercise (rating := 3) (name := "cyclic_store")
+::::exercise (rating := 3) (name := "cyclic_store") (manual := true)
 Can you find a term whose reduction will create this particular
 cyclic store?
 
@@ -1616,6 +1647,9 @@ theorem cyclic_store:
           R₀ := (λX:Nat. (!R₁) X))
         (ref (λX:Nat. (!R₀) X)))
       (ref (λX:Nat. X)) }>
+      -- `let R₀ : Ref (Nat → Nat) = ref (λX:Nat. X) in`
+      -- `let R₁ : Ref (Nat → Nat) = ref (λX:Nat. (!R₀) X) in`
+      -- `R₀ := (λX:Nat. (!R₁) X)`
     repeat
       apply Multi.step
       solve_by_elim using StlcRefEval
@@ -1680,6 +1714,7 @@ instance : MyGetElem StoreTy Nat Ty where
 @[simp]
 theorem StoreTy_get_succ_tl (hd : Ty) (tl : StoreTy) (n : Nat) :
   (hd :: tl)[n + 1] = tl[n] := by rfl
+
 @[simp]
 theorem StoreTy_get_zero_hd (hd : Ty) (tl : StoreTy) :
   (hd :: tl)[0] = hd := by rfl
@@ -1864,8 +1899,9 @@ properties continue to hold for the STLC with references.  The
 progress theorem ("well-typed terms are not stuck") can be stated
 and proved almost as for the STLC; we just need to add a few
 straightforward cases to the proof to deal with the new
-constructs.  The preservation theorem is a bit more interesting,
-so let's look at it first.
+constructs, so let's get it out of the way first.  The
+preservation theorem is a bit more interesting, and takes some
+more work to state correctly.
 ::::
 
 ::::terse
@@ -1879,35 +1915,36 @@ Standard theorems...
 ::::full
 Since we have extended both the reduction relation (with
 initial and final stores) and the typing relation (with a store
-typing), we need to change the statement of preservation to
-include these parameters.  But clearly we cannot just add stores
-and store typings without saying anything about how they are
-related — i.e., this is wrong:
+typing), we need some way of relating the two.  Consider trying
+to state progress using only the two relations as they stand,
+with no connection between `ρ` and `δ`: this is wrong:
 ::::
 
 ::::terse
 The evaluation and typing relations take more parameters
-now, so at a minimum we have to add these to the statement of
-preservation...
+now, but nothing yet relates them...
 ::::
 
 ```lean +error
-theorem preservation_wrong (δ : StoreTy) (τ : Ty) (t t' : Tm) (ρ ρ' : Store) :
-    <{ ∅ / δ ⊢ t ⦂ τ }> →
-    t / ρ ⟶ t' / ρ' →
-    <{ ∅ / δ ⊢ t' ⦂ τ }> := by
+theorem progress_wrong (δ : StoreTy) (t : Tm) (τ : Ty) (ρ : Store)
+    (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>) :
+    (t.IsValue ∨ ∃ t' ρ', t / ρ ⟶ t' / ρ') := by
 ```
 
 ::::full
-If we typecheck with respect to some set of assumptions
-about the types of the values in the store and then reduce with
-respect to a store that violates these assumptions, the result
-will be disaster.  We say that a store `ρ` is _well typed_ with
-respect to a store typing `δ` if the term at each location `l` in
-`ρ` has the type at location `l` in `δ`.  Since only closed
-terms ever get stored in locations (why?), it suffices to type
-them in the empty context. The following definition of
-`StoreWellTyped` formalizes this:
+The trouble is that `hTy` says nothing about the actual store
+`ρ` we're reducing against.  For example, take `δ[0] = Nat`, so
+that `!(loc 0)` is well typed at type `Nat`; but take `ρ` to be
+the empty store, so that `ρ[0]` is undefined.  Then `!(loc 0)`
+is stuck: it isn't a value, and it can't take a step either,
+since there's no location `0` in `ρ` to look up.  We need to
+rule this out by requiring that `ρ` actually satisfies the
+assumptions `δ` makes about it.  We say that a store `ρ` is
+_well typed_ with respect to a store typing `δ` if the term at
+each location `l` in `ρ` has the type at location `l` in `δ`.
+Since only closed terms ever get stored in locations (why?), it
+suffices to type them in the empty context. The following
+definition of `StoreWellTyped` formalizes this:
 ::::
 
 ::::terse
@@ -1973,17 +2010,198 @@ theorem store_not_unique:
         simp
       · simp
 ```
-::::
 
-:::grade
-`GRADE_MANUAL 3: store_not_unique`
+:::gradeTheorem 3 store_not_unique
 :::
+::::
 :::::
 
-We can now state something closer to the desired preservation property:
+## Progress
+
+The Progress proof is very similar to the one for the STLC,
+with a few new cases for the new syntactic constructs.  The
+`deref` and `assign` cases are where `hStoreTy` comes in.
+
+```lean
+theorem progress (δ : StoreTy) (t : Tm) (τ : Ty) (ρ : Store)
+  (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
+  (hStoreTy : δ ⊢ ρ) :
+  (t.IsValue ∨ ∃ t' ρ', t / ρ ⟶ t' / ρ') := by
+    have ⟨hLen, _⟩ := hStoreTy
+    generalize heq : (∅ : Context) = Γ at hTy
+    induction hTy with (subst_vars; first
+      | contradiction
+      -- discharge cases where `t` is obviously a value
+      | try (left; constructor; done))
+    | app h₁ _ ih₁ ih₂ =>
+      right; cases ih₁ (by rfl) with
+      -- t₁ is a value
+      | inl hv₁ =>
+        cases ih₂ (by rfl) with
+        -- t₂ is a value
+        | inl hv₂ =>
+          cases hv₁ <;> try contradiction
+          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+        -- t₂ steps
+        | inr hs₂ =>
+          have ⟨t₂', ρ', hs₂⟩ := hs₂
+          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      -- t₁ steps
+      | inr hs₁ =>
+        have ⟨t₁', ρ', hs₁⟩ := hs₁
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | succ h ih
+    | pred h ih =>
+      -- these two cases are the same
+      right; cases ih (by rfl) with
+      -- t₁ is a value
+      | inl hv =>
+        cases hv <;> try contradiction
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      -- t₁ steps
+      | inr hs =>
+        have ⟨t₁', ρ', hs⟩ := hs
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | mult h₁ h₂ ih₁ ih₂ =>
+      right; cases ih₁ (by rfl) with
+      -- t₁ is a value
+      | inl hv₁ =>
+        cases ih₂ (by rfl) with
+        -- t₂ is a value
+        | inl hv₂ =>
+          cases hv₁ <;> try contradiction
+          cases hv₂ <;> try contradiction
+          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+        -- t₂ steps
+        | inr hs₂ =>
+          have ⟨t₂', ρ', hs₂⟩ := hs₂
+          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      -- t₁ steps
+      | inr hs₁ =>
+        have ⟨t₁', ρ', hs₁⟩ := hs₁
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | ite0 h₁ _ _ ih₁ _ _ =>
+      right; cases ih₁ (by rfl) with
+      -- t₁ is a value
+      | inl hv₁ =>
+        cases hv₁ with (try contradiction)
+        | nat n =>
+          cases n <;> (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
+      -- t₁ steps
+      | inr hs₁ =>
+        have ⟨t₁', ρ', hs₁⟩ := hs₁
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | ref_ _ ih =>
+      right; cases ih (by rfl) with
+      -- t₁ is a value
+      | inl hv =>
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      -- t₁ steps
+      | inr hs =>
+        have ⟨t₁', ρ', hs⟩ := hs
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | deref h ih =>
+      right; cases ih (by rfl) with
+      -- t₁ is a value; its typing tells us `l < δ.length`, and
+      -- `hLen` turns this into `l < ρ.length`, so `ρ[l]` is
+      -- actually defined and we can step to it
+      | inl hv =>
+        cases hv with (inversion h)
+        | loc_ l => exists ρ[l], ρ; apply Step.derefLoc; lia
+      -- t₁ steps
+      | inr hs =>
+        have ⟨t₁', ρ', hs⟩ := hs
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | @assign _ _ t₂ _ h₁ _ ih₁ ih₂ =>
+      right; cases ih₁ (by rfl) with
+      -- t₁ is a value
+      | inl hv₁ =>
+        cases ih₂ (by rfl) with
+        -- t₂ is a value
+        | inl hv₂ =>
+          -- as in `deref`, `hLen` turns `l < δ.length` into
+          -- `l < ρ.length`, so `ρ.set l t₂` is well defined
+          cases hv₁ with (inversion h₁)
+          | loc_ l => exists <{ unit }>, ρ.set l t₂; apply Step.assign hv₂; lia
+        -- t₂ steps
+        | inr hs₂ =>
+          have ⟨_, _, _⟩ := hs₂
+          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      -- t₁ steps
+      | inr hs₁ =>
+        have ⟨t₁', ρ', hs₁⟩ := hs₁
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+```
+
+::::full
+This proof is pretty long, and many of the cases are repetitive.
+With judicious use of automation, we can make it much shorter:
+
+```lean
+theorem progress_shorter (δ : StoreTy) (t : Tm) (τ : Ty) (ρ : Store)
+  (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
+  (hStoreTy : δ ⊢ ρ) :
+  (t.IsValue ∨ ∃ t' ρ', t / ρ ⟶ t' / ρ') := by
+    have ⟨hLen, _⟩ := hStoreTy
+    generalize heq : (∅ : Context) = Γ at hTy
+    induction hTy with (
+      subst_vars; first
+      | contradiction
+      -- discharge cases where `t` is obviously a value
+      | (left; constructor; done)
+      -- otherwise, `t` steps
+      | (right
+         -- we want to apply our inductive hypothesis, but we can't
+         -- name it in our automation. Instead we restate the result
+         -- we want and use `solve_by_elim` to figure out how to
+         -- prove it using the unnamed `ih`
+         (obtain hv | ⟨t', ρ', hs⟩ : Tm.IsValue _ ∨ ∃ t' ρ', _ / ρ ⟶ t' / ρ' := by
+           solve_by_elim) <;>
+         -- handle simple cases where `t`'s type gives us
+         -- one possible value
+         try
+           (try (cases hv <;> try contradiction)) <;>
+           (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)))
+    | app h₁ _ _ ih₂ =>
+      cases hv <;> inversion h₁
+      obtain hv₂ | ⟨t₂', ρ', hs₂⟩ := ih₂ (by rfl) <;>
+      (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
+    | mult h₁ h₂ _ ih₂ =>
+      cases hv <;> try contradiction
+      cases ih₂ (by rfl) with
+      | inl hv₂ =>
+        cases hv₂ <;> try contradiction
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+      | inr hs₂ =>
+        have ⟨t₂', ρ', hs₂⟩ := hs₂
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+    | ite0 h₁ =>
+      cases hv with (inversion h₁)
+      | nat n =>
+        cases n <;>
+        (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
+    | deref h =>
+      cases hv <;> inversion h
+      apply Exists.intro; apply Exists.intro; apply Step.derefLoc; lia
+    | assign h₁ _ _ ih₂ =>
+      cases hv <;> inversion h₁
+      cases ih₂ (by rfl) with
+      | inl hv₂ =>
+        apply Exists.intro; apply Exists.intro; apply Step.assign hv₂; lia
+      | inr hs₂ =>
+        have ⟨t₂', ρ', hs₂⟩ := hs₂
+        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
+```
+::::
+
+## Extending Store Typings
+
+Having proved progress, let's turn our attention to preservation.
+Here is a first attempt at stating it, using the `StoreWellTyped`
+relation we just defined:
 
 ```lean +error
-theorem preservation_less_wrong (δ : StoreTy) (τ : Ty) (t t' : Tm) (ρ ρ' : Store) :
+theorem preservation_wrong (δ : StoreTy) (τ : Ty) (t t' : Tm) (ρ ρ' : Store) :
   <{ ∅ / δ ⊢ t ⦂ τ }> →
   t / ρ ⟶ t' / ρ' →
   δ ⊢ ρ →
@@ -2007,8 +2225,9 @@ This works... for all but _one_ of the reduction rules! (Which?)
 ::::terse
 The `refValue` rule is the problem
 ```display +centered
--------------------------- (refValue)
-ref v / ρ ⟶ loc |ρ| / ρ,v
+           v.IsValue
+------------------------------- (refValue)
+ref v / ρ ⟶ loc ρ.length / ρ,v
 ```
 
 It allocates a fresh location `l` and adds it to the store, but
@@ -2019,8 +2238,6 @@ For example, the term `ref 5` is typeable in the ∅ context and
 ∅ store typing, but it steps to `loc 0`, which is not typeable
 with an ∅ store typing.
 ::::
-
-## Extending Store Typings
 
 ::::full
 Evidently, since the store can increase in size during
@@ -2033,6 +2250,13 @@ with some new types added to the end.
 ::::terse
 Intuition: Since the store can grow during reduction, we
 need to let the store _typing_ grow too...
+::::
+
+::::dev "Michael Hicks (mwhicks1)" PotentialImprovement
+Can we use ⊆ notation here for store typings, just like we do
+for contexts Γ? That will create a nice symmetry. We would just
+reuse the notation, since store typings are lists, and contexts
+are partial maps (functions).
 ::::
 
 ```lean
@@ -2100,10 +2324,9 @@ theorem extends_refl (δ : StoreTy) : Extends δ δ := by
   induction δ <;> apply_rules using StlcRefTyping
 ```
 
-## Preservation, Finally
+## Preservation
 
-We can now give the final, correct statement of the type
-preservation property:
+We can now give the correct statement of the type preservation property:
 
 ```lean
 def preservation_theorem {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store} :=
@@ -2165,10 +2388,10 @@ theorem weakening {Γ Γ' : Context} {δ : StoreTy} {t : Tm} {τ: Ty}
 theorem weakening_empty {Γ : Context} {δ : StoreTy} {t : Tm} {τ: Ty}
     (ht :<{ ∅ / δ ⊢ t ⦂ τ }>) :
     <{ Γ / δ ⊢ t ⦂ τ }> := by
-  apply weakening _ ht
-  intro _ _ h
-  rw [PartialMap.getElem_empty] at h
-  contradiction
+  apply weakening (Γ := ∅)
+  · intros x b contra
+    contradiction
+  · assumption
 ```
 
 ```lean
@@ -2242,8 +2465,8 @@ theorem store_weakening {Γ : Context} {δ δ' : StoreTy} {t : Tm} {τ : Ty}
 
 We can use the `store_weakening` lemma to prove that if a store is
 well typed with respect to a store typing, then the store extended
-with a new term `τ` will still be well typed with respect to the
-store typing extended with `τ`'s type.
+with a new term `t₁` will still be well typed with respect to the
+store typing extended with `t₁`'s type, `τ₁`.
 
 ```lean
 theorem store_well_typed_app {δ : StoreTy} {ρ : Store} {t₁ : Tm} {τ₁ : Ty}
@@ -2268,10 +2491,13 @@ theorem store_well_typed_app {δ : StoreTy} {ρ : Store} {t₁ : Tm} {τ₁ : Ty
             simp_all [MyGetElem.getElem, List.getElem?_append_left]
 ```
 
-### Preservation!
+### The Proof!
 
 Now that we've got everything set up right, the proof of
-preservation is actually quite straightforward:
+preservation is actually quite straightforward.  Where progress's
+`deref` and `assign` cases only needed a location to _exist_ in
+the store, these cases of preservation need to know that its
+_contents_ actually have the type `δ` claims for it.
 
 ```lean
 theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
@@ -2282,14 +2508,16 @@ theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
 
     generalize heq : (∅ : Context) = Γ at hTy
     -- discharge the goals where `t` doesn't step
-    induction hTy generalizing t' with (subst_vars; try (inversion hEval; done))
+    induction hTy generalizing t' with (
+      subst_vars; try (inversion hEval; done))
     | app h₁ h₂ ih₁ ih₂ =>
       inversion hEval with
       | appAbs =>
         inversion h₁ with | abs h =>
         exists δ; constructor
         apply extends_refl; constructor
-        apply_rules [substitution_preserves_typing, extends_refl] using StlcRefTyping
+        apply_rules [substitution_preserves_typing, extends_refl]
+          using StlcRefTyping
         assumption
       | app₁ hs =>
         have ⟨δ', hExt, hTy', hStoreTy'⟩ := ih₁ hs rfl
@@ -2386,6 +2614,8 @@ theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
         inversion h
         exists δ; constructor
         apply extends_refl; constructor
+        -- `h₂` is exactly the fact that `ρ[l]` has the type
+        -- `δ` claims for it
         have ⟨h₁, h₂⟩ := hStoreTy
         apply h₂ <;> assumption
         assumption
@@ -2402,6 +2632,8 @@ theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
         exists δ; constructor
         apply extends_refl; constructor
         constructor
+        -- `assign_pres_store_typing` needs the new value's type
+        -- to match `δ[l]`
         apply assign_pres_store_typing <;> assumption
       | assign₁ hs =>
         have ⟨δ', hExt, hTy', hStoreTy'⟩ := ih₁ hs rfl
@@ -2418,11 +2650,12 @@ theorem preservation {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
 ```
 
 ::::full
-This proof is pretty long, and many of the cases repeat themselves. With judicious
+This proof is pretty long, and once again, with judicious
 use of automation, we can make it much shorter:
 
 ```lean
-theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Store}
+theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty}
+  {ρ ρ' : Store}
   (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
   (hStoreTy : δ ⊢ ρ)
   (hEval : t / ρ ⟶ t' / ρ') :
@@ -2436,15 +2669,15 @@ theorem preservation_shorter {δ : StoreTy} {t t' : Tm} {τ : Ty} {ρ ρ' : Stor
         -- handle the congruence cases where the store typing grows,
         -- but in an uninteresting way
         (try
-          -- we want to apply our inductive hypotheses, but we can't name
-          -- them in our automation. Instead, we restate the result that
-          -- we want and use `solve_by_elim` to figure out how to prove
-          -- this result using the unnamed `ih`
-          obtain ⟨δ', hExt, hTy', hStoreTy'⟩ : ∃ δ', Extends δ' δ ∧ _ ∧ (δ' ⊢ ρ') := by
+          -- same trick as in the progress proof above, to get
+          -- around our unnamed `ih`
+          obtain ⟨δ', hExt, hTy', hStoreTy'⟩ :
+              ∃ δ', Extends δ' δ ∧ _ ∧ (δ' ⊢ ρ') := by
             solve_by_elim
           exists δ'; constructor
           assumption; constructor
-          constructor <;> solve_by_elim [store_weakening] using StlcRefTyping
+          constructor <;>
+            solve_by_elim [store_weakening] using StlcRefTyping
           assumption) <;>
         -- handle the cases where the store doesn't grow
         (try
@@ -2595,178 +2828,6 @@ _QED_.
 ::::
 :::::
 
-## Progress
-
-As we've said, progress for this system is pretty easy to prove;
-the proof is very similar to the proof of progress for the STLC,
-with a few new cases for the new syntactic constructs.
-
-```lean
-theorem progress (δ : StoreTy) (t : Tm) (τ : Ty) (ρ : Store)
-  (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
-  (hStoreTy : δ ⊢ ρ) :
-  (t.IsValue ∨ ∃ t' ρ', t / ρ ⟶ t' / ρ') := by
-    have ⟨hLen, _⟩ := hStoreTy
-    generalize heq : (∅ : Context) = Γ at hTy
-    induction hTy with (subst_vars; first
-      | contradiction
-      -- discharge cases where `t` is obviously a value
-      | try (left; constructor; done))
-    | app h₁ _ ih₁ ih₂ =>
-      right; cases ih₁ (by rfl) with
-      -- t₁ is a value
-      | inl hv₁ =>
-        cases ih₂ (by rfl) with
-        -- t₂ is a value
-        | inl hv₂ =>
-          cases hv₁ <;> try contradiction
-          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-        -- t₂ steps
-        | inr hs₂ =>
-          have ⟨t₂', ρ', hs₂⟩ := hs₂
-          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      -- t₁ steps
-      | inr hs₁ =>
-        have ⟨t₁', ρ', hs₁⟩ := hs₁
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | succ h ih
-    | pred h ih =>
-      -- these two cases are the same
-      right; cases ih (by rfl) with
-      -- t₁ is a value
-      | inl hv =>
-        cases hv <;> try contradiction
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      -- t₁ steps
-      | inr hs =>
-        have ⟨t₁', ρ', hs⟩ := hs
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | mult h₁ h₂ ih₁ ih₂ =>
-      right; cases ih₁ (by rfl) with
-      -- t₁ is a value
-      | inl hv₁ =>
-        cases ih₂ (by rfl) with
-        -- t₂ is a value
-        | inl hv₂ =>
-          cases hv₁ <;> try contradiction
-          cases hv₂ <;> try contradiction
-          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-        -- t₂ steps
-        | inr hs₂ =>
-          have ⟨t₂', ρ', hs₂⟩ := hs₂
-          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      -- t₁ steps
-      | inr hs₁ =>
-        have ⟨t₁', ρ', hs₁⟩ := hs₁
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | ite0 h₁ _ _ ih₁ _ _ =>
-      right; cases ih₁ (by rfl) with
-      -- t₁ is a value
-      | inl hv₁ =>
-        cases hv₁ with (try contradiction)
-        | nat n =>
-          cases n <;> (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
-      -- t₁ steps
-      | inr hs₁ =>
-        have ⟨t₁', ρ', hs₁⟩ := hs₁
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | ref_ _ ih =>
-      right; cases ih (by rfl) with
-      -- t₁ is a value
-      | inl hv =>
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      -- t₁ steps
-      | inr hs =>
-        have ⟨t₁', ρ', hs⟩ := hs
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | deref h ih =>
-      right; cases ih (by rfl) with
-      -- t₁ is a value; its typing tells us `l < δ.length`
-      | inl hv =>
-        cases hv with (inversion h)
-        | loc_ l => exists ρ[l], ρ; apply Step.derefLoc; lia
-      -- t₁ steps
-      | inr hs =>
-        have ⟨t₁', ρ', hs⟩ := hs
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | @assign _ _ t₂ _ h₁ _ ih₁ ih₂ =>
-      right; cases ih₁ (by rfl) with
-      -- t₁ is a value
-      | inl hv₁ =>
-        cases ih₂ (by rfl) with
-        -- t₂ is a value
-        | inl hv₂ =>
-          cases hv₁ with (inversion h₁)
-          | loc_ l => exists <{ unit }>, ρ.set l t₂; apply Step.assign hv₂; lia
-        -- t₂ steps
-        | inr hs₂ =>
-          have ⟨_, _, _⟩ := hs₂
-          apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      -- t₁ steps
-      | inr hs₁ =>
-        have ⟨t₁', ρ', hs₁⟩ := hs₁
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-```
-
-::::full
-Like the earlier preservation proof, many of these cases are repetitive.
-Once again we can make the proof more concise using automation:
-
-```lean
-theorem progress_shorter (δ : StoreTy) (t : Tm) (τ : Ty) (ρ : Store)
-  (hTy : <{ ∅ / δ ⊢ t ⦂ τ }>)
-  (hStoreTy : δ ⊢ ρ) :
-  (t.IsValue ∨ ∃ t' ρ', t / ρ ⟶ t' / ρ') := by
-    have ⟨hLen, _⟩ := hStoreTy
-    generalize heq : (∅ : Context) = Γ at hTy
-    induction hTy with (
-      subst_vars; first
-      | contradiction
-      -- discharge cases where `t` is obviously a value
-      | (left; constructor; done)
-      -- otherwise, `t` steps
-      | (right
-         -- we use the same trick as in the preservation proof
-         -- to get around our unnamed `ih`
-         (obtain hv | ⟨t', ρ', hs⟩ : Tm.IsValue _ ∨ ∃ t' ρ', _ / ρ ⟶ t' / ρ' := by
-           solve_by_elim) <;>
-         -- handle simple cases where `t`'s type gives us
-         -- one possible value
-         try
-           (try (cases hv <;> try contradiction)) <;>
-           (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)))
-    | app h₁ _ _ ih₂ =>
-      cases hv <;> inversion h₁
-      obtain hv₂ | ⟨t₂', ρ', hs₂⟩ := ih₂ (by rfl) <;>
-      (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
-    | mult h₁ h₂ _ ih₂ =>
-      cases hv <;> try contradiction
-      cases ih₂ (by rfl) with
-      | inl hv₂ =>
-        cases hv₂ <;> try contradiction
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-      | inr hs₂ =>
-        have ⟨t₂', ρ', hs₂⟩ := hs₂
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-    | ite0 h₁ =>
-      cases hv with (inversion h₁)
-      | nat n =>
-        cases n <;>
-        (apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval)
-    | deref h =>
-      cases hv <;> inversion h
-      apply Exists.intro; apply Exists.intro; apply Step.derefLoc; lia
-    | assign h₁ _ _ ih₂ =>
-      cases hv <;> inversion h₁
-      cases ih₂ (by rfl) with
-      | inl hv₂ =>
-        apply Exists.intro; apply Exists.intro; apply Step.assign hv₂; lia
-      | inr hs₂ =>
-        have ⟨t₂', ρ', hs₂⟩ := hs₂
-        apply Exists.intro; apply Exists.intro; solve_by_elim using StlcRefEval
-```
-::::
-
 # References and Nontermination
 
 An important fact about the STLC
@@ -2784,9 +2845,9 @@ another function stored in a reference cell; the trick is that we
 then smuggle in a reference to itself!
 
 ```display
-   (λR: Ref (Unit → Unit),
-        R := (λx:Unit,(!R) unit); (!R) unit)
-(ref (λX:Unit.unit))
+(λR : Ref (Unit → Unit).
+    R := (λX:Unit. (!R) unit); (!R) unit)
+(ref (λX:Unit. unit))
 ```
 
 ::::full
@@ -2884,7 +2945,7 @@ theorem loop_fun_step_self :
 ::::exercise (rating := 4) (name := "factorial_ref")
 Use the above ideas to implement a factorial function in STLC with
 references.  (There is no need to prove formally that it really
-behaves like the factorial.  Just uncomment the example below to make
+behaves like the factorial.  Just finish the example below to make
 sure it gives the correct result when applied to the argument
 `4`.)
 
@@ -2916,12 +2977,453 @@ theorem factorial_4 : ∃ (ρ : Store), <{ factorial 4 }> / [] ⟶* .const 24 / 
     exists [<{ λX : Nat. if0 X then 1 else (X * ((!(loc 0)) (pred X))) }>]
     reduce using StlcRefEval
 ```
+
+:::gradeTheorem "1" factorial_4
+:::
 ::::
 :::::
+
+::::dev "Mike Hicks (mwhicks1)" PotentialImprovement
+We develop a fixed-point combinator in terms of references to make
+the connection to iteration even more plain. Here is an example
+in OCaml that we could flesh out (or make into an exercise) as
+our lambda-calc with references:
+```display
+let fixnat f =
+  let r = ref (fun x -> 0) in
+  let c = f (fun x -> !r x) in
+  r := c;
+  c
+;;
+
+let fact' f n =
+  if n = 0 then 1
+  else n * (f (n-1))
+;;
+
+let fact = fixnat fact'
+;;
+```
+::::
 
 ```lean
 end RefsAndNontermination
 ```
+
+# References and Subtyping
+
+:::terse
+How does subtyping interact with mutable references? Making `Ref`
+covariant, the way the result of an arrow type is, turns out to be
+unsound: it lets a write through one view of a location violate
+what another view assumes about its contents.
+:::
+
+::::full
+How do references fit in a type system with {ref "Sub"}[Subtyping], as
+is commonly used in object-oriented languages?
+::::
+
+## Recalling Subtyping
+
+::::full
+Recall the grammar of types `τ`, so far built from `Nat`, `Unit`,
+arrow types, and reference types. We extend it with one more base
+type, `⊤`, the maximum element of the subtype relation:
+::::
+
+```bnf
+τ ::= "..." ("other forms unchanged")
+    | "⊤" ;
+```
+
+::::full
+Recall (from {ref "Sub"}[Subtyping]) the subsumption rule, which lets a
+term be used at a supertype of its derived type:
+::::
+
+```display +centered
+Γ ⊢ t₁ ⦂ τ₁
+ τ₁ <: τ₂
+-----------  (sub)
+Γ ⊢ t₁ ⦂ τ₂
+```
+
+::::full
+Also recall the subtyping rules for these types `τ`: reflexivity and
+transitivity, the rule for `⊤`, and the rule for arrow types, which is
+contravariant in the argument type and covariant in the result type.
+::::
+
+```display +centered
+      σ <: υ
+      υ <: τ
+      ------        (trans)
+      σ <: τ
+
+      ------        (refl)
+      τ <: τ
+
+      ------        (⊤)
+      σ <: ⊤
+
+     τ₁ <: σ₁
+     σ₂ <: τ₂
+------------------  (arrow)
+σ₁ → σ₂ <: τ₁ → τ₂
+```
+
+## Subtyping Reference Types
+
+What should the subtyping rule for `Ref τ` be? A good guess
+is to treat `Ref` covariantly.
+
+```display +centered
+    τ <: τ'
+---------------  (ref_co_wrong)
+Ref τ <: Ref τ'
+```
+
+::::full
+That is, one reference type is a subtype of another if the types of
+their contents are subtypes. Intuitive as it seems, this rule
+unsound. To see why, consider the following function, which has type
+`Ref ⊤ → ⊤ → Unit`.
+::::
+
+```display
+λx:Ref ⊤. λy:⊤. x := y
+```
+
+::::full
+Now consider a program that uses the function:
+::::
+
+```display
+let f:Ref ⊤ → ⊤ → Unit = λx:Ref ⊤. λy:⊤. x := y in
+let x:Ref (Unit → Unit) = ref (λx:Unit. x) in
+f x 1
+```
+
+::::terse
+This program typechecks and behaves safely, evaluating to `Unit`.
+What about the following program?
+::::
+
+::::full
+This program typechecks. The term `ref (λx:Unit. x)` has
+type `Ref (Unit → Unit)`, and rule `ref_co_wrong` lets us treat that as a subtype
+of `Ref ⊤`, so the call `f x` is well typed. While the program evaluates
+safely (producing a unit value), it seems fishy: we initialized the reference
+with a function, but then assigned to it a number. Could this go wrong?
+Yes, it can, as we can see by extending the program:
+::::
+
+```display
+let f:Ref ⊤ → ⊤ → Unit = λx:Ref ⊤. λy:⊤. x := y in
+let x:Ref (Unit → Unit) = ref (λx:Unit. x) in
+f x 1;
+!x ()
+```
+
+::::terse
+This program also typechecks, but gets stuck when evaluated: the
+assignment overwrites `x`'s contents with the number `1`, so `!x ()`
+ends up trying to call `1` as if it were a function.
+::::
+
+::::full
+This program also typechecks: variable `x` has type `Ref (Unit →
+Unit)`, so `!x` is a function that takes a `Unit`, and thus `!x ()`
+typechecks, and the whole program has type `Unit`. But the program
+will get stuck when evaluated, because the value in the location
+pointed to by `x` is the number `1`, not a function, as a result of
+the assignment on the line above!
+
+What happened?
+
+A good way to think about it is that the rule `(ref_co_wrong)`
+is only sound in contexts in which the location is
+_read_. It is safe to dereference a location of type `Ref Nat` in a
+context expecting a `Ref ⊤`, because dereferencing the storage
+produces a `Nat`, which (by subtyping) can be used wherever a `⊤` is
+needed. What happened in our example is that we applied this rule in a
+context where the location is _written_. The assignment can
+violate the assumptions made about the type of the same location at other
+places in the typing derivation: one point in the derivation treats the
+location's type as `Ref Nat <: Ref ⊤` (the call to `f x 1`), but
+another treats it as `Ref (Nat → Nat) <: Ref ⊤`. The problem is that
+`f` acts on its assumption and writes the contents of the location,
+which then breaks the assumption made at the other program point.
+::::
+
+The solution is to change the subtyping rule for references to be
+_invariant_:
+
+```display +centered
+    τ₁ = τ₂
+----------------  (ref)
+Ref τ₁ <: Ref τ₂
+```
+
+## Read-Only References
+
+The invariant rule prevents our problematic program, but prevents some safe programs
+like `(λx:Ref ⊤. !x) (ref 1)`, because `Ref Nat` is not a subtype of `Ref ⊤`.
+We can recover some of the lost expressiveness by introducing another type for
+_read-only_ references, which we write `RefRO τ`.
+
+::::full
+This may seem like a strange solution: Why would we want a reference we can't write through,
+when the whole point of references is mutation?
+The reason is that we get subtyping (covariant) polymorphism for
+code that only ever reads references, while still allowing references
+to be written to in other contexts.
+This is the same idea behind giving a function parameter the type `const T*` in C,
+or the type `&T` in Rust: the callee's view of the data is restricted to reading,
+but the caller retains the object's full capabilities (when the call returns).
+::::
+
+Supporting read-only references takes three changes to the system.
+
+::::full
+First, change the typing rule for `!t` to require `t` to have type
+`RefRO τ` instead of `Ref τ`. The other reference typing rules are
+unchanged.
+::::
+
+```display +centered
+Γ ⊢ t₁ ⦂ RefRO τ₁
+-----------------  (derefRO)
+Γ ⊢ !t₁ ⦂ τ₁
+```
+
+::::full
+Second, add a subtyping rule that says every reference is also
+a read-only reference.
+::::
+
+```display +centered
+----------------  (refRO_of_ref)
+Ref τ <: RefRO τ
+```
+
+::::full
+Third, add a subtyping rule making `RefRO` covariant, since a
+read-only reference is only ever read from.
+::::
+
+```display +centered
+      τ₁ <: τ₂
+--------------------  (refRO)
+RefRO τ₁ <: RefRO τ₂
+```
+
+Now, our safe program typechecks: we read through a `RefRO ⊤`
+instead of a `Ref ⊤`:
+
+```display
+-- (λx:Ref ⊤. !x) (ref 1) TYPE INCORRECT
+(λx:RefRO ⊤. !x) (ref 1) -- Ok!
+```
+
+::::full
+The argument `ref 1` has type `Ref Nat`; rule `refRO_of_ref` gives `Ref
+Nat <: RefRO Nat`, and rule `refRO` together with transitivity gives
+`RefRO Nat <: RefRO ⊤`, so the application typechecks by subsumption.
+The body `!x` then typechecks by the new `derefRO` rule.
+::::
+
+::::full
+Here is a more realistic illustration of the idiom described above,
+reusing the `Person`/`Student` records from {ref "Sub"}[Subtyping],
+where `Student <: Person`:
+::::
+
+```display
+let bob: Ref Student = ... in
+let age: RefRO Person → Nat = λp:RefRO Person. (!p).age in
+let x:Nat = age bob in
+bob.gpa := 2
+```
+
+::::full
+The application `age bob` typechecks because we can prove that `bob : RefRO Person`,
+as required by the application, by subsumption: Subtyping
+rule `refRO_of_ref` gives `Ref Student <: RefRO Student`, and since
+`Student <: Person`, rule `refRO` gives `RefRO Student <: RefRO Person`;
+by transitivity, `Ref Student <: RefRO Person`.
+Crucially, this application does not affect the typing of `bob` after the call;
+it still has type `Ref Student`, so we can assign to `gpa` from `bob`, which we could
+not do if it had type `RefRO Person` rather than type `Ref Student`.
+::::
+
+:::::full
+::::exercise (rating := 2) (name := "refro_soundness_informal") (optional := true) (manual := true)
+Give an informal argument for why the extension with `RefRO` is
+sound. What invariant on the store typing is needed for `Progress`,
+and must be preserved by `Preservation`?
+
+:::solution
+The store-typing invariant does not need to change at all. Recall
+that a store `ρ` is well typed with respect to a store typing `δ` —
+written `δ ⊢ ρ` — when every location `l` satisfies
+`∅ / δ ⊢ ρ[l] ⦂ δ[l]` under the (now subtyping-enriched) typing
+relation `⊢`. Because `⊢` already includes the rule of subsumption,
+this already says that `ρ[l]` has *at least* type `δ[l]` — exactly
+the same definition used before subtyping was added.
+
+`progress` only needs `δ ⊢ ρ` to guarantee that whenever a derivation
+bottoms out at `loc l`, `l` is actually a valid index into `ρ`, so
+that `!(loc l)` and `loc l := v` can always take a step. Adding
+`RefRO` does not change which terms elaborate to a `loc l` in the
+first place, so this part of the argument is untouched.
+
+Preservation is where the real argument is needed, for the new
+`derefRO` case. Any derivation of `t ⦂ RefRO τ` for a `t` that reduces
+to `loc l` must, by induction on the derivation, bottom out at
+`loc l ⦂ Ref δ[l]` — the only rule that directly types a location —
+followed by `refRO_of_ref` and then some number of `refRO`/`trans`
+steps. Each `refRO` step only *widens* the type, so the net effect is
+`δ[l] <: τ`. Since `ρ` is well typed, `ρ[l]` has type `δ[l]`, and
+`δ[l] <: τ` lets subsumption give `ρ[l]` type `τ` as well — exactly
+what `derefRO` needs. Because `Ref` itself stays invariant, the
+`assign` case is untouched: whatever is written at `loc l` still has
+(exactly) type `δ[l]`, so `δ ⊢ ρ` continues to hold after the step.
+:::
+
+:::grade
+`GRADE_MANUAL 2: refro_soundness_informal`
+:::
+::::
+:::::
+
+:::::full
+::::exercise (rating := 3) (name := "refwo_design") (optional := true) (manual := true)
+Suppose we added a dual, _write-only_ reference type, `RefWO τ`,
+which permits assignment but not dereference.
+
+1. What should be the subtyping rule for `RefWO` itself?
+2. What should be the subtyping rule relating `Ref` and `RefWO`, and
+   how does the typing rule for assignment need to change?
+3. Give an example program that typechecks using these new rules but
+   would not typecheck without them.
+4. Give an informal argument for why these new rules are sound.
+
+:::solution
+1. A write-only reference is used only to accept values, so it should
+be _contravariant_: a reference that accepts at least `τ₁`-typed
+writes can safely be treated as one that only ever accepts
+narrower `τ₂`-typed writes, whenever `τ₂ <: τ₁`.
+
+```display +centered
+      τ₂ <: τ₁
+--------------------  (refWO)
+RefWO τ₁ <: RefWO τ₂
+```
+
+2. Every reference is also a write-only reference:
+
+```display +centered
+----------------  (refWO_of_ref)
+Ref τ <: RefWO τ
+```
+
+The typing rule for assignment now requires `t₁` to have
+type `RefWO τ₂` instead of `Ref τ₂` (mirroring how `!t` came to
+require `RefRO τ`):
+
+```display +centered
+Γ ⊢ t₁ ⦂ RefWO τ₂
+Γ ⊢ t₂ ⦂ τ₂
+-------------------  (assignWO)
+Γ ⊢ t₁ := t₂ ⦂ Unit
+```
+
+3. Without `RefWO`, the only way to type an assignment is to use a
+reference's exact `Ref` type. With `RefWO` it is more expressive.
+For example:
+
+```display
+let f:RefWO Nat → Unit = λx:RefWO Nat. x := 5 in
+let r:Ref ⊤ = ref (λz:Unit. z) in
+f r
+```
+
+Typing `r`'s initial value `λz:Unit. z` at `⊤` (by subsumption,
+since `Unit → Unit <: ⊤`) before applying the `ref` rule gives
+`r ⦂ Ref ⊤`. Then `Ref ⊤ <: RefWO ⊤` by `refWO_of_ref`, and
+`RefWO ⊤ <: RefWO Nat` by `refWO` (since `Nat <: ⊤`), so `r`
+typechecks as `f`'s argument, and the function writes
+`5` into the location. This call would not have been allowed
+before, i.e., in which `f` is typed as `Ref Nat → Unit`, the
+invariant (ref) rule would _not_ allow `Ref ⊤ <: Ref Nat`.
+
+What stops us from also reading back through `r`, after the assignment
+by `f`, and hitting the same problem as before?
+`r` has one static type fixed when it was constructed — individual occurrences
+may raise that type further by subsumption, but none can recover a narrower type
+like `Ref (Nat → Nat)`. This means we cannot typecheck the problematic
+program, slightly adjusted to add the `RefWO` type:
+
+```display
+let f:RefWO Nat → Unit = λx:RefWO Nat. x := 5 in
+let r:Ref ⊤ = ref (λz:Unit. z) in
+f r;
+!r ()
+```
+
+For `!r ()` to typecheck, `r` would need some type
+`RefRO (τ' → τ'')`. But the only type reachable from `r`'s fixed
+`Ref ⊤` is `RefRO ⊤` (via `refRO_of_ref`), and `⊤` is not a
+subtype of any arrow type, so no `refRO` step can narrow it to one.
+The capability that let us write through `r` and a function-typed
+read of `r` are mutually exclusive in the same scope.
+
+4. The argument mirrors the one for `RefRO`. Following any derivation
+of `t ⦂ RefWO τ` for a `t` reducing to `loc l` back to the `loc`
+rule, through `refWO_of_ref` and any number of `refWO`/`trans`
+steps, each `refWO` step only *narrows* the type, so the net effect
+is `τ <: δ[l]`. When `assignWO` is then used to write a
+`τ₂`-typed value with `τ₂ <: τ`, transitivity gives `τ₂ <: δ[l]`,
+so by subsumption the value written also has type `δ[l]` — exactly
+what `δ ⊢ ρ` requires at `l` after the step. Since `Ref` is
+unchanged and still invariant, a location's *declared* type `δ[l]`
+is never altered, only the type of the (always compatible) value
+stored there, so `δ ⊢ ρ` is preserved exactly as before.
+:::
+
+:::grade
+`GRADE_MANUAL 3: refwo_design`
+:::
+::::
+:::::
+
+## A Bit of History
+
+::::full
+The challenge of subtyping mutable locations has an interesting
+history. Early versions of the object-oriented programming language
+Eiffel had the incorrect, covariant subtyping rule for references
+(among other subtyping errors; see {citet Bib.cook1989}[]).
+::::
+
+The Java programming language employs the unsound rule as applied to
+arrays of reference type:
+
+```display +centered
+      τ₁ <: τ₂
+--------------------  (array)
+Array τ₁ <: Array τ₂
+```
+
+It addresses the unsoundness by inserting a dynamic check: the
+declared type of the contents of an array is included in its run-time
+representation, and any attempted run-time assignment to the array
+that is not a subtype of this type (as would be the case in our
+problematic example above) is rejected, resulting in a thrown
+exception. This approach makes the type system simpler, but at the
+cost of run-time overhead and the need to handle failures.
 
 # Additional Exercises
 

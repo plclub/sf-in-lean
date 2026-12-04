@@ -712,7 +712,7 @@ are then true?  Write _true_ or _false_ after each one.
 :::
 ::::
 
-::::exercise (rating := 1) (name := "subtype_order") (manual := true)
+::::exercise (rating := 2) (name := "subtype_order") (manual := true)
 The following types happen to form a linear order with respect to subtyping:
   - `⊤`
   - `⊤ → Student`
@@ -798,7 +798,7 @@ _false_ after each one. ∀
 :::
 
 :::grade
-`GRADE_MANUAL 2: subtype_instances_tf_2`
+`GRADE_MANUAL 1: subtype_instances_tf_2`
 :::
 ::::
 
@@ -855,16 +855,16 @@ Which of the following statements are true, and which are false?
 :::::
 
 :::::full
-::::exercise (rating := 1) (name := "proper_subtypes") (manual := true)
+::::exercise (rating := 2) (name := "proper_subtypes") (manual := true)
 
 Is the following statement true or false?  Briefly explain your
 answer. (`A` here and below represents an arbitrary base type.)
 
 ```display
 ∀ τ,
-     ~(τ = Bool ∨ ∃ n, τ = A) →
+     ¬(τ = Bool ∨ τ = A) →
      ∃ σ,
-        σ <: τ  ∧  σ <> τ
+        σ <: τ  ∧  σ ≠ τ
 ```
 
 :::solution
@@ -872,7 +872,7 @@ Answer: False. `τ = ⊤→Bool` is a counterexample.
 :::
 
 :::grade
-`GRADE_MANUAL 1: proper_subtypes`
+`GRADE_MANUAL 2: proper_subtypes`
 :::
 ::::
 
@@ -2015,8 +2015,8 @@ theorem sub_inversion_bool (τ : Ty)
     induction h with (subst_vars; try contradiction)
     | refl => rfl
     | trans h₁ h₂ ih₁ ih₂ =>
-        rw [ih₁]; apply ih₂ rfl
-        symm; apply ih₂ rfl
+        rw [ih₁]; apply ih₂ (by rfl)
+        symm; apply ih₂ (by rfl)
 ```
 ::::
 
@@ -2034,8 +2034,8 @@ theorem sub_inversion_arrow {σ τ₁ τ₂ : Ty} (h : σ <: <{ τ₁ → τ₂ 
     | @arrow σ₁ σ₂ _ _ h₁ h₂ ih₁ ih₂ =>
         inversion heq; exists σ₁, σ₂
     | trans h₁ h₂ ih₁ ih₂ =>
-        obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := ih₂ rfl; clear ih₂; subst_vars
-        obtain ⟨σ₁', σ₂', _, hs₁', hs₂'⟩ := ih₁ rfl; subst_vars; clear ih₁
+        obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := ih₂ (by rfl); clear ih₂; subst_vars
+        obtain ⟨σ₁', σ₂', _, hs₁', hs₂'⟩ := ih₁ (by rfl); subst_vars; clear ih₁
         exists σ₁', σ₂'; constructor; rfl; constructor
         · exact Subtype.trans hs₁ hs₁'
         · exact Subtype.trans hs₂' hs₂
@@ -2063,8 +2063,8 @@ theorem sub_inversion_unit {τ : Ty}
     induction h with (subst_vars; try contradiction)
     | refl => rfl
     | trans h₁ h₂ ih₁ ih₂ =>
-        rw [ih₁]; apply ih₂ rfl
-        symm; apply ih₂ rfl
+        rw [ih₁]; apply ih₂ (by rfl)
+        symm; apply ih₂ (by rfl)
 ```
 ::::
 
@@ -2077,8 +2077,8 @@ theorem sub_inversion_base {τ : Ty} {s : String}
     induction h with (subst_vars; try contradiction)
     | refl => rfl
     | trans h₁ h₂ ih₁ ih₂ =>
-        rw [ih₁]; apply ih₂ rfl
-        symm; apply ih₂ rfl
+        rw [ih₁]; apply ih₂ (by rfl)
+        symm; apply ih₂ (by rfl)
 ```
 ::::
 
@@ -2092,8 +2092,8 @@ theorem sub_inversion_top {τ : Ty}
     | refl => rfl
     | top => rfl
     | trans h₁ h₂ ih₁ ih₂ =>
-        rw [ih₂]; apply ih₁ rfl
-        symm; apply ih₁ rfl
+        rw [ih₂]; apply ih₁ (by rfl)
+        symm; apply ih₁ (by rfl)
 ```
 ::::
 :::::
@@ -2114,8 +2114,8 @@ theorem sub_inversion_prod {σ τ₁ τ₂ : Ty} (h : σ <: <{ τ₁ × τ₂ }>
     | @prod σ₁ σ₂ _ _ h₁ h₂ ih₁ ih₂ =>
         inversion heq; exists σ₁, σ₂
     | trans h₁ h₂ ih₁ ih₂ =>
-        obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := ih₂ rfl; clear ih₂; subst_vars
-        obtain ⟨σ₁', σ₂', _, hs₁', hs₂'⟩ := ih₁ rfl; subst_vars; clear ih₁
+        obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := ih₂ (by rfl); clear ih₂; subst_vars
+        obtain ⟨σ₁', σ₂', _, hs₁', hs₂'⟩ := ih₁ (by rfl); subst_vars; clear ih₁
         exists σ₁', σ₂'; constructor; rfl; constructor
         · exact Subtype.trans hs₁' hs₁
         · exact Subtype.trans hs₂' hs₂
@@ -2189,7 +2189,8 @@ theorem canonical_forms_of_bool {Γ : Context} {t : Tm}
   induction ht with (subst_vars; first | trivial | try lia)
   | sub Γ t₁ τ₁ τ₂ ht hs ih =>
     apply sub_inversion_bool at hs; subst_vars
-    exact ih hv rfl
+    apply ih hv
+    rfl
 ```
 
 :::::full
@@ -2197,17 +2198,17 @@ When you do the `products` exercise, add your canonical forms lemma for products
 
 ```lean
 -- SOLUTION
-theorem canonical_forms_of_product_types {Γ : Context} {t : Tm}
-    {τ₁ τ₂ : Ty} (ht : <{ Γ ⊢ t ⦂ τ₁ × τ₂ }>) (hv : t.IsValue) :
-    ∃ t₁ t₂, t = <{ (t₁, t₂) }> := by
-  generalize heq : <{ τ₁ × τ₂ }> = τ at ht
-  induction ht generalizing τ₁ τ₂ with
-    (subst_vars; try contradiction)
-  | pair Γ t₁ t₂ τ₁ τ₂ h ih => inversion heq; exists t₁, t₂
-  | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-      obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := sub_inversion_prod hs
-      subst_vars
-      exact ih hv rfl
+theorem canonical_forms_of_product_types {Γ : Context} {t : Tm} {τ₁ τ₂ : Ty}
+  (ht : <{ Γ ⊢ t ⦂ τ₁ × τ₂ }>)
+  (hv : t.IsValue) :
+  ∃ t₁ t₂, t = <{ (t₁, t₂) }> := by
+    generalize heq : <{ τ₁ × τ₂ }> = τ at ht
+    induction ht generalizing τ₁ τ₂ with (subst_vars; try contradiction)
+    | pair Γ t₁ t₂ τ₁ τ₂ h ih => inversion heq; exists t₁, t₂
+    | sub Γ t₁ τ₁ τ₂ ht hs ih =>
+        obtain ⟨σ₁, σ₂, _, hs₁, hs₂⟩ := sub_inversion_prod hs; subst_vars
+        apply ih hv
+        rfl
 -- END SOLUTION
 ```
 :::::
@@ -2280,10 +2281,10 @@ theorem progress (t : Tm) (τ : Ty) (h : <{ ∅ ⊢ t ⦂ τ }>) :
     | try (left; constructor; done)
   )
   | app Γ τ₁ τ₂ t₁ t₂ h₁ h₂ ih₁ ih₂ =>
-      right; cases ih₁ rfl with
+      right; cases ih₁ (by rfl) with
       -- t₁ is a value
       | inl ht₁ =>
-        cases ih₂ rfl with
+        cases ih₂ (by rfl) with
         -- t₂ is a value
         | inl ht₂ =>
           apply canonical_forms_of_arrow_types at h₁
@@ -2299,7 +2300,7 @@ theorem progress (t : Tm) (τ : Ty) (h : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{t₁' t₂}>; apply_rules using StlcSubEval
   | ite Γ t₁ t₂ t₃ τ h₁ h₂ h₃ ih₁ ih₂ ih₃ =>
-    right; cases ih₁ rfl with
+    right; cases ih₁ (by rfl) with
     -- t₁ is a value
     | inl ht₁ =>
       apply canonical_forms_of_bool at h₁
@@ -2314,10 +2315,10 @@ theorem progress (t : Tm) (τ : Ty) (h : <{ ∅ ⊢ t ⦂ τ }>) :
 -- Fill in products here later
 -- SOLUTION
   | pair Γ t₁ t₂ τ₁ τ₂ h₁ h₂ ih₁ ih₂ =>
-      cases ih₁ rfl with
+      cases ih₁ (by rfl) with
       -- t₁ is a value
       | inl ht₁ =>
-        cases ih₂ rfl with
+        cases ih₂ (by rfl) with
         -- t₂ is a value
         | inl ht₂ =>
           left; apply_rules using StlcSubEval
@@ -2330,7 +2331,7 @@ theorem progress (t : Tm) (τ : Ty) (h : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         right; exists <{(t₁', t₂)}>; apply_rules using StlcSubEval
   | fst Γ t τ₁ τ₂ h ih =>
-      right; cases ih rfl with
+      right; cases ih (by rfl) with
       -- t₁ is a value
       | inl ht₁ =>
         apply canonical_forms_of_product_types at h
@@ -2341,7 +2342,7 @@ theorem progress (t : Tm) (τ : Ty) (h : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{fst t₁'}>; apply_rules using StlcSubEval
   | snd Γ t τ₁ τ₂ h ih =>
-      right; cases ih rfl with
+      right; cases ih (by rfl) with
       -- t₁ is a value
       | inl ht₁ =>
         apply canonical_forms_of_product_types at h
@@ -2403,7 +2404,7 @@ _Proof_: Let `Γ`, `x`, `σ₁`, `t₂` and `τ` be given as
     need, since `σ₁ → τ₁₂ <: σ₁ → τ₁₂` follows from {tactic}`rfl`.
 
   - If the last step of the derivation is a use of `sub` then
-    there is a type `σ` such that `σ <: τ` and `Γ ⊢ λx : σ₁, t₂ ⦂ σ`.
+    there is a type `σ` such that `σ <: τ` and `Γ ⊢ λx : σ₁. t₂ ⦂ σ`.
     The IH for the typing subderivation tells us that there
     is some type `σ₂` with `σ₁ → σ₂ <: σ` and `x↦σ₁; Γ ⊢ t₂ ⦂ σ₂`.
     Picking type `σ₂` gives us what we need, since `σ₁ → σ₂ <: τ` then follows by `trans`.
@@ -2421,7 +2422,7 @@ theorem typing_inversion_abs {Γ : Context} {x : String} {σ₁ : Ty}
   | abs Γ x τ₁ τ₂ t₁ h i =>
       inversion heq; exists τ₁; solve_by_elim using StlcSubTyping
   | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-      obtain ⟨σ₂, hs', ht'⟩ := ih rfl
+      obtain ⟨σ₂, hs', ht'⟩ := ih (by rfl)
       exists σ₂; solve_by_elim using StlcSubTyping
 ```
 
@@ -2441,7 +2442,7 @@ theorem typing_inversion_var {Γ : Context} {x : String} {τ : Ty}
     induction h with (subst_vars; try contradiction)
     | var Γ y τ₁ h => inversion heq; solve_by_elim using StlcSubTyping
     | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-        obtain ⟨σ₂, hs', ht'⟩ := ih rfl
+        obtain ⟨σ₂, hs', ht'⟩ := ih (by rfl)
         exists σ₂; solve_by_elim using StlcSubTyping
 ```
 ::::
@@ -2458,7 +2459,7 @@ theorem typing_inversion_app {Γ : Context} {t₁ t₂ : Tm} {τ₂ : Ty}
     induction h with (subst_vars; try contradiction)
     | app => inversion heq; solve_by_elim using StlcSubTyping
     | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-        obtain ⟨σ₂, hs', ht'⟩ := ih rfl
+        obtain ⟨σ₂, hs', ht'⟩ := ih (by rfl)
         exists σ₂; constructor <;> try assumption
         apply HasType.sub _ _ _ _ hs'
         solve_by_elim using StlcSubTyping
@@ -2475,7 +2476,7 @@ theorem typing_inversion_unit (Γ : Context) (τ : Ty)
   induction h with (subst_vars; try contradiction)
   | unit => inversion heq; solve_by_elim using StlcSubTyping
   | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-      specialize ih rfl
+      specialize ih (by rfl)
       solve_by_elim using StlcSubTyping
 ```
 
@@ -2495,8 +2496,7 @@ theorem typing_inversion_pair {Γ : Context} {t₁ t₂ : Tm} {τ : Ty}
         solve_by_elim using StlcSubTyping
     | sub Γ t₁ τ₁ τ₂ ht hs ih =>
       obtain ⟨σ₁, σ₂, hs', ht₁, ht₂⟩ := ih rfl
-      exists σ₁, σ₂
-      solve_by_elim (maxDepth := 10) using StlcSubTyping
+      exists σ₁, σ₂; solve_by_elim (maxDepth := 10) using StlcSubTyping
 
 theorem typing_inversion_fst {Γ : Context} {t : Tm} {τ: Ty}
   (h : <{ Γ ⊢ fst t ⦂ τ }>) :
@@ -2509,7 +2509,7 @@ theorem typing_inversion_fst {Γ : Context} {t : Tm} {τ: Ty}
         inversion heq; exists τ₁, τ₂
         solve_by_elim using StlcSubTyping
     | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-      obtain ⟨σ₁, σ₂, hs', ht'⟩ := ih rfl
+      obtain ⟨σ₁, σ₂, hs', ht'⟩ := ih (by rfl)
       exists σ₁, σ₂; solve_by_elim using StlcSubTyping
 
 theorem typing_inversion_snd {Γ : Context} {t : Tm} {τ: Ty}
@@ -2522,7 +2522,7 @@ theorem typing_inversion_snd {Γ : Context} {t : Tm} {τ: Ty}
   | snd Γ t τ₁ τ₂ h ih =>
       inversion heq; exists τ₁, τ₂; solve_by_elim using StlcSubTyping
   | sub Γ t₁ τ₁ τ₂ ht hs ih =>
-    obtain ⟨σ₁, σ₂, hs', ht'⟩ := ih rfl
+    obtain ⟨σ₁, σ₂, hs', ht'⟩ := ih (by rfl)
     exists σ₁, σ₂; solve_by_elim using StlcSubTyping
 -- END SOLUTION
 ```

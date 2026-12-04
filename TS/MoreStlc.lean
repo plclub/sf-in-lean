@@ -87,6 +87,7 @@ Reduction:
 ------------------------------------  (let₁)
 let x = t₁ in t₂ ⟶ let x = t₁' in t₂
 
+           v₁.IsValue
 -------------------------------       (letValue)
 let x = v₁ in t₂ ⟶ [x := v₁] t₂
 ```
@@ -135,10 +136,9 @@ projection, written `fst t` for the first projection from `t` and
 We present a grammar with these changes to terms `t` and types `τ` below.
 Along with these, we also present a change to the definition
 of _values_, characterized as a grammar on the metavariable `v`.
-This isn't a real, separate syntactic category — a term is a
-value because the `IsValue` predicate (defined below) accepts it,
-but writing out a `v`-grammar alongside the term grammar
-is a common way to convey which terms `IsValue` accepts.
+Think of this not as a real, separate syntactic category from terms `t`,
+but rather as a grammar-based presentation of `IsValue`, which makes
+the rules a bit more intuitive. We say more about this below.
 ::::
 
 Syntax:
@@ -169,6 +169,7 @@ Reduction:
 ------------------  (pair₁)
 (t₁,t₂) ⟶ (t₁',t₂)
 
+     v₁.IsValue
      t₂ ⟶ t₂'
 ------------------  (pair₂)
 (v₁,t₂) ⟶ (v₁,t₂')
@@ -177,6 +178,8 @@ Reduction:
   --------------    (fst₁)
   fst t ⟶ fst t'
 
+    v₁.IsValue
+    v₂.IsValue
  ----------------   (fstPair)
  fst (v₁,v₂) ⟶ v₁
 
@@ -184,6 +187,8 @@ Reduction:
   --------------    (snd₁)
   snd t ⟶ snd t'
 
+    v₁.IsValue
+    v₂.IsValue
  ----------------   (sndPair)
  snd (v₁,v₂) ⟶ v₂
 ```
@@ -198,13 +203,27 @@ term being projected from has not yet been fully reduced.
 left part, and then — when a value appears on the left — the right
 part.  The ordering arising from the use of the metavariables `v`
 and `t` in these rules enforces a left-to-right evaluation
-strategy for pairs.  (Note the implicit convention that
-metavariables like `v` and `v₁` can only denote values.)  We've
+strategy for pairs.  We've
 also added a clause to the definition of values, above, specifying
 that `(v₁,v₂)` is a value.  The fact that the components of a pair
 value must themselves be values ensures that a pair passed as an
 argument to a function will be fully reduced before the function
 body starts executing.
+
+About values `v`: As noted above, `v` is written as its own set of
+BNF productions, but the convention is that any occurrence of `v` in
+an inference rule stands for a term `t` such that `t.IsValue` holds.
+Many presentations, such as those in other textbooks and scientific
+papers, rely on this convention alone, leaving the `v.IsValue`
+premises out of the rules entirely; we include them anyway, for
+clarity. A reader who misunderstands our grammar
+convention would be confused about statements such as
+`snd (v₁,v₂) ⟶ v₂` (in the conclusion of rule `sndPair`) since the `⟶`
+relation applies to terms `t` and not (syntactic) values `v`.
+Since readers of this text are learning semantics for the first time,
+to avoid this confusion we use the grammar `v` to be suggestive, but specify `v.IsValue`
+directly to emphasize that `v` is indeed a term. This approach also makes the
+informal rules map more closely to their Lean formalization below.
 ::::
 
 ::::full
@@ -345,13 +364,13 @@ In general, the elements of a type `τ₁ + τ₂` consist of the
 elements of `τ₁` tagged with the token `inl`, plus the elements of
 `τ₂` tagged with `inr`.
 
-(As we've seen in Lean programming, one important use of sums is
+As we've seen in Lean programming, one important use of sums is
 signaling errors:
 
 ```display +centered
 Div ⦂ Nat → Nat → (Nat + Unit)
 Div =
-  λX:Nat. λY:Nat,
+  λX:Nat. λY:Nat.
     if iszero Y then
       inr unit
     else
@@ -374,7 +393,7 @@ Values of sum type are "destructed" by case analysis:
 ```display +centered
 GetNat ⦂ Nat + Bool → Nat
 GetNat =
-  λX:Nat + Bool,
+  λX:Nat + Bool.
     case X of
       inl N => N
     | inr B => if B then 1 else 0
@@ -414,10 +433,12 @@ Reduction:
      case t of inl x₁ => t₁ | inr x₂ => t₂ ⟶
      case t' of inl x₁ => t₁ | inr x₂ => t₂
 
+                 v₁.IsValue
 -------------------------------------------------  (caseInl)
 case (inl τ₂ v₁) of inl x₁ => t₁ | inr x₂ => t₂ ⟶
                   [x₁ := v₁]t₁
 
+                 v₂.IsValue
 -------------------------------------------------  (caseInr)
 case (inr τ₁ v₂) of inl x₁ => t₁ | inr x₂ => t₂ ⟶
                   [x₂ := v₂]t₂
@@ -554,7 +575,7 @@ directly.
 Below we give the syntax, semantics, and typing rules for lists.
 Except for the fact that explicit type annotations are mandatory
 on `nil` and cannot appear on `cons`, these lists are essentially
-identical to those we built in Rocq.  We use `case`, rather than
+identical to those we built in Lean.  We use `case`, rather than
 `head` and `tail` operators, to destruct lists, to avoid dealing
 with questions like "what is the `head` of the empty list?"
 
@@ -594,6 +615,7 @@ Reduction:
               --------------------                 (cons₁)
               t₁ :: t₂ ⟶ t₁' :: t₂
 
+                    v₁.IsValue
                     t₂ ⟶ t₂'
               --------------------                 (cons₂)
               v₁ :: t₂ ⟶ v₁ :: t₂'
@@ -606,6 +628,8 @@ Reduction:
 ------------------------------------------------   (listCaseNil)
 (case nil τ₁ of nil => t₂ | xh :: xt => t₃) ⟶ t₂
 
+                  vh.IsValue
+                  vt.IsValue
 -------------------------------------------------  (listCaseCons)
 (case (vh :: vt) of nil => t₂ | xh :: xt => t₃) ⟶
                [xh:=vh][xt:=vt] t₃
@@ -638,8 +662,8 @@ like this:
 
 ```display +centered
 let Fact = λX:Nat.
-             if X=0 then 1 else X * (Fact (pred X))) in
-Fact 3.
+             if X=0 then 1 else X * (Fact (pred X)) in
+Fact 3
 ```
 
 Note that the right-hand side of this binder mentions `Fact`, the
@@ -680,7 +704,7 @@ reduction.
 For example, instead of
 ```display +centered
 Fact = λX:Nat.
-          if X=0 then 1 else X * (Fact (pred X)))
+          if X=0 then 1 else X * (Fact (pred X))
 ```
 
 we will write:
@@ -816,39 +840,39 @@ F = (λF. λX. if X=0 then 1 else X * (F (pred X)))
 
     3 * (2 * (fix F (pred 2)))
 
-⟶ fixAbs + 2 × mult₂ + app₁
+⟶ fixAbs + 2 * mult₂ + app₁
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 2)))
 
-⟶ predNat + 2 x mult₂ + app₂
+⟶ predNat + 2 * mult₂ + app₂
 
     3 * (2 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 1))
 
-⟶ appAbs + 2 x mult₂
+⟶ appAbs + 2 * mult₂
 
     3 * (2 * (if 1=0 then 1 else 1 * (fix F (pred 1))))
 
-⟶ if0Nonzero + 2 x mult₂
+⟶ if0Nonzero + 2 * mult₂
 
     3 * (2 * (1 * (fix F (pred 1))))
 
-⟶ fixAbs + 3 x mult₂ + app₁
+⟶ fixAbs + 3 * mult₂ + app₁
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) (pred 1))))
 
-⟶ predNat + 3 × mult₂ + app₂
+⟶ predNat + 3 * mult₂ + app₂
 
     3 * (2 * (1 * ((λX. if X=0 then 1 else X * (fix F (pred X))) 0)))
 
-⟶ appAbs + 3 × mult₂
+⟶ appAbs + 3 * mult₂
 
     3 * (2 * (1 * (if 0=0 then 1 else 0 * (fix F (pred 0)))))
 
-⟶ if0Zero + 3 x mult₂
+⟶ if0Zero + 3 * mult₂
 
     3 * (2 * (1 * 1))
 
-⟶ multNats + 2 x mult₂
+⟶ multNats + 2 * mult₂
 
     3 * (2 * 1)
 
@@ -886,9 +910,9 @@ Is this a well-typed Stlc term? What does it evaluate to?
 
    (B) yes, diverges
 
-   (C) yes, [42]
+   (C) yes, 42
 
-   (D) yes, [0]
+   (D) yes, 0
 ```
 :::
 
@@ -939,7 +963,7 @@ rules for arithmetic operations).
 ```display +centered
     Fact 1
   = fix (λF:Nat→Nat. λX:Nat. if X=0 then 1 else X * (F (pred X))) 1
-⟶ (λX: Nat, if X = 0 then 1 else X * (Fact (pred X))) 1
+⟶ (λX: Nat. if X = 0 then 1 else X * (Fact (pred X))) 1
 ⟶ if 1 = 0 then 1 else 1 * (Fact (pred 1))
 ⟶ 1 * (Fact (pred 1))
 ⟶ 1 * ((λX:Nat. if X=0 then 1 else X * (Fact (pred X))) (pred 1))
@@ -984,7 +1008,7 @@ _pair_ of recursive functions (illustrating the fact that the type
 ```display +centered
 let EvenOdd =
      fix
-       (λEo: ((Nat → Nat) * (Nat → Nat)).
+       (λEo: ((Nat → Nat) × (Nat → Nat)).
           (λN:Nat. if0 N then 1 else (snd Eo (pred N)),
            λN:Nat. if0 N then 0 else (fst Eo (pred N)))) in
 let Even = fst EvenOdd in
@@ -2099,6 +2123,11 @@ example : <{ [Z := 0] (let Y = succ 0 in Z) }> =
   solution!
     rfl
 ```
+
+:::grade
+`GRADE_MANUAL 3: STLCExtended.subst`
+:::
+
 ::::
 :::::
 
@@ -2287,6 +2316,10 @@ attribute [ExtStlcEval] Step.appAbs Step.app₁ Step.app₂
 :::autogradedHole Step
 :::
 
+:::grade
+`GRADE_MANUAL 3: STLCExtended.step`
+:::
+
 ::::
 :::::
 
@@ -2400,6 +2433,10 @@ open Lean PrettyPrinter in
 @[app_unexpander HasType]
 def HasType.unexpand : Unexpander := StlcCommon.Delab.unexpandHasType
 ```
+:::
+
+:::grade
+`GRADE_MANUAL 3: STLCExtended.HasType`
 :::
 
 ::::
@@ -2797,10 +2834,10 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
     )
     | var => contradiction
     | app Γ τ₁ τ₂ t₁ t₂ h₁ h₂ ih₁ ih₂ =>
-      right; cases ih₁ rfl
+      right; cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
-        cases ih₂ rfl
+        cases ih₂ (by rfl)
         -- t₂ is a value
         case _ ht₂ =>
           apply canonical_forms_fun at h₁
@@ -2816,7 +2853,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{t₁' t₂}>; apply_rules using ExtStlcEval
     | succ Γ t₁ h ih =>
-      right; cases ih rfl
+      right; cases ih (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         apply canonical_forms_nat at h
@@ -2827,7 +2864,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{succ t₁'}>; apply_rules using ExtStlcEval
     | pred Γ t₁ h ih =>
-      right; cases ih rfl
+      right; cases ih (by rfl)
        -- t₁ is a value
       case _ ht₁ =>
         apply canonical_forms_nat at h
@@ -2837,10 +2874,10 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{pred t₁'}>; apply_rules using ExtStlcEval
     | mult Γ t₁ t₂ h₁ h₂ ih₁ ih₂ =>
-      right; cases ih₁ rfl
+      right; cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
-        cases ih₂ rfl
+        cases ih₂ (by rfl)
         -- t₂ is a value
         case _ ht₂ =>
           apply canonical_forms_nat at h₁
@@ -2858,7 +2895,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{t₁' * t₂}>; apply_rules using ExtStlcEval
     | ite0 Γ t₁ t₂ t₃ τ h₁ h₂ h₃ ih₁ ih₂ ih₃ =>
-      right; cases ih₁ rfl
+      right; cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         apply canonical_forms_nat at h₁
@@ -2872,7 +2909,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         exists <{if0 t₁' then t₂ else t₃}>
         apply_rules using ExtStlcEval
     | sumInl Γ t₁ τ₁ τ₂ h ih =>
-      cases ih rfl
+      cases ih (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         left; apply_rules using ExtStlcEval
@@ -2881,7 +2918,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         right; exists <{inl τ₂ t₁'}>; apply_rules using ExtStlcEval
     | sumInr Γ t₂ τ₁ τ₂ h ih =>
-      cases ih rfl
+      cases ih (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         left; apply_rules using ExtStlcEval
@@ -2890,7 +2927,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₂', ht₁⟩ := ht₁
         right; exists <{inr τ₁ t₂'}>; apply_rules using ExtStlcEval
     | sumCase Γ x₁ x₂ τ₁ τ₂ τ₃ t t₁ t₂ h₁ h₂ h₃ ih₁ ih₂ ih₃ =>
-      right; cases ih₁ rfl
+      right; cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht =>
         apply canonical_forms_sum at h₁
@@ -2905,10 +2942,10 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         exists <{case t' of inl x₁ => t₁ | inr x₂ => t₂}>
         apply_rules using ExtStlcEval
     | listCons Γ t₁ t₂ τ₁ h₁ h₂ ih₁ ih₂ =>
-      cases ih₁ rfl
+      cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
-        cases ih₂ rfl
+        cases ih₂ (by rfl)
         -- t₂ is a value
         case _ ht₂ =>
           left; apply_rules using ExtStlcEval
@@ -2921,26 +2958,24 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         right; exists <{t₁' :: t₂}>; apply_rules using ExtStlcEval
     | listCase Γ t₁ t₂ t₃ x₁ x₂ τ₁ τ₂ h₁ h₂ h₃ ih₁ ih₂ ih₃ =>
-      right; cases ih₁ rfl
-      -- t₁ is a value
-      case _ ht =>
-        apply canonical_forms_list at h₁
-        obtain hnil | ⟨v₁, v₂, hv₁, hv₂, h⟩ := h₁ ht
-        · rw [hnil]; exists t₂; apply_rules using ExtStlcEval
-        · rw [h]; exists <{ [x₂ := v₂] [x₁ := v₁] t₃ }>
-          apply_rules using ExtStlcEval
-      -- t₁ is not a value
-      case _ ht =>
-        obtain ⟨t', ht⟩ := ht
-        exists <{case t' of nil => t₂ | x₁ :: x₂ => t₃}>
-        apply_rules using ExtStlcEval
+        right; cases ih₁ (by rfl)
+        -- t₁ is a value
+        case _ ht =>
+          apply canonical_forms_list at h₁
+          obtain hnil | ⟨v₁, v₂, hv₁, hv₂, h⟩ := h₁ ht
+          · rw [hnil]; exists t₂; apply_rules using ExtStlcEval
+          · rw [h]; exists <{ [x₂ := v₂] [x₁ := v₁] t₃ }>; apply_rules using ExtStlcEval
+        -- t₁ is not a value
+        case _ ht =>
+          obtain ⟨t', ht⟩ := ht
+          exists <{case t' of nil => t₂ | x₁ :: x₂ => t₃}>; apply_rules using ExtStlcEval
     -- complete the proof
     -- SOLUTION
     | pair Γ t₁ t₂ τ₁ τ₂ h₁ h₂ ih₁ ih₂ =>
-      cases ih₁ rfl
+      cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
-        cases ih₂ rfl
+        cases ih₂ (by rfl)
         -- t₂ is a value
         case _ ht₂ =>
           left; apply_rules using ExtStlcEval
@@ -2953,7 +2988,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         right; exists <{(t₁', t₂)}>; apply_rules using ExtStlcEval
     | fst Γ t τ₁ τ₂ h ih =>
-      right; cases ih rfl
+      right; cases ih (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         apply canonical_forms_prod at h
@@ -2964,7 +2999,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{fst t₁'}>; apply_rules using ExtStlcEval
     | snd Γ t τ₁ τ₂ h ih =>
-      right; cases ih rfl
+      right; cases ih (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         apply canonical_forms_prod at h
@@ -2975,7 +3010,7 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{snd t₁'}>; apply_rules using ExtStlcEval
     | letIn Γ x t₁ t₂ τ₁ τ₂ h₁ h₂ ih₁ ih₂ =>
-      right; cases ih₁ rfl
+      right; cases ih₁ (by rfl)
       -- t₁ is a value
       case _ ht₁ =>
         exists <{ [x := t₁] t₂ }>; apply_rules using ExtStlcEval
@@ -2984,17 +3019,16 @@ theorem progress (t : Tm) (τ : Ty) (ht : <{ ∅ ⊢ t ⦂ τ }>) :
         obtain ⟨t₁', ht₁⟩ := ht₁
         exists <{let x = t₁' in t₂}>; apply_rules using ExtStlcEval
     | fix Γ t₁ τ₁ h ih =>
-      right; cases ih rfl
-      -- t₁ is a value
-      case _ ht₁ =>
-        apply canonical_forms_fun at h
-        obtain ⟨x, v, ht⟩ := h ht₁; rw [ht]
-        exists <{ [x := fix (λ x : τ₁ . v) ] v }>
-        apply_rules using ExtStlcEval
-      -- t₁ is not a value
-      case _ ht₁ =>
-        obtain ⟨t₁', ht₁⟩ := ht₁
-        exists <{fix t₁'}>; apply_rules using ExtStlcEval
+        right; cases ih (by rfl)
+        -- t₁ is a value
+        case _ ht₁ =>
+          apply canonical_forms_fun at h
+          obtain ⟨x, v, ht⟩ := h ht₁; rw [ht]
+          exists <{ [x := fix (λ x : τ₁ . v) ] v }>; apply_rules using ExtStlcEval
+        -- t₁ is not a value
+        case _ ht₁ =>
+          obtain ⟨t₁', ht₁⟩ := ht₁
+          exists <{fix t₁'}>; apply_rules using ExtStlcEval
     -- END SOLUTION
 ```
 
