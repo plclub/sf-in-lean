@@ -1157,16 +1157,16 @@ Answer: Nineteen!
 ::::exercise (rating := 2) (name := "pair_permutation") (manual := true)
 The subtyping rule for product types
 ```display +centered
-   σ₁ <: τ₁
-   σ₂ <: τ₂
---------------  (prod)
-σ₁*σ₂ <: τ₁*τ₂
+     σ₁ <: τ₁
+     σ₂ <: τ₂
+------------------  (prod)
+σ₁ × σ₂ <: τ₁ × τ₂
 ```
 intuitively corresponds to the "depth" subtyping rule for records.
 Extending the analogy, we might consider adding a "permutation" rule
 ```display +centered
---------------
-τ₁*τ₂ <: τ₂*τ₁
+------------------
+τ₁ × τ₂ <: τ₂ × τ₁
 ```
 for products.  Is this a good idea? Briefly explain why or why not.
 
