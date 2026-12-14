@@ -309,10 +309,10 @@ Is `unit` the only term of type `Unit`?
     (A) Yes
 
     (B) No
-::::
 
-::::quizSolution
-No! For instance `(λX:Unit. X) unit` is also a _term_ of type `Unit`.
+:::quizSolution
+No! For instance `(λX:Unit. X) unit` is also a term of type `Unit`.
+:::
 ::::
 
 ## Sums
@@ -517,6 +517,13 @@ What does the following term step to (in one step)?
 
     (D) F (inl Bool 4)
 ```
+
+:::quizSolution
+(A). A `let` steps by reducing to the expression being bound to a value, and
+then substituting that value in the body. Here, the bound expression is
+already a value — a lambda — so we substitute immmediately:
+`let F = v in t ⟶ [F := v]t`, where `v` here is the lambda.
+:::
 ::::
 
 ::::quiz
@@ -539,6 +546,13 @@ What about this one?
 
    (C)  4 + 3
 ```
+
+:::quizSolution
+(B). An application evaluates the function part to a value, first, and then the argument,
+second. When both are values, it involves substitution: `(λX : τ. t) v ⟶ [X := v]t`.
+Here, both the function and the argument (`inl Bool 4`) are already values, so we
+perform precisely this substitution, giving the `case` term in (B).
+:::
 ::::
 
 ::::quiz
@@ -556,6 +570,10 @@ What about this one?
    (C)  0
 ```
 
+:::quizSolution
+(A). The scrutinee is an `inl`-tagged value, so `ST_CaseInl` fires,
+substituting `4` for `N` in the left branch and giving `4 + 3`.
+:::
 ::::
 
 ## Lists
@@ -901,7 +919,7 @@ sense to formalize a nonterminating language in a terminating one.
 Remind them that we did the same with Imp.
 :::
 
-:::quiz
+::::quiz
 Is this a well-typed Stlc term? What does it evaluate to?
 ```display
         fix (λF: Nat→Nat. λX:Nat. F X) 0
@@ -914,9 +932,16 @@ Is this a well-typed Stlc term? What does it evaluate to?
 
    (D) yes, 0
 ```
-:::
 
-:::quiz
+:::quizSolution
+(B). The term is well typed: `λF: Nat→Nat. λX:Nat. F X` has type
+`(Nat→Nat) → (Nat→Nat)`, so applying `fix` to it gives a function of type
+`Nat→Nat`, which can then be applied to `0`. But evaluating it diverges:
+unfolding `fix` just calls `F` again on the same argument `X` forever.
+:::
+::::
+
+::::quiz
 Which of the following are (intuitively) true for Stlc + fixpoints.
 
 (A) deterministic
@@ -926,7 +951,14 @@ Which of the following are (intuitively) true for Stlc + fixpoints.
 (C) preservation
 
 (D) normalizing (i.e. every well-typed term reduces to a normal form)
+
+:::quizSolution
+(A), (B), and (C) hold — adding `fix` doesn't introduce any choice of which
+rule applies, nor does it threaten progress or preservation. But (D) fails:
+the term in the previous quiz is well typed and yet never reaches a normal
+form, so Stlc with fixpoints is not normalizing.
 :::
+::::
 
 :::::full
 
