@@ -519,10 +519,10 @@ What does the following term step to (in one step)?
 ```
 
 :::quizSolution
-(A). A `let` steps by reducing to the expression being bound to a value, and
+(A). A `let` steps by reducing to the expression being bound until it is a value, and
 then substituting that value in the body. Here, the bound expression is
 already a value — a lambda — so we substitute immmediately:
-`let F = v in t ⟶ [F := v]t`, where `v` here is the lambda.
+`let F = v in t ⟶ [F := v]t`, where `v` is the lambda.
 :::
 ::::
 
@@ -549,7 +549,7 @@ What about this one?
 
 :::quizSolution
 (B). An application evaluates the function part to a value, first, and then the argument,
-second. When both are values, it involves substitution: `(λX : τ. t) v ⟶ [X := v]t`.
+second. When both are values, it invokes substitution: `(λX : τ. t) v ⟶ [X := v]t`.
 Here, both the function and the argument (`inl Bool 4`) are already values, so we
 perform precisely this substitution, giving the `case` term in (B).
 :::
