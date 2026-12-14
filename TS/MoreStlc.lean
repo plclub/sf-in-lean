@@ -519,7 +519,7 @@ What does the following term step to (in one step)?
 ```
 
 :::quizSolution
-(A). A `let` steps by reducing to the expression being bound until it is a value, and
+(A). A `let` steps by reducing the expression being bound until it is a value, and
 then substituting that value in the body. Here, the bound expression is
 already a value — a lambda — so we substitute immmediately:
 `let F = v in t ⟶ [F := v]t`, where `v` is the lambda.
