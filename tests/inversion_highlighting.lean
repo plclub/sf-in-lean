@@ -1,5 +1,5 @@
 -- AI-generated regression test for inversion's proof-state buttons.
--- Run with: lake env lean tests/inversion_highlighting.lean
+-- Run with: lake lean tests/inversion_highlighting.lean
 import LF.CustomTactics
 import SubVerso.Highlighting
 import Verso.Code.Highlighted

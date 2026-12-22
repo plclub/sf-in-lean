@@ -1,5 +1,6 @@
 -- Shared Verso infrastructure for all SF-in-Lean volumes.
 import Bib
+import SFLCompat.Lia
 import SFLMeta.Bnf
 import SFLMeta.BuildStamp
 import SFLMeta.Comment

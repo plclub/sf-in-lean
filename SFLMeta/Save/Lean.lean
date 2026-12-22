@@ -289,15 +289,16 @@ def lean : CodeBlockExpanderOf LeanSaved.Config
     let preScopes ← getScopes
     -- Run InlineLean.elabCommands so that we can reuse some highlightings
     -- after edits for different variants
-    elabCommands config.toInlineLean str fun _ originalHls str => do
+    elabCommands config.toInlineLean str fun _ hls _ str => do
+      let originalHls ← waitUnlessCancelled hls
       let studentEdits ← studentEditRef.get
       let teacherEdits ← teacherEditRef.get
       let terseEdits ← terseEditRef.get
-      let src := str.getString
+      let src := str.getVersoCodeBlock
 
       -- `strLitInputContext` parses starting at `str.getPos?`, so the byte
       -- indices recorded by the elaborator are absolute file offsets. The
-      -- string-literal contents begin one byte past the opening quote.
+      -- code block's contents begin at `str.getPos?`.
       let relativize (edits : Array Replacement) : Array Replacement :=
         edits |>.map fun r =>
           { r with

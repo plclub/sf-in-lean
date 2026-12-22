@@ -108,7 +108,7 @@ private def runRawCmds (body : Syntax) : CommandElabM Unit := do
   if h : stopPos ≤ fileMap.source.rawEndPos then
     let ictx := InputContext.mk fileMap.source fileName
       (fileMap := fileMap) (endPos := stopPos) (endPos_valid := h)
-    runRawCmdsAux ictx { pos := source.startPos, recovering := false, hasLeading := false }
+    runRawCmdsAux ictx { pos := source.startPos, recovering := false, leadingStartPos? := none }
   else
     throwErrorAt body "invalid command-sequence source range"
 
