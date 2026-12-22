@@ -158,19 +158,18 @@ block_extension Block.devcomment (author : Option String)
     else
       return none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ data contents => do
       let some (author, urgency, year) := decodeDevData? data
         | pure .empty
       if devNoteShown urgency then
         let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
           return acc ++ (← goB b)
-        return {{
+        return html%{
           <div class="sf-dev-note">
-            <div class="sf-dev-note-label">{{devNoteLabel author urgency year}}</div>
-            {{body}}
+            <div class="sf-dev-note-label">{devNoteLabel author urgency year}</div>
+            {body}
           </div>
-        }}
+        }
       else
         pure .empty
   toTeX := none

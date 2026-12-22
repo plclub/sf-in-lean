@@ -64,8 +64,7 @@ block_extension Block.suppressPreviousHeaderWhenTerse where
       return some (.concat #[])
   toHtml :=
     some fun _ _ _ _ _ =>
-      pure (Verso.Output.Html.tag "div"
-        #[("class", "suppress-previous-header-when-terse")] .empty)
+      pure html%{<div class="suppress-previous-header-when-terse"></div>}
   toTeX := none
 
 @[directive]

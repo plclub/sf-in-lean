@@ -45,7 +45,6 @@ def withBuildStamp (stamp body : String) : String :=
 `SFLMeta.sfTheme`.  Wired in through `Config.extraContents`, which puts it after
 the page contents (just above the navigation buttons). -/
 def buildStampHtml (stamp : String) : Verso.Output.Html :=
-  open Verso.Output.Html in
-  {{<div class="sf-build-stamp">{{stamp}}</div>}}
+  html%{<div class="sf-build-stamp">{stamp}</div>}
 
 end SFLMeta

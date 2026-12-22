@@ -99,7 +99,6 @@ block_extension Block.exercise (exercise : ExerciseData) where
   data := toJson exercise
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ data contents => do
       let body ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
@@ -109,18 +108,18 @@ block_extension Block.exercise (exercise : ExerciseData) where
       let desig := exerciseDesignation level optional manual
       let levelHtml : Verso.Output.Html :=
         if desig.isEmpty then .empty
-        else {{ <span class="exercise-level">{{desig}}</span> }}
-      return {{
-        <div class={{s!"exercise stars-{rating}"}}>
+        else html%{<span class="exercise-level">{desig}</span>}
+      return html%{
+        <div class={s!"exercise stars-{rating}"}>
           <div class="exercise-header">
-            <span class="exercise-label">"Exercise"</span>
-            <span class="exercise-stars">{{stars}}</span>
-            <span class="exercise-name">{{s!"({name})"}}</span>
-            {{levelHtml}}
+            <span class="exercise-label">Exercise</span>
+            <span class="exercise-stars">{stars}</span>
+            <span class="exercise-name">{s!"({name})"}</span>
+            {levelHtml}
           </div>
-          {{body}}
+          {body}
         </div>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ data contents => do

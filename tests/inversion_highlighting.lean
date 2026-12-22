@@ -37,7 +37,7 @@ private def renderHtml (hl : Highlighted) : String :=
   let ctx : HighlightHtmlM.Context Verso.Doc.Genre.none :=
     { linkTargets := {}, traverseContext := (), definitionIds := {}, options := {} }
   let (html, _) := (hl.blockHtml "inversion-test").run ctx |>.run {}
-  html.asString
+  html.render
 
 run_cmd do
   let tests := #[

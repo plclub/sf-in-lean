@@ -186,17 +186,17 @@ def parseString (src : String) : DocElabM BNF := do
 
 /-- Render a single token as inline HTML. -/
 def tokToHtml : BnfToken → Html
-  | .nonterm s => {{ <span class="bnf-nt">{{s}}</span> }}
-  | .meta    s => {{ <span class="bnf-mv">{{s}}</span> }}
-  | .lit     s => {{ <span class="bnf-kw">{{s}}</span> }}
-  | .ellipsis  => {{ <span class="bnf-ellipsis">{{"…"}}</span> }}
+  | .nonterm s => html%{<span class="bnf-nt">{s}</span>}
+  | .meta    s => html%{<span class="bnf-mv">{s}</span>}
+  | .lit     s => html%{<span class="bnf-kw">{s}</span>}
+  | .ellipsis  => html%{<span class="bnf-ellipsis">…</span>}
 
 /-- Render a single alternative (sequence of tokens) as inline HTML.  The gloss, if
 any, is rendered separately by `toHtmlImpl` into its own column. -/
 def altToHtml (alt : BnfAlt) : Html :=
   Html.seq <| alt.tokens.foldl (init := #[]) fun acc t =>
     if acc.isEmpty then #[tokToHtml t]
-    else acc.push (Html.text false " ") |>.push (tokToHtml t)
+    else acc.push (Lean.Html.ofString false " ") |>.push (tokToHtml t)
 
 /-- Render a full BNF grammar as a structured HTML table. The LHS of each production is
 rendered with the same `.bnf-nt` styling as a non-terminal reference on the RHS so that the
@@ -206,20 +206,20 @@ def toHtmlImpl (b : BNF) : Html :=
   let rows : Array Html := b.productions.flatMap fun p =>
     p.alts.mapIdx fun i alt =>
       let lhsCell : Html :=
-        if i = 0 then {{ <td class="bnf-lhs"><span class="bnf-nt">{{p.lhs}}</span></td> }}
-        else {{ <td class="bnf-lhs">{{" "}}</td> }}
+        if i = 0 then html%{<td class="bnf-lhs"><span class="bnf-nt">{p.lhs}</span></td>}
+        else html%{<td class="bnf-lhs">{" "}</td>}
       let sep : String := if i = 0 then "::=" else "|"
       let noteCell : Html :=
         match alt.note with
-        | some n => {{ <td class="bnf-note">{{"(" ++ n ++ ")"}}</td> }}
-        | none   => {{ <td class="bnf-note">{{" "}}</td> }}
-      {{ <tr>
-           {{lhsCell}}
-           <td class="bnf-sep">{{sep}}</td>
-           <td class="bnf-alt">{{altToHtml alt}}</td>
-           {{noteCell}}
-         </tr> }}
-  {{ <table class="bnf">{{Html.seq rows}}</table> }}
+        | some n => html%{<td class="bnf-note">{"(" ++ n ++ ")"}</td>}
+        | none   => html%{<td class="bnf-note">{" "}</td>}
+      html%{<tr>
+           {lhsCell}
+           <td class="bnf-sep">{sep}</td>
+           <td class="bnf-alt">{altToHtml alt}</td>
+           {noteCell}
+         </tr>}
+  html%{<table class="bnf">{Html.seq rows}</table>}
 
 /-! ## Plain-text rendering
 

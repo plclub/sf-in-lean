@@ -24,16 +24,15 @@ block_extension Block.quiz where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{
+      return html%{
         <div class="sf-quiz">
-          <div class="sf-quiz-label">"Quiz"</div>
-          {{body}}
+          <div class="sf-quiz-label">Quiz</div>
+          {body}
         </div>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
@@ -97,16 +96,15 @@ block_extension Block.quizSolution where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{
+      return html%{
         <details class="sf-quiz-solution">
-          <summary>"Show solution"</summary>
-          <div class="sf-quiz-solution-body">{{body}}</div>
+          <summary>Show solution</summary>
+          <div class="sf-quiz-solution-body">{body}</div>
         </details>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
