@@ -1565,7 +1565,7 @@ What is {name}`decide`? Let's see:
 ```
 
 ```leanOutput decide_type
-decide : (p : Prop) → [h : Decidable p] → Bool
+decide : (p : Prop) → [self : Decidable p] → Bool
 ```
 We can see that {name}`decide` takes a proposition (like `a = b`) and a proof that that
 proposition is decidable (i.e., `Decidable (a = b)`), and returns a `Bool` corresponding
@@ -1573,12 +1573,32 @@ to the truth or falsehood of that proposition. What does it mean for a propositi
 be {name}`Decidable`? Here is its definition:
 
 ```recall
-class inductive Decidable (p : Prop) where
-  /-- Proves that `p` is decidable by supplying a proof of `¬ p` -/
-  | isFalse (h : Not p) : Decidable p
-  /-- Proves that `p` is decidable by supplying a proof of `p` -/
-  | isTrue (h : p) : Decidable p
+class Decidable (p : Prop) where
+  intro ::
+  decide : Bool
+  reflects_decide (p) : decide.Reflects p
 ```
+
+:::dev "Claude" BeforeNextRelease
+As of Lean 4.35, `Decidable` is a single-constructor structure carrying a `Bool` and a
+reflection proof, not the two-constructor inductive (`isFalse`/`isTrue`) shown below in prose up
+to the exercises (see the
+[release notes](https://lean-lang.org/doc/reference/latest/releases/v4.35.0/#The-Lean-Language-Reference--Release-Notes--Lean-4___35___0-_LPAR_2026-10-12_RPAR_--Highlights--Decidable-Propositions-Are-Now-Based-on--Bool)).
+`isTrue`/`isFalse` remain fully usable for construction, `match`, and `cases` — Lean keeps them as
+`@[match_pattern]` abbreviations over the new encoding, so no exercise or proof in this chapter
+needed to change. But the prose's "single proposition... settled one way or the other" framing,
+and the description of `isTrue`/`isFalse` as "proof-carrying" constructors, describes the old
+encoding the `recall` block above no longer shows.
+
+The `reflects_decide` field's type, `decide.Reflects p`, is {name}`Bool.Reflects` — the same
+building block the {ref "Logic"}[Logic] chapter's "Working with Decidable Properties" section
+builds up case by case via `even_bool_prop`/`beq_eq_true` without naming (see the note there). If
+that section introduces `Reflects` explicitly, this definition could be motivated directly from it
+("`Decidable p` is a `Bool` together with a proof that it reflects `p`") instead of only via the
+two-constructor story. Worth a decision on whether to keep teaching the two-constructor story as a
+simplification here, rewrite this passage around the boolean+reflection-proof structure directly,
+or lean on the earlier section's groundwork once it exists.
+:::
 
 In other words, `Decidable p` expresses that a single proposition `p` can be settled one way or the
 other, computationally. (But "computationally" is caveated: later we'll see that classical
@@ -1655,10 +1675,7 @@ Going one layer deeper ...
 
 ```leanOutput decidable_eq_nat_print
 @[reducible] protected def Nat.decEq : (n m : Nat) → Decidable (n = m) :=
-fun n m =>
-  match h : n.beq m with
-  | true => isTrue ⋯
-  | false => isFalse ⋯
+fun n m => { decide := n.beq m, reflects_decide := ⋯ }
 ```
 
 So we have landed back at {name}`Nat.beq`! It computes the result as a {name}`Bool` and then
@@ -1810,7 +1827,7 @@ Its type shows exactly what it needs and produces:
 ```
 
 ```leanOutput checkDdi
-@decidable_of_decidable_of_iff : {p q : Prop} → [Decidable p] → (p ↔ q) → Decidable q
+@decidable_of_decidable_of_iff : {p q : Prop} → [dp : Decidable p] → (p ↔ q) → Decidable q
 ```
 
 Given a `Decidable p` instance and a proof `p ↔ q`, it produces a `Decidable q`. Here, `p` is

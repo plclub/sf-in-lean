@@ -33,7 +33,7 @@ structure Data where
 
 def decode? (data : Json) : Option Data :=
   match fromJson? data with
-  | .ok recall => some recall
+  | .ok d => some d
   | .error _ => none
 
 end Recall
@@ -157,7 +157,7 @@ A `recall` code block checks a declaration up to definitional equality. With
 `+statement`, it checks only a theorem statement.
 -/
 @[code_block]
-def recall : CodeBlockExpanderOf RecallBlockConfig
+def «recall» : CodeBlockExpanderOf RecallBlockConfig
   | config, str =>
     recallBlock config str .semantic ``SFLCompat.Recall.Check.recallChk
 

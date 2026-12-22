@@ -23,12 +23,12 @@ weak.sfl.year = 2026
 [[require]]
 name = "verso"
 git = "https://github.com/leanprover/verso"
-rev = "v4.34.0-patch1"
+rev = "v4.35.0-patch1"
 
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
-rev = "v4.34.0"
+rev = "v4.35.0"
 
 [[require]]
 name = "comparator-autograder"
