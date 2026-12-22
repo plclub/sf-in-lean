@@ -63,6 +63,8 @@ def isCommentOnly (src : String) : Bool :=
     let t := line.trimAscii.toString
     t.isEmpty || t.startsWith "--"
 
+/-- Elaborates and highlights `src`, starting from `initEnv` and `initScopes`.
+It throws the interrupt exception when the code block's elaboration is cancelled. -/
 def elabAndHighlightStudent
     (initEnv : Environment) (initScopes : List Command.Scope) (src : String) :
     DocElabM Highlighted := do
@@ -76,7 +78,7 @@ def elabAndHighlightStudent
     let opts := pp.tagAppFns.set opts true
     { sc with opts }
   let cctx : Command.Context :=
-    { fileName, fileMap, snap? := none, cancelTk? := none }
+    { fileName, fileMap, snap? := none, cancelTk? := (← readThe Core.Context).cancelTk? }
   let mut cmdState : Command.State :=
     { env := initEnv
       maxRecDepth := ← MonadRecDepth.getMaxRecDepth
@@ -85,6 +87,7 @@ def elabAndHighlightStudent
   let mut cmds : Array Syntax := #[]
   let mut cmdTrees : Array (Option InfoTree) := #[]
   repeat
+    Core.checkInterrupted
     let scope := cmdState.scopes.head!
     let pmctx : Parser.ParserModuleContext :=
       { env := cmdState.env
@@ -119,6 +122,7 @@ def elabAndHighlightStudent
         { cmdState.infoState with
           trees := savedTrees ++ cmdState.infoState.trees } }
     if Parser.isTerminalCommand cmd then break
+  Core.checkInterrupted
   DocElabM.withFileMap fileMap do
     let nonSilent := cmdState.messages.toArray.filter (!·.isSilent)
     let hlArr ← highlightMany cmds nonSilent cmdTrees (includeUnparsed := true)
@@ -260,44 +264,40 @@ block_extension Block.leanSaved (saved : Save.LeanSaved.Data) where
 Wraps each ` ```lean … ``` ` code block. The pipeline is:
 
 1. Snapshot the current environment and scopes (the "pre-teacher" state).
-2. Delegate to the upstream Lean code-block expander to elaborate the teacher
-   form of the source. This typechecks the author's solutions (giving live
-   error feedback during the book build) and populates `studentEditRef` /
-   `teacherEditRef` with the source ranges of every `solution!(…)` invocation.
-3. Convert those absolute source ranges to offsets relative to the block's
-   own source string and compute the teacher, student, and terse variants.
-4. Run `elabAndHighlightStudent` on the student source (starting from the
-   pre-teacher environment, so prior chapter definitions are available but
-   this block's teacher-side defs are not), and likewise on the terse source
-   when it differs (i.e. when the block contains `workinclass!`).
-5. Emit a `Block.leanSaved` with three children: the upstream
-   (teacher-rendered) block and `Block.lean`s wrapping the student and terse
-   `Highlighted`s. Traversal later keeps one of the three according to the
-   build's typed `Variant`, while the saver uses the recorded block config to
-   decide whether to wrap extracted output Lean code in `sf_expect_failure_in` or
-   `sf_experiment`.
+2. Delegate to the upstream Lean code-block elaboration (`elabCommands`) to elaborate the teacher
+   form of the source. This typechecks the author's solutions (giving live error feedback during the
+   book build).
+3. Compute the source edits of every `solution!`, `workinclass!` and `suggested!` marker from the
+   block's parsed commands, convert their absolute source ranges to offsets relative to the block's
+   own source string, and compute the teacher, student, and terse variants.
+4. Run `elabAndHighlightStudent` on the student source (starting from the pre-teacher environment,
+   so prior chapter definitions are available but this block's teacher-side defs are not), and
+   likewise on the terse source when it differs (i.e. when the block contains `workinclass!`).
+5. Emit a `Block.leanSaved` with three children: the upstream (teacher-rendered) block and
+   `Block.lean`s wrapping the student and terse `Highlighted`s. Traversal later keeps one of the
+   three according to the build's typed `Variant`, while the saver uses the recorded block config to
+   decide whether to wrap extracted output Lean code in `sf_expect_failure_in` or `sf_experiment`.
+
+The block is incremental. The marker edits come from the commands' syntax, so they are the same for
+a reused command.
 -/
 
 open Save SourceRewrite LeanElab LeanSaved in
-@[code_block]
+@[incremental, code_block]
 def lean : CodeBlockExpanderOf LeanSaved.Config
   | config, str => do
-    studentEditRef.set #[]
-    teacherEditRef.set #[]
-    terseEditRef.set #[]
     let preEnv ← getEnv
     let preScopes ← getScopes
     -- Run InlineLean.elabCommands so that we can reuse some highlightings
     -- after edits for different variants
-    elabCommands config.toInlineLean str fun _ hls _ str => do
+    elabCommands config.toInlineLean str fun _ hls commands str => do
       let originalHls ← waitUnlessCancelled hls
-      let studentEdits ← studentEditRef.get
-      let teacherEdits ← teacherEditRef.get
-      let terseEdits ← terseEditRef.get
+      let fileMap ← getFileMap
+      let edits := commands.foldl (init := {}) fun edits cmd => markerEdits fileMap cmd edits
       let src := str.getVersoCodeBlock
 
       -- `strLitInputContext` parses starting at `str.getPos?`, so the byte
-      -- indices recorded by the elaborator are absolute file offsets. The
+      -- indices of the commands' syntax are absolute file offsets. The
       -- code block's contents begin at `str.getPos?`.
       let relativize (edits : Array Replacement) : Array Replacement :=
         edits |>.map fun r =>
@@ -305,9 +305,9 @@ def lean : CodeBlockExpanderOf LeanSaved.Config
             range.start.byteIdx := r.range.start.byteIdx - str.raw.getPos!.byteIdx
             range.stop.byteIdx := r.range.stop.byteIdx - str.raw.getPos!.byteIdx
             }
-      let teacherEdited := applyEdits src <| relativize teacherEdits
-      let studentEdited := applyEdits src <| relativize studentEdits
-      let terseEdited := applyEdits src <| relativize terseEdits
+      let teacherEdited := applyEdits src <| relativize edits.teacher
+      let studentEdited := applyEdits src <| relativize edits.student
+      let terseEdited := applyEdits src <| relativize edits.terse
 
       let teacher := stripFillInMarkers <| teacherEdited
       let student := applyFillInForStudent <| studentEdited

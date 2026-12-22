@@ -168,15 +168,15 @@ r##"
 /-- A `:::exercise(rating := N, name := "foo")` directive wraps content as an
 exercise with the given metadata. -/
 @[directive]
-def exercise : DirectiveExpanderOf ExerciseData
+def exercise : IncrementalDirectiveExpanderOf ExerciseData
   | cfg, contents => do
     pushInfoLeaf <| .ofCustomInfo {stx := ← getRef, value := .mk cfg}
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other
-        (SFLMeta.Block.exercise $(quote cfg))
-        #[$blocks,*])
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other
+          (SFLMeta.Block.exercise $(quote cfg))
+          $blocks)
 
-/-! ## `solution!` marker macros and source-range registry
+/-! ## `solution!` marker macros and source edits
 
 A `solution!(…)` wraps a term that is elaborated normally in the solutions
 build, but replaced by `sorry` in the student and terse source variants emitted
@@ -184,50 +184,34 @@ by the saver. The teacher/solutions variant removes only the `solution!` marker
 while retaining and checking the wrapped term. The same `solution!(…)` form
 works for tactic sequences inside a `by` block.
 
-The macros are *elaborators* rather than plain `macro_rules`: as a side effect
-of running, each one registers the source range of its invocation (the whole
-`solution!(…)` and just the `solution!` keyword atom) in an `IO.Ref`. The
-project-local `lean` code-block expander snapshots this ref around its call to
-the upstream Lean elaborator and uses the resulting ranges to compute the
-teacher/solutions, student, and terse source variants. -/
+`markerEdits` finds the markers in the parsed commands of a `lean` block and
+computes the source edits that produce the teacher/solutions, student, and
+terse variants.  The edits depend only on the commands' syntax, so a command
+that Lean reuses after an edit in the editor gets the same edits as a command
+that is elaborated. -/
 
 structure Replacement where
   range : Syntax.Range
   replacement : String
 deriving Repr, Inhabited
 
-initialize studentEditRef : IO.Ref (Array Replacement) ← IO.mkRef #[]
-initialize teacherEditRef : IO.Ref (Array Replacement) ← IO.mkRef #[]
-/-- Edits producing the *terse* (lecture) source variant.  `solution!` records
-the same span-to-`sorry` edit here as for the student variant (exercises are
-stubbed on slides too); `workinclass!` records its edit *only* here (the proof
-is shown in the student and solutions builds but worked live in lecture). -/
-initialize terseEditRef : IO.Ref (Array Replacement) ← IO.mkRef #[]
+/-- The source edits that produce the variants of a `lean` block. -/
+structure MarkerEdits where
+  student : Array Replacement := #[]
+  teacher : Array Replacement := #[]
+  /-- Edits producing the *terse* (lecture) source variant.  `solution!` adds
+  the same span-to-`sorry` edit here as for the student variant (exercises are
+  stubbed on slides too); `workinclass!` adds its edit *only* here (the proof
+  is shown in the student and solutions builds but worked live in lecture). -/
+  terse : Array Replacement := #[]
+deriving Inhabited
 
-private def recordStudentEdit (edits : Array (Syntax × String)) : IO Unit := do
-    let ranges := edits.filterMap fun (stx, replacement) => do
-      let range ← stx.getRange?
-      pure ({range, replacement} : Replacement)
-    studentEditRef.modify (· ++ ranges)
-
-private def recordTeacherEdit (edits : Array (Syntax × String)) : IO Unit := do
-    let ranges := edits.filterMap fun (stx, replacement) => do
-      let range ← stx.getRange?
-      pure ({range, replacement} : Replacement)
-    teacherEditRef.modify (· ++ ranges)
-
-private def recordTerseEdit (edits : Array (Syntax × String)) : IO Unit := do
-    let ranges := edits.filterMap fun (stx, replacement) => do
-      let range ← stx.getRange?
-      pure ({range, replacement} : Replacement)
-    terseEditRef.modify (· ++ ranges)
-
-/-- Record student-variant edits given `Replacement`s directly (rather than
-deriving their ranges from syntax).  Needed by `suggested!`, whose student edit
-includes a zero-width insertion — a comment closer spliced at the body's end
-position — for which there is no corresponding syntax node. -/
-private def recordStudentRepls (repls : Array Replacement) : IO Unit :=
-  studentEditRef.modify (· ++ repls)
+/-- The edit that replaces the source of `stx` with `replacement`, if `stx`
+has a source range. -/
+private def edit (stx : Syntax) (replacement : String) : Array Replacement :=
+  match stx.getRange? with
+  | some range => #[{range, replacement}]
+  | none => #[]
 
 /-- Drop up to `n` leading space characters from a list of characters. -/
 private def dropLeadingSpaces : Nat → List Char → List Char
@@ -262,42 +246,43 @@ wrapped proof should be shown verbatim rather than stubbed. Two shapes occur:
   among the body's continuation lines (its closing paren is normally back at
   `tk`'s column, making that minimum equal to `tk`'s own column and the shift
   zero — i.e. the group is spliced verbatim). -/
-private def dedentSpliceText (tk t : Syntax) : CoreM String := do
-  let fileMap ← getFileMap
-  match tk.getRange?, t.getRange? with
-  | some tkR, some tR =>
-    if h : tR.start.IsValid fileMap.source ∧ tR.stop.IsValid fileMap.source then
-      let text := (fileMap.source.slice! ⟨tR.start, h.1⟩ ⟨tR.stop, h.2⟩).toString
-      match text.splitOn "\n" with
-      | [] => pure text
-      | first :: rest =>
-        let tkPos := fileMap.toPosition tkR.start
-        let bodyPos := fileMap.toPosition tR.start
-        let delta :=
-          if bodyPos.line == tkPos.line then
-            let nonBlank := rest.filter fun l => !l.trimAscii.toString.isEmpty
-            match nonBlank with
-            | [] => 0
-            | l :: ls =>
-              (ls.foldl (fun acc l => min acc (leadingSpaceCount l)) (leadingSpaceCount l))
-                - tkPos.column
-          else
-            bodyPos.column - tkPos.column
-        pure <| "\n".intercalate (first :: rest.map (dedentLine delta))
-    else
-      throwError "dedentSpliceText: invalid source range"
-  | _, _ => throwError "dedentSpliceText: missing source range"
+private def dedentSpliceText (fileMap : FileMap) (tk t : Syntax) : Option String := do
+  let tkR ← tk.getRange?
+  let tR ← t.getRange?
+  if h : tR.start.IsValid fileMap.source ∧ tR.stop.IsValid fileMap.source then
+    let text := (fileMap.source.slice! ⟨tR.start, h.1⟩ ⟨tR.stop, h.2⟩).toString
+    match text.splitOn "\n" with
+    | [] => pure text
+    | first :: rest =>
+      let tkPos := fileMap.toPosition tkR.start
+      let bodyPos := fileMap.toPosition tR.start
+      let delta :=
+        if bodyPos.line == tkPos.line then
+          let nonBlank := rest.filter fun l => !l.trimAscii.toString.isEmpty
+          match nonBlank with
+          | [] => 0
+          | l :: ls =>
+            (ls.foldl (fun acc l => min acc (leadingSpaceCount l)) (leadingSpaceCount l))
+              - tkPos.column
+        else
+          bodyPos.column - tkPos.column
+      pure <| "\n".intercalate (first :: rest.map (dedentLine delta))
+  else
+    none
+
+/-- The edit that replaces the marker `stx` with the source text of its tactic
+block `t`, keyword `tk` removed. -/
+private def spliceEdit (fileMap : FileMap) (stx tk t : Syntax) : Array Replacement :=
+  match dedentSpliceText fileMap tk t with
+  | some shown => edit stx shown
+  | none => #[]
 
 syntax (name := solutionTerm) "solution!" "(" term ")" : term
 
 @[term_elab solutionTerm]
 def elabSolutionTerm : Term.TermElab := fun stx expectedType? => do
   match stx with
-  | `(solution!%$tk1 ( $e )) =>
-    recordStudentEdit #[(stx, "sorry")]
-    recordTerseEdit #[(stx, "sorry")]
-    recordTeacherEdit #[(tk1, "")]
-    Term.elabTerm e expectedType?
+  | `(solution!( $e )) => Term.elabTerm e expectedType?
   | _ => throwUnsupportedSyntax
 
 open Tactic
@@ -307,11 +292,7 @@ syntax (name := solutionTac) withPosition("solution!" tacticSeqIndentGt) : tacti
 @[tactic solutionTac]
 def evalSolutionTac : Tactic := fun stx => do
   match stx with
-  | `(tactic| solution!%$tk $t:tacticSeq ) =>
-    recordStudentEdit #[(stx, "sorry")]
-    recordTerseEdit #[(stx, "sorry")]
-    recordTeacherEdit #[(stx, ← dedentSpliceText tk t.raw)]
-    evalTactic t
+  | `(tactic| solution! $t:tacticSeq ) => evalTactic t
   | _ => throwUnsupportedSyntax
 
 /-! ## `workinclass!` marker
@@ -326,12 +307,7 @@ syntax (name := workinclassTac) withPosition("workinclass!" tacticSeqIndentGt) :
 @[tactic workinclassTac]
 def evalWorkinclassTac : Tactic := fun stx => do
   match stx with
-  | `(tactic| workinclass!%$tk $t:tacticSeq ) =>
-    recordTerseEdit #[(stx, "sorry")]
-    let shown ← dedentSpliceText tk t.raw
-    recordStudentEdit #[(stx, shown)]
-    recordTeacherEdit #[(stx, shown)]
-    evalTactic t
+  | `(tactic| workinclass! $t:tacticSeq ) => evalTactic t
   | _ => throwUnsupportedSyntax
 
 /-! ## `suggested!` marker
@@ -349,26 +325,56 @@ syntax (name := suggestedTac) withPosition("suggested!" tacticSeqIndentGt) : tac
 @[tactic suggestedTac]
 def evalSuggestedTac : Tactic := fun stx => do
   match stx with
-  | `(tactic| suggested!%$tk $t:tacticSeq ) =>
-    -- Teacher and terse builds keep the suggested proof live and shown.
-    let shown ← dedentSpliceText tk t.raw
-    recordTeacherEdit #[(stx, shown)]
-    recordTerseEdit #[(stx, shown)]
-    -- Student build: close the goal with `sorry`, then wrap the suggested proof
-    -- in a block comment so it survives verbatim for the student to uncomment.
-    -- The opening `/-` replaces the `suggested!` keyword (indented to its
-    -- column); the closing `-/` is a zero-width insertion at the body's end.
-    let fileMap ← getFileMap
-    let indent := match tk.getPos? with
-      | some p => String.ofList (List.replicate (fileMap.toPosition p).column ' ')
-      | none   => ""
-    match tk.getRange?, t.raw.getRange? with
-    | some tkR, some tR =>
-      recordStudentRepls #[
-        { range := tkR,
-          replacement := s!"sorry\n{indent}/- Suggested proof — uncomment and adapt:" },
-        { range := { start := tR.stop, stop := tR.stop },
-          replacement := s!"\n{indent}-/" }]
-    | _, _ => recordStudentEdit #[(stx, "sorry")]
-    evalTactic t
+  | `(tactic| suggested! $t:tacticSeq ) => evalTactic t
   | _ => throwUnsupportedSyntax
+
+/-! ## Source edits of the markers -/
+
+/--
+The student edits of the `suggested!` marker `stx` with keyword `tk` and tactic block `t`. They
+close the goal with `sorry`, then wrap the suggested proof in a block comment so it survives
+verbatim for the student to uncomment. The opening `/-` replaces the `suggested!` keyword (indented
+to its column); the closing `-/` is a zero-width insertion at the body's end.
+-/
+private def suggestedStudentEdits (fileMap : FileMap) (stx tk t : Syntax) :
+    Array Replacement :=
+  let indent := match tk.getPos? with
+    | some p => String.ofList (List.replicate (fileMap.toPosition p).column ' ')
+    | none   => ""
+  match tk.getRange?, t.getRange? with
+  | some tkR, some tR =>
+    #[{ range := tkR,
+        replacement := s!"sorry\n{indent}/- Suggested proof — uncomment and adapt:" },
+      { range := { start := tR.stop, stop := tR.stop },
+        replacement := s!"\n{indent}-/" }]
+  | _, _ => edit stx "sorry"
+
+/--
+Adds to `edits` the source edits of the `solution!`, `workinclass!` and `suggested!` markers in
+`stx`, outer markers before the markers inside them.
+-/
+partial def markerEdits (fileMap : FileMap) (stx : Syntax) (edits : MarkerEdits := {}) :
+    MarkerEdits :=
+  let edits :=
+    if stx.isOfKind ``solutionTerm then
+      { student := edits.student ++ edit stx "sorry"
+        terse := edits.terse ++ edit stx "sorry"
+        teacher := edits.teacher ++ edit stx[0] "" }
+    else if stx.isOfKind ``solutionTac then
+      { student := edits.student ++ edit stx "sorry"
+        terse := edits.terse ++ edit stx "sorry"
+        teacher := edits.teacher ++ spliceEdit fileMap stx stx[0] stx[1] }
+    else if stx.isOfKind ``workinclassTac then
+      let shown := spliceEdit fileMap stx stx[0] stx[1]
+      { terse := edits.terse ++ edit stx "sorry"
+        student := edits.student ++ shown
+        teacher := edits.teacher ++ shown }
+    else if stx.isOfKind ``suggestedTac then
+      -- Teacher and terse builds keep the suggested proof live and shown.
+      let shown := spliceEdit fileMap stx stx[0] stx[1]
+      { teacher := edits.teacher ++ shown
+        terse := edits.terse ++ shown
+        student := edits.student ++ suggestedStudentEdits fileMap stx stx[0] stx[1] }
+    else
+      edits
+  stx.getArgs.foldl (fun edits child => markerEdits fileMap child edits) edits

@@ -25,9 +25,9 @@ block_extension Block.solution where
   toTeX := none
 
 @[directive]
-def solution : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.solution #[$blocks,*])
+def solution : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.solution $blocks)
 
 end SFLMeta

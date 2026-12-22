@@ -38,10 +38,10 @@ fallback. The HTML book renders only the diagram; the saver emits only the
 text fallback. Use it to attach an ASCII alt that ends up in the generated
 `.lean` files in place of the SVG. -/
 @[directive]
-def diagramWithAlt : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.diagramWithAlt #[$blocks,*])
+def diagramWithAlt : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.diagramWithAlt $blocks)
 
 
 /-! ## `importBlock` code block

@@ -114,11 +114,11 @@ details.sf-details[open] {
 disclosure block. The summary string is optional (defaults to the empty
 string, in which case no teaser text is shown). -/
 @[directive]
-def details : DirectiveExpanderOf DetailsConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other
-        (SFLMeta.Block.details $(quote (cfg.summary.getD "")))
-        #[$blocks,*])
+def details : IncrementalDirectiveExpanderOf DetailsConfig
+  | cfg, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other
+          (SFLMeta.Block.details $(quote (cfg.summary.getD "")))
+          $blocks)
 
 end SFLMeta

@@ -52,9 +52,9 @@ div.sf-quote {
 /-- A `:::epigraph` directive wraps its contents in a section-opening
 quotation, rendered (for now) in italics. -/
 @[directive]
-def epigraph : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.epigraph #[$blocks,*])
+def epigraph : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.epigraph $blocks)
 
 end SFLMeta

@@ -59,10 +59,10 @@ div.sf-quiz > .sf-quiz-label {
 /-- A `::::quiz` directive wraps an in-text review question; its contents render
 normally (it is a container, not a noop). -/
 @[directive]
-def quiz : DirectiveExpanderOf Unit
-  | _, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (SFLMeta.Block.quiz) #[$blocks,*])
+def quiz : IncrementalDirectiveExpanderOf Unit
+  | _, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other (SFLMeta.Block.quiz) $blocks)
 
 /-! `Block.answer` is a noop for now (like `Block.hide`): the body is dropped at
 elaboration and preserved verbatim in the source.  A later build will render it
@@ -143,9 +143,9 @@ elaborated and retained for HTML and TeX rendering: HTML uses a click-to-reveal
 disclosure and TeX emits a solution paragraph. The saver omits it from generated
 0`.lean` files. -/
 @[directive]
-def quizSolution : DirectiveExpanderOf Unit
-  | _, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (SFLMeta.Block.quizSolution) #[$blocks,*])
+def quizSolution : IncrementalDirectiveExpanderOf Unit
+  | _, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other (SFLMeta.Block.quizSolution) $blocks)
 
 end SFLMeta
