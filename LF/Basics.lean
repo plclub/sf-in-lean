@@ -873,13 +873,13 @@ come up with a shorter solution...
 def is_weekend (d : Day) : Bool
   := solution!
     (match d with
-    | Day.saturday => true
-    | Day.sunday => true
-    | _ => false
+    | Day.saturday => Bool.true
+    | Day.sunday => Bool.true
+    | _ => Bool.false
     )
 
-theorem is_weekend_test1 : is_weekend Day.sunday = true := solution!(by rfl)
-theorem is_weekend_test2 : is_weekend Day.friday = false := solution!(by rfl)
+theorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := solution!(by rfl)
+theorem is_weekend_test2 : is_weekend Day.friday = Bool.false := solution!(by rfl)
 ```
 
 :::autogradedHole is_weekend
@@ -890,8 +890,8 @@ theorem is_weekend_test2 : is_weekend Day.friday = false := solution!(by rfl)
 ::::
 
 ::::exercise (rating := 1) (name := "isInversion")
-Define a function that takes two colors and returns `true` if
-the second color is an _inversion_ of the first, and `false` otherwise.
+Define a function that takes two colors and returns `Bool.true` if
+the second color is an _inversion_ of the first, and `Bool.false` otherwise.
 
 Inversion is defined by cases:
 Black is an inversion of white and vice versa.
@@ -909,10 +909,10 @@ def isInversion (c1 c2 : Color) : Bool
     | Color.white, Color.black => Bool.true
     | Color.primary RGB.red, Color.primary RGB.blue => Bool.true
     | Color.primary RGB.blue, Color.primary RGB.red => Bool.true
-    | _, _ => false
+    | _, _ => Bool.false
     )
 
-theorem isInversion_test1 : isInversion Color.black Color.white = true := solution!(by rfl)
+theorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := solution!(by rfl)
 theorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := solution!(by rfl)
 theorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true :=
   solution!(by rfl)
@@ -948,7 +948,7 @@ modules are used in other programming languages.
 :::
 
 ```lean (name := ns1)
-def myFoo : Bool := true
+def myFoo : Bool := Bool.true
 namespace Playground
 def myFoo : RGB := RGB.blue
 end Playground
