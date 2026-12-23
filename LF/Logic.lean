@@ -2381,17 +2381,6 @@ Being able to cross back and forth between the boolean and propositional
 worlds will often be convenient in later chapters.
 ::::
 
-:::dev "Claude" BeforeNextRelease
-Lean's standard library names the pattern this section builds up case by case:
-{name}`Bool.Reflects`, defined by `| false, p => Not p | true, p => p`. `b.Reflects p` is what
-`even_bool_prop` and `beq_eq_true` each establish for one specific `b`/`p` pair, and it's the
-same building block the {ref "Typeclasses"}[Typeclasses] chapter's `Decidable` structure now
-uses for its `reflects_decide` field (see the note there). Worth considering introducing it by
-name here — even just a remark connecting it to the theorems above — so that `Decidable`'s
-later appearance builds on something the reader has already seen, rather than introducing
-`Reflects` cold.
-:::
-
 ::::::full
 :::::exercise (rating := 2) (name := "logical_connectives")
 The following theorems relate the propositional connectives studied
