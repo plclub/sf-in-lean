@@ -388,8 +388,10 @@ The technical details of how these symbolic notations work are not something you
 
 :::details
 Lean has a very flexible notation system. Operators like `||` and `&&`
-are defined with specified precedence and associativity. For example, the `infixl` directive above states that
-`&&` is an infix operator, has precedence 35, and is left-associative, while `||` is also infix and left-associative and has precedence 30. This means that `MyBool.true || MyBool.false && MyBool.false` is parsed as `MyBool.true || (MyBool.false && MyBool.false)`.
+can be defined with specified precedence and associativity. For example, the `infixl` declaration for `&&` above states that
+`&&` is a left-associative infix operator, meaning that `MyBool.true && MyBool.false && MyBool.false` is parsed as `(MyBool.true && MyBool.false) && MyBool.false`.
+Higher numbers bind more tightly: `&&` has precedence 35, while `||` has precedence 30, so
+`MyBool.true || MyBool.false && MyBool.false` is parsed as `MyBool.true || (MyBool.false && MyBool.false)`.
 
 Custom notations are defined using the `notation`, `infixl`,
 `infixr`, `prefix`, and `postfix` commands, some of which we will see
