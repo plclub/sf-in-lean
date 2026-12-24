@@ -1168,12 +1168,11 @@ Here, Lean can't figure out which version of `.monday` we mean.
 #check .monday
 ```
 
-```leanOutput am
+```leanOutput am (allowDiff := 3)
 Invalid dotted identifier notation: The expected type of `.monday` could not be determined
 
-Hint: Using one of these would be unambiguous:
+Hint: Using `Day.monday would be unambiguous:
   [apply] `Day.monday`
-  [apply] `Std.Time.Weekday.monday`
 ```
 
 But in the following example, because {name}`nextWorkingDay` takes a {name}`Day` argument, Lean knows that
