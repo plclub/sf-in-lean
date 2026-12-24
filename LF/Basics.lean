@@ -1156,28 +1156,24 @@ def nextWorkingDay' (d : Day) : Day :=
 Here, both the type of `d` and the return type of the function are declared
 to be {name}`Day`s. When we use the `.monday` style in the function body, Lean can figure
 out that we must mean `Day.monday`. However, in the example below, there is no expected
-type, so Lean cannot determine which declaration named `.true` is intended.
+type, so Lean cannot determine which declaration named `.monday` is intended.
 In this case, it raises an error:
 ::::
 
 ::::terse
-Here, Lean can't figure out which version of `.true` we mean.
+Here, Lean can't figure out which version of `.monday` we mean.
 ::::
 
 ```lean +error (name := am)
-#check .true
+#check .monday
 ```
 
 ```leanOutput am
-Invalid dotted identifier notation: The expected type of `.true` could not be determined
+Invalid dotted identifier notation: The expected type of `.monday` could not be determined
 
 Hint: Using one of these would be unambiguous:
-  [apply] `true`
-  [apply] `MyBool.true`
-  [apply] `Lake.Toml.true`
-  [apply] `Lean.LBool.true`
-  [apply] `Std.Do.ExceptConds.true`
-  [apply] `Lean.Meta.Grind.Filter.true`
+  [apply] `Day.monday`
+  [apply] `Std.Time.Weekday.monday`
 ```
 
 But in the following example, because {name}`Bool.not` takes a {name}`Bool` argument, Lean knows that
