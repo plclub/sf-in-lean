@@ -64,21 +64,20 @@ block_extension Block.suppressPreviousHeaderWhenTerse where
       return some (.concat #[])
   toHtml :=
     some fun _ _ _ _ _ =>
-      pure (Verso.Output.Html.tag "div"
-        #[("class", "suppress-previous-header-when-terse")] .empty)
+      pure html%{<div class="suppress-previous-header-when-terse"></div>}
   toTeX := none
 
 @[directive]
-def terse : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.terse #[$blocks,*])
+def terse : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.terse $blocks)
 
 @[directive]
-def full : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.full #[$blocks,*])
+def full : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.full $blocks)
 
 @[directive]
 def suppressPreviousHeaderWhenTerse : DirectiveExpanderOf Unit

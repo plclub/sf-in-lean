@@ -52,10 +52,9 @@ block_extension Block.display (source : String) where
   data := Json.str source
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ _ _ data _ => do
       match data with
-      | .str s => pure {{ <div class="sf-display"><pre><code>{{s}}</code></pre></div> }}
+      | .str s => pure html%{<div class="sf-display"><pre><code>{s}</code></pre></div>}
       | _ =>
         Verso.reportError "display: malformed data"
         pure .empty
@@ -100,10 +99,9 @@ block_extension Block.displayCentered (source : String) where
   data := Json.str source
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ _ _ data _ => do
       match data with
-      | .str s => pure {{ <div class="sf-display-centered"><pre><code>{{s}}</code></pre></div> }}
+      | .str s => pure html%{<div class="sf-display-centered"><pre><code>{s}</code></pre></div>}
       | _ =>
         Verso.reportError "display: malformed data"
         pure .empty
@@ -149,7 +147,7 @@ safe. With `+centered`, see `Block.displayCentered` above. -/
 @[code_block]
 def display : CodeBlockExpanderOf DisplayBlockConfig
   | config, str => do
-    let src := str.getString
+    let src := str.getVersoCodeBlock
     if config.centered then
       `(Verso.Doc.Block.other (SFLMeta.Block.displayCentered $(quote src))
           #[Verso.Doc.Block.code $(quote src)])
@@ -198,11 +196,10 @@ block_extension Block.displaymath where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{ <div class="sf-displaymath">{{body}}</div> }}
+      return html%{<div class="sf-displaymath">{body}</div>}
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
@@ -231,7 +228,7 @@ group related lines visually in the source. -/
 @[code_block]
 def displaymath : CodeBlockExpanderOf Unit
   | (), str => do
-    let src := str.getString
+    let src := str.getVersoCodeBlock
     let lines : Array String :=
       (src.splitOn "\n").toArray.filterMap fun l =>
         let t := l.trimAscii.toString

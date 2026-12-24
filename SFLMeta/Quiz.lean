@@ -24,16 +24,15 @@ block_extension Block.quiz where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{
+      return html%{
         <div class="sf-quiz">
-          <div class="sf-quiz-label">"Quiz"</div>
-          {{body}}
+          <div class="sf-quiz-label">Quiz</div>
+          {body}
         </div>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
@@ -60,10 +59,10 @@ div.sf-quiz > .sf-quiz-label {
 /-- A `::::quiz` directive wraps an in-text review question; its contents render
 normally (it is a container, not a noop). -/
 @[directive]
-def quiz : DirectiveExpanderOf Unit
-  | _, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (SFLMeta.Block.quiz) #[$blocks,*])
+def quiz : IncrementalDirectiveExpanderOf Unit
+  | _, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other (SFLMeta.Block.quiz) $blocks)
 
 /-! `Block.answer` is a noop for now (like `Block.hide`): the body is dropped at
 elaboration and preserved verbatim in the source.  A later build will render it
@@ -97,16 +96,15 @@ block_extension Block.quizSolution where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{
+      return html%{
         <details class="sf-quiz-solution">
-          <summary>"Show solution"</summary>
-          <div class="sf-quiz-solution-body">{{body}}</div>
+          <summary>Show solution</summary>
+          <div class="sf-quiz-solution-body">{body}</div>
         </details>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
@@ -145,9 +143,9 @@ elaborated and retained for HTML and TeX rendering: HTML uses a click-to-reveal
 disclosure and TeX emits a solution paragraph. The saver omits it from generated
 0`.lean` files. -/
 @[directive]
-def quizSolution : DirectiveExpanderOf Unit
-  | _, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (SFLMeta.Block.quizSolution) #[$blocks,*])
+def quizSolution : IncrementalDirectiveExpanderOf Unit
+  | _, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other (SFLMeta.Block.quizSolution) $blocks)
 
 end SFLMeta

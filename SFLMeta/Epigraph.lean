@@ -30,11 +30,10 @@ block_extension Block.epigraph where
   data := Json.null
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ _ contents => do
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{ <div class="sf-quote">{{body}}</div> }}
+      return html%{<div class="sf-quote">{body}</div>}
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ _ contents => do
@@ -53,9 +52,9 @@ div.sf-quote {
 /-- A `:::epigraph` directive wraps its contents in a section-opening
 quotation, rendered (for now) in italics. -/
 @[directive]
-def epigraph : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.epigraph #[$blocks,*])
+def epigraph : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.epigraph $blocks)
 
 end SFLMeta

@@ -1565,7 +1565,7 @@ What is {name}`decide`? Let's see:
 ```
 
 ```leanOutput decide_type
-decide : (p : Prop) → [h : Decidable p] → Bool
+decide : (p : Prop) → [self : Decidable p] → Bool
 ```
 We can see that {name}`decide` takes a proposition (like `a = b`) and a proof that that
 proposition is decidable (i.e., `Decidable (a = b)`), and returns a `Bool` corresponding
@@ -1573,11 +1573,12 @@ to the truth or falsehood of that proposition. What does it mean for a propositi
 be {name}`Decidable`? Here is its definition:
 
 ```recall
-class inductive Decidable (p : Prop) where
-  /-- Proves that `p` is decidable by supplying a proof of `¬ p` -/
-  | isFalse (h : Not p) : Decidable p
-  /-- Proves that `p` is decidable by supplying a proof of `p` -/
-  | isTrue (h : p) : Decidable p
+class Decidable (p : Prop) where
+  intro ::
+  /-- Converts a decidable proposition into a `Bool`. -/
+  decide : Bool
+  /-- `decide p` reflects `p`: it reduces to a proof of `p` or of `¬p`. -/
+  reflects_decide (p) : decide.Reflects p
 ```
 
 In other words, `Decidable p` expresses that a single proposition `p` can be settled one way or the
@@ -1655,10 +1656,7 @@ Going one layer deeper ...
 
 ```leanOutput decidable_eq_nat_print
 @[reducible] protected def Nat.decEq : (n m : Nat) → Decidable (n = m) :=
-fun n m =>
-  match h : n.beq m with
-  | true => isTrue ⋯
-  | false => isFalse ⋯
+fun n m => { decide := n.beq m, reflects_decide := ⋯ }
 ```
 
 So we have landed back at {name}`Nat.beq`! It computes the result as a {name}`Bool` and then
@@ -1810,7 +1808,7 @@ Its type shows exactly what it needs and produces:
 ```
 
 ```leanOutput checkDdi
-@decidable_of_decidable_of_iff : {p q : Prop} → [Decidable p] → (p ↔ q) → Decidable q
+@decidable_of_decidable_of_iff : {p q : Prop} → [dp : Decidable p] → (p ↔ q) → Decidable q
 ```
 
 Given a `Decidable p` instance and a proof `p ↔ q`, it produces a `Decidable q`. Here, `p` is

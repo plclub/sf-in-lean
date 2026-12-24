@@ -52,7 +52,6 @@ block_extension Block.details (summary : String) where
   data := Json.str summary
   traverse _ _ _ := pure none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ data contents => do
       let summary :=
         match data with
@@ -60,12 +59,12 @@ block_extension Block.details (summary : String) where
         | _ => ""
       let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
         return acc ++ (← goB b)
-      return {{
+      return html%{
         <details class="sf-details">
-          <summary>{{summary}}</summary>
-          {{body}}
+          <summary>{summary}</summary>
+          {body}
         </details>
-      }}
+      }
   toTeX :=
     open Verso.Output.TeX in
     some fun _ goB _ data contents => do
@@ -115,11 +114,11 @@ details.sf-details[open] {
 disclosure block. The summary string is optional (defaults to the empty
 string, in which case no teaser text is shown). -/
 @[directive]
-def details : DirectiveExpanderOf DetailsConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other
-        (SFLMeta.Block.details $(quote (cfg.summary.getD "")))
-        #[$blocks,*])
+def details : IncrementalDirectiveExpanderOf DetailsConfig
+  | cfg, contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other
+          (SFLMeta.Block.details $(quote (cfg.summary.getD "")))
+          $blocks)
 
 end SFLMeta

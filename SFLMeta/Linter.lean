@@ -7,7 +7,7 @@ import SFLMeta.Terse
 
 open Lean Elab Command Linter
 open Verso Doc Elab
-open Lean.Doc.Syntax
+open Lean.Doc (DirectiveView)
 
 /-- Checks that exercises specify their visibility through `:::full` or `:::terse`. -/
 register_option linter.sf.exerciseVisibility : Bool := {
@@ -52,14 +52,17 @@ private structure InfoIndex where
   /-- Custom info nodes, in traversal order, with their source ranges. -/
   customs : Array (Syntax × Syntax.Range × Dynamic) := #[]
 
+private def directive? (stx : Syntax) : Option DirectiveView :=
+  DirectiveView.of ⟨stx⟩
+
 /-- The positions of the directive names in `stx`. -/
 private partial def directiveNamePositions (stx : Syntax) (acc : Std.HashSet String.Pos.Raw := {}) :
     Std.HashSet String.Pos.Raw :=
-  match stx with
-  | `(block|:::%$_ $name $_args* { $blocks* }%$_) =>
-    let acc := if let some pos := name.raw.getPos? then acc.insert pos else acc
-    blocks.foldl (fun acc block => directiveNamePositions block acc) acc
-  | _ => stx.getArgs.foldl (fun acc child => directiveNamePositions child acc) acc
+  match directive? stx with
+  | some d =>
+    let acc := if let some pos := d.name.raw.getPos? then acc.insert pos else acc
+    d.content.foldl (fun acc block => directiveNamePositions block acc) acc
+  | none => stx.getArgs.foldl (fun acc child => directiveNamePositions child acc) acc
 
 /-- Collects the info the linters need for the directives in `stx`. -/
 private def InfoIndex.build (stx : Syntax) : CommandElabM InfoIndex := do
@@ -142,8 +145,10 @@ private def occurrence (name : Ident) (resolvedName : Name) : CommandElabM (Opti
   return some {name := resolvedName, ident := name, line}
 
 private partial def checkExerciseVisibility (index : InfoIndex)
-    (mode : Option Occurrence) : Syntax → CommandElabM Unit
-  | `(block|:::%$_ $name $_args* { $blocks* }%$_) => do
+    (mode : Option Occurrence) (stx : Syntax) : CommandElabM Unit :=
+  match directive? stx with
+  | some d => do
+    let name := d.name
     let mut mode := mode
     if let some n := index.directiveName name then
       if n == ``SFLMeta.full || n == ``SFLMeta.terse then
@@ -154,9 +159,9 @@ private partial def checkExerciseVisibility (index : InfoIndex)
           logLint linter.sf.exerciseVisibility name
             m!"`{.ofConstName n}` is not inside a \
               `{.ofConstName ``SFLMeta.full}` or `{.ofConstName ``SFLMeta.terse}`"
-    for block in blocks do
+    for block in d.content do
       checkExerciseVisibility index mode block
-  | stx =>
+  | none =>
     for child in stx.getArgs do
       checkExerciseVisibility index mode child
 
@@ -170,8 +175,10 @@ private def exerciseVisibility : Linter where
 initialize addLinter exerciseVisibility
 
 private partial def checkVariantNesting (index : InfoIndex)
-    (mode : Option Occurrence) : Syntax → CommandElabM Unit
-  | `(block|:::%$_ $name $_args* { $blocks* }%$_) => do
+    (mode : Option Occurrence) (stx : Syntax) : CommandElabM Unit :=
+  match directive? stx with
+  | some d => do
+    let name := d.name
     let mut mode := mode
     if let some n := index.directiveName name then
       if n == ``SFLMeta.full || n == ``SFLMeta.terse then
@@ -181,9 +188,9 @@ private partial def checkVariantNesting (index : InfoIndex)
               m!"`{← directiveAt this}` nested inside a \
                 `{← directiveAt outer}` on line {outer.line}"
         mode := ← occurrence name n
-    for block in blocks do
+    for block in d.content do
       checkVariantNesting index mode block
-  | stx =>
+  | none =>
     for child in stx.getArgs do
       checkVariantNesting index mode child
 
@@ -211,8 +218,11 @@ private def InfoIndex.autogradingTargets? (index : InfoIndex) (directive : Name)
     none
 
 private partial def checkOptionalAutograding (index : InfoIndex)
-    (optionalExercise : Option (Occurrence × Syntax.Range)) : Syntax → CommandElabM Unit
-  | `(block|:::%$_ $name $_args* { $blocks* }%$_) => do
+    (optionalExercise : Option (Occurrence × Syntax.Range)) (stx : Syntax) :
+    CommandElabM Unit :=
+  match directive? stx with
+  | some d => do
+    let name := d.name
     let mut optionalExercise := optionalExercise
     if let some n := index.directiveName name then
       if n == ``SFLMeta.exercise then
@@ -227,9 +237,9 @@ private partial def checkOptionalAutograding (index : InfoIndex)
               logLint linter.sf.optionalAutograding name
                 m!"optional `{← directiveAt exercise}` autogrades \
                   declaration `{.ofConstName targetName}` from its body"
-    for block in blocks do
+    for block in d.content do
       checkOptionalAutograding index optionalExercise block
-  | stx =>
+  | none =>
     for child in stx.getArgs do
       checkOptionalAutograding index optionalExercise child
 
@@ -244,8 +254,10 @@ initialize addLinter optionalAutograding
 
 /-- Checks that autograder directives and their targets belong to an exercise. -/
 private partial def checkAutogradingScope (index : InfoIndex)
-    (exercise : Option (Occurrence × Syntax.Range)) : Syntax → CommandElabM Unit
-  | `(block|:::%$_ $name $_args* { $blocks* }%$_) => do
+    (exercise : Option (Occurrence × Syntax.Range)) (stx : Syntax) : CommandElabM Unit :=
+  match directive? stx with
+  | some d => do
+    let name := d.name
     let mut exercise := exercise
     if let some n := index.directiveName name then
       if n == ``SFLMeta.exercise then
@@ -264,9 +276,9 @@ private partial def checkAutogradingScope (index : InfoIndex)
               logLint linter.sf.autogradingScope name
                 m!"`{.ofConstName n}` target `{.ofConstName targetName}` was not declared \
                   inside `{← directiveAt exerciseOcc}`"
-    for block in blocks do
+    for block in d.content do
       checkAutogradingScope index exercise block
-  | stx =>
+  | none =>
     for child in stx.getArgs do
       checkAutogradingScope index exercise child
 

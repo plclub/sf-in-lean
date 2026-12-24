@@ -20,9 +20,9 @@ block_extension Block.ignore where
 A `:::ignore` directive: wrap content that should appear in the HTML book but not
 in the generated `.lean` files. -/
 @[directive]
-def ignore : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other SFLMeta.Block.ignore #[$blocks,*])
+def ignore : IncrementalDirectiveExpanderOf Unit
+  | (), contents =>
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other SFLMeta.Block.ignore $blocks)
 
 end SFLMeta

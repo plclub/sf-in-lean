@@ -158,19 +158,18 @@ block_extension Block.devcomment (author : Option String)
     else
       return none
   toHtml :=
-    open Verso.Output.Html in
     some fun _ goB _ data contents => do
       let some (author, urgency, year) := decodeDevData? data
         | pure .empty
       if devNoteShown urgency then
         let body : Verso.Output.Html ← contents.foldlM (init := .empty) fun acc b =>
           return acc ++ (← goB b)
-        return {{
+        return html%{
           <div class="sf-dev-note">
-            <div class="sf-dev-note-label">{{devNoteLabel author urgency year}}</div>
-            {{body}}
+            <div class="sf-dev-note-label">{devNoteLabel author urgency year}</div>
+            {body}
           </div>
-        }}
+        }
       else
         pure .empty
   toTeX := none
@@ -212,7 +211,7 @@ block's children.  Whether anything is *rendered* is decided per-note by
 NB: since the body elaborates, a ` ```lean ` fence inside a dev note runs the
 Lean code — use a plain ` ``` ` fence for code that must stay inert. -/
 @[directive]
-def dev : DirectiveExpanderOf DevConfig
+def dev : IncrementalDirectiveExpanderOf DevConfig
   | cfg, contents => do
     let author ← match cfg.author with
       | some a => ``(some $(quote a))
@@ -227,6 +226,5 @@ def dev : DirectiveExpanderOf DevConfig
     let year ← match cfg.year with
       | some y => ``(some $(quote y))
       | none => ``(none)
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (SFLMeta.Block.devcomment $author $urgency $year)
-        #[$blocks,*])
+    return Incremental.elabChildrenThen contents fun blocks =>
+      ``(Verso.Doc.Block.other (SFLMeta.Block.devcomment $author $urgency $year) $blocks)
