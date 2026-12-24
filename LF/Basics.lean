@@ -1176,15 +1176,15 @@ Hint: Using one of these would be unambiguous:
   [apply] `Std.Time.Weekday.monday`
 ```
 
-But in the following example, because {name}`Bool.not` takes a {name}`Bool` argument, Lean knows that
-`.true` must here be a {name}`Bool`:
+But in the following example, because {name}`nextWorkingDay` takes a {name}`Day` argument, Lean knows that
+`.monday` must here be a {name}`Day`:
 
-```lean (name := bt)
-#check (Bool.not .true)
+```lean (name := nwd)
+#check (nextWorkingDay .monday)
 ```
 
-```leanOutput bt
-!true : Bool
+```leanOutput nwd
+nextWorkingDay Day.monday : Day
 ```
 
 :::::full
