@@ -61,7 +61,7 @@ endef
 # WebLeanSettings.fromEnv reads to leave the editor's script tags and assets
 # out of the HTML itself, for a plain build with no in-browser proof-checking.
 define web-exercises
-	case "$$SFL_WEB_LEAN" in 0|false|off) ;; *) python3 scripts/web_exercises.py $(1) $(2) ;; esac
+	case "$$(printf '%s' "$$SFL_WEB_LEAN" | tr 'A-Z' 'a-z')" in 0|false|off) ;; *) python3 scripts/web_exercises.py $(1) $(2) ;; esac
 endef
 
 # ── Volume definitions ────────────────────────────────────────────────────────
