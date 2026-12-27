@@ -9,9 +9,9 @@ open InlineLean hiding lean
 
 #doc (Manual) "Typeclasses" =>
 %%%
+tag := "Typeclasses"
 htmlSplit := .never
 file := "Typeclasses"
-tag := "Typeclasses"
 %%%
 
 :::dev "Mike Hicks (mwhicks1)" PotentialImprovement
@@ -768,6 +768,9 @@ indicate success or failure. Partial maps are defined in terms of total maps, us
 as the default element.
 
 ## Total Maps
+%%%
+tag := "Maps"
+%%%
 
 The {ref "Lists"}[Lists] chapter introduced a partial map abstraction, `PartialMap`, with a
 `find` function for lookup, based on lists of key-value pairs.
@@ -1565,7 +1568,7 @@ What is {name}`decide`? Let's see:
 ```
 
 ```leanOutput decide_type
-decide : (p : Prop) → [h : Decidable p] → Bool
+decide : (p : Prop) → [self : Decidable p] → Bool
 ```
 We can see that {name}`decide` takes a proposition (like `a = b`) and a proof that that
 proposition is decidable (i.e., `Decidable (a = b)`), and returns a `Bool` corresponding
@@ -1573,26 +1576,34 @@ to the truth or falsehood of that proposition. What does it mean for a propositi
 be {name}`Decidable`? Here is its definition:
 
 ```recall
-class inductive Decidable (p : Prop) where
-  /-- Proves that `p` is decidable by supplying a proof of `¬ p` -/
-  | isFalse (h : Not p) : Decidable p
-  /-- Proves that `p` is decidable by supplying a proof of `p` -/
-  | isTrue (h : p) : Decidable p
+class Decidable (p : Prop) where
+  intro ::
+  decide : Bool
+  reflects_decide : decide.Reflects p
 ```
 
-In other words, `Decidable p` expresses that a single proposition `p` can be settled one way or the
-other, computationally. (But "computationally" is caveated: later we'll see that classical
+In other words, `Decidable p` expresses that a proposition `p` can be settled one way or the other, computationally. (But "computationally" is caveated: later we'll see that classical
 axioms can manufacture a `Decidable p` instance that doesn't compute, and explain what that means.)
-Like {name}`HasTwo`'s `one_neq_two` field earlier in this chapter,
-{name}`Decidable.isTrue`/{name}`Decidable.isFalse` are proof-carrying: each one packages a
-proof — of `p` or of `¬p` — alongside which case holds. {name}`instBEqOfDecidableEq` references
-`DecidableEq α`, which means `∀ a b : α, Decidable (a = b)`, i.e., it's a shorthand for
-having one of these proof-carrying values for every equality proposition `a = b` in `α`.
+The {name}`Bool` field, `decide`, is {lean}`true` if `p` is believed to hold, and
+{lean}`false` if not. The `reflects_decide` field contains a proof of that claim, expressed using
+the {name}`Bool.Reflects` function:
 
+```recall
+def Bool.Reflects : Bool → Prop → Prop :=
+  fun x x_1 =>
+    match x, x_1 with
+    | false, p => ¬p
+    | true, p => p
+```
+
+In other words, if `decide` is {lean}`false` then `reflects_decide` is a proof of `¬p`, while
+if `decide` is {lean}`true` then `reflects_decide` is proof of `p`.
+
+{name}`instBEqOfDecidableEq` references `DecidableEq α`, which means `∀ a b : α, Decidable (a = b)`.
 Because `decide (a = b)` genuinely computes whether `a = b` holds, deriving `BEq` from
 `DecidableEq` this way also guarantees the result is {name}`LawfulBEq`: the `beq` it
 produces is certain to agree with `=`. That guarantee is a fact about _this_ instance, though, not
-something {name}`BEq` demands of every instance — as the Maps section noted, `beq`'s only
+something {name}`BEq` demands of every instance — as the {ref "Maps"}[Maps] section noted, `beq`'s only
 obligation is to return _some_ `Bool`, with no proof attached, unlike `Decidable`'s constructors,
 whose whole point is to carry one. {name}`List.elemPoly`'s `[BEq α]` constraint is therefore the
 weakest assumption sufficient for a purely computational membership test: it doesn't require the
@@ -1623,9 +1634,11 @@ expressions of some type `α`. For example, we can write
 "ok"
 ```
 
-Here, Lean synthesizes a {name}`Decidable` instance for the proposition {lean}`2 = 3` which
-`if` (under the covers: {name}`ite`) case-splits on, returning the `then` branch's result
-on matching the {lean}`isTrue` case and the `else` branch's result on the {lean}`isFalse` case.
+Here, Lean synthesizes a {name}`Decidable` instance for the proposition {lean}`2 = 3`. The `if`
+elaborates to {name}`ite`, which case-splits on the instance's `decide` field: the
+`then` branch runs when `decide = true`, and the `else` branch when `decide = false`. The
+proof in `reflects_decide` is supplied to whichever branch needs it.
+
 Asking Lean to synthesize the instance for this branched-on proposition shows which one gets used:
 
 ```lean (name := synthNatEq)
@@ -1655,10 +1668,7 @@ Going one layer deeper ...
 
 ```leanOutput decidable_eq_nat_print
 @[reducible] protected def Nat.decEq : (n m : Nat) → Decidable (n = m) :=
-fun n m =>
-  match h : n.beq m with
-  | true => isTrue ⋯
-  | false => isFalse ⋯
+fun n m => { decide := n.beq m, reflects_decide := ⋯ }
 ```
 
 So we have landed back at {name}`Nat.beq`! It computes the result as a {name}`Bool` and then
@@ -1810,15 +1820,18 @@ Its type shows exactly what it needs and produces:
 ```
 
 ```leanOutput checkDdi
-@decidable_of_decidable_of_iff : {p q : Prop} → [Decidable p] → (p ↔ q) → Decidable q
+@decidable_of_decidable_of_iff : {p q : Prop} → [dp : Decidable p] → (p ↔ q) → Decidable q
 ```
 
 Given a `Decidable p` instance and a proof `p ↔ q`, it produces a `Decidable q`. Here, `p` is
 `even n = true` — already decidable, since equality of {name}`Bool`s always is — and `q` is
-`Even n`; {name}`even_iff_Even` supplies the connecting `p ↔ q`. Under the hood, it checks whether
-`p` holds (using the `Decidable p` instance it was given) and uses the iff to turn that proof of
-`p` or `¬p` into one of `q` or `¬q`, which it then packages with
-{name}`Decidable.isTrue`/{name}`Decidable.isFalse`.
+`Even n`; {name}`even_iff_Even` supplies the connecting `p ↔ q`.
+
+Under the hood, {name}`decidable_of_decidable_of_iff` sets the `Decidable q` instance's `decide`
+field to match that of the `Decidable p` instance. The accompanying proof in the `Decidable q`'s
+`reflects_decide` field, of type `decide.Reflects q`, is constructed from the
+`Decidable p` instance's proof of `decide.Reflects p`, using the proof of `p ↔ q` to bridge
+the two.
 
 Now we can complete such proofs by computation, using the {tactic}`decide` tactic, and
 use `Even` in `if` expressions.
@@ -1836,23 +1849,44 @@ example : ∀ n < 10, Even (2 * n) := by decide
 example : ∀ n < 10, Even (2 * n) ∧ ¬ Even (2 * n + 1) := by decide
 ```
 
+As an alternative proof strategy, we could restate {name}`even_iff_Even` as a
+`Reflects` fact.
+
+```lean
+theorem even_reflects_Even (n : Nat) : (even n).Reflects (Even n) := by
+  rw [← even_iff_Even]
+  cases even n with
+  | true => rfl
+  | false => intro h; cases h
+```
+
+Doing so lets us build the same `Decidable (Even n)` instance directly, without
+{name}`decidable_of_decidable_of_iff` at all — `even n` passes straight through as the
+`decide` field, exactly as it would inside the combinator:
+
+```lean
+example (n : Nat) : Decidable (Even n) := ⟨even n, even_reflects_Even n⟩
+```
+
+This is also the route that {name}`Nat.decEq` takes, shown earlier via
+`#print Nat.decEq`.
+
 ::::dev "Mike Hicks (mwhicks1)" PotentialImprovement
 
 The following seems useful but I don't know where to put it.
 
-The standard library's {name}`decidable_of_bool` builds a `Decidable p` the same general way, but
-starting from a {name}`Bool` `b` and a proof `b = true ↔ p`, rather than from an existing
-`Decidable` instance: it case-splits on `b` and packages the result with the
-{name}`Decidable.isTrue`/{name}`Decidable.isFalse` constructors from the `recall` block above. We
-can write that same case split by hand:
+The standard library's {name}`decidable_of_bool` builds a `Decidable p` the same general way as
+{name}`decidable_of_decidable_of_iff` above, but starting from a {name}`Bool` `b` and a proof
+`b = true ↔ p` rather than from an existing `Decidable` instance: `b` passes through unchanged as
+the `decide` field, and only the accompanying `Reflects` proof is built, by cases on `b`. We can
+write that construction by hand:
 
 ```lean
-example {p : Prop} (b : Bool) (h : b = true ↔ p) : Decidable p := by
-  by_cases hb : b
-  · apply isTrue
-    simp [← h, hb]
-  · apply isFalse
-    simp [← h, hb]
+example {p : Prop} (b : Bool) (h : b = true ↔ p) : Decidable p :=
+  ⟨b, by
+    cases b with
+    | true => exact h.mp rfl
+    | false => intro hp; exact Bool.noConfusion (h.mpr hp)⟩
 ```
 ::::
 
@@ -1887,7 +1921,7 @@ the axiom of choice to provide a proof that all propositions are _classically_ d
 sort of definition is suitable for use with proofs, but is not allowed to be used in conjunction
 with computational features of Lean such as the {tactic}`decide` tactic or the `#eval` command.
 
-To see this concretely, consider Maps section's {name}`TotalMap.update_same` exercise,
+To see this concretely, consider the {ref "Maps"}[Maps] section's {name}`TotalMap.update_same` exercise,
 proves that updating a map with the value already stored there changes nothing, for a fully
 generic `α` constrained only by `[BEq α] [LawfulBEq α]`. If you use
 {tactic}`by_cases` `h : a = a'` in your proof and then do `#print axioms update_same`
