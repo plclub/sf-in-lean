@@ -388,8 +388,10 @@ The technical details of how these symbolic notations work are not something you
 
 :::details
 Lean has a very flexible notation system. Operators like `||` and `&&`
-are defined with specified precedence and associativity. For example, the `infixl` directive above states that
-`&&` is an infix operator, has precedence 35, and is left-associative, while `||` is also infix and left-associative and has precedence 30. This means that `MyBool.true || MyBool.false && MyBool.false` is parsed as `MyBool.true || (MyBool.false && MyBool.false)`.
+can be defined with specified precedence and associativity. For example, the `infixl` declaration for `&&` above states that
+`&&` is a left-associative infix operator, meaning that `MyBool.true && MyBool.false && MyBool.false` is parsed as `(MyBool.true && MyBool.false) && MyBool.false`.
+Higher numbers bind more tightly: `&&` has precedence 35, while `||` has precedence 30, so
+`MyBool.true || MyBool.false && MyBool.false` is parsed as `MyBool.true || (MyBool.false && MyBool.false)`.
 
 Custom notations are defined using the `notation`, `infixl`,
 `infixr`, `prefix`, and `postfix` commands, some of which we will see
@@ -873,13 +875,13 @@ come up with a shorter solution...
 def is_weekend (d : Day) : Bool
   := solution!
     (match d with
-    | Day.saturday => true
-    | Day.sunday => true
-    | _ => false
+    | Day.saturday => Bool.true
+    | Day.sunday => Bool.true
+    | _ => Bool.false
     )
 
-theorem is_weekend_test1 : is_weekend Day.sunday = true := solution!(by rfl)
-theorem is_weekend_test2 : is_weekend Day.friday = false := solution!(by rfl)
+theorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := solution!(by rfl)
+theorem is_weekend_test2 : is_weekend Day.friday = Bool.false := solution!(by rfl)
 ```
 
 :::autogradedHole is_weekend
@@ -890,8 +892,8 @@ theorem is_weekend_test2 : is_weekend Day.friday = false := solution!(by rfl)
 ::::
 
 ::::exercise (rating := 1) (name := "isInversion")
-Define a function that takes two colors and returns `true` if
-the second color is an _inversion_ of the first, and `false` otherwise.
+Define a function that takes two colors and returns `Bool.true` if
+the second color is an _inversion_ of the first, and `Bool.false` otherwise.
 
 Inversion is defined by cases:
 Black is an inversion of white and vice versa.
@@ -909,10 +911,10 @@ def isInversion (c1 c2 : Color) : Bool
     | Color.white, Color.black => Bool.true
     | Color.primary RGB.red, Color.primary RGB.blue => Bool.true
     | Color.primary RGB.blue, Color.primary RGB.red => Bool.true
-    | _, _ => false
+    | _, _ => Bool.false
     )
 
-theorem isInversion_test1 : isInversion Color.black Color.white = true := solution!(by rfl)
+theorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := solution!(by rfl)
 theorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := solution!(by rfl)
 theorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true :=
   solution!(by rfl)
@@ -948,7 +950,7 @@ modules are used in other programming languages.
 :::
 
 ```lean (name := ns1)
-def myFoo : Bool := true
+def myFoo : Bool := Bool.true
 namespace Playground
 def myFoo : RGB := RGB.blue
 end Playground
@@ -1156,40 +1158,34 @@ def nextWorkingDay' (d : Day) : Day :=
 Here, both the type of `d` and the return type of the function are declared
 to be {name}`Day`s. When we use the `.monday` style in the function body, Lean can figure
 out that we must mean `Day.monday`. However, in the example below, there is no expected
-type, so Lean cannot determine which declaration named `.true` is intended.
+type, so Lean cannot determine which declaration named `.monday` is intended.
 In this case, it raises an error:
 ::::
 
 ::::terse
-Here, Lean can't figure out which version of `.true` we mean.
+Here, Lean can't figure out which version of `.monday` we mean.
 ::::
 
 ```lean +error (name := am)
-#check .true
+#check .monday
 ```
 
-```leanOutput am
-Invalid dotted identifier notation: The expected type of `.true` could not be determined
+```leanOutput am (allowDiff := 3)
+Invalid dotted identifier notation: The expected type of `.monday` could not be determined
 
-Hint: Using one of these would be unambiguous:
-  [apply] `true`
-  [apply] `MyBool.true`
-  [apply] `Lake.Toml.true`
-  [apply] `Lean.LBool.true`
-  [apply] `Std.Do.ExceptConds.true`
-  [apply] `Lean.Meta.Grind.Filter.true`
-  [apply] `Std.Tactic.BVDecide.LRAT.Internal.AssignValue.true`
+Hint: Using `Day.monday would be unambiguous:
+  [apply] `Day.monday`
 ```
 
-But in the following example, because {name}`Bool.not` takes a {name}`Bool` argument, Lean knows that
-`.true` must here be a {name}`Bool`:
+But in the following example, because {name}`nextWorkingDay` takes a {name}`Day` argument, Lean knows that
+`.monday` must here be a {name}`Day`:
 
-```lean (name := bt)
-#check (Bool.not .true)
+```lean (name := nwd)
+#check (nextWorkingDay .monday)
 ```
 
-```leanOutput bt
-!true : Bool
+```leanOutput nwd
+nextWorkingDay Day.monday : Day
 ```
 
 :::::full
