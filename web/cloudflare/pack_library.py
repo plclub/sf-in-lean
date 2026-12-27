@@ -17,7 +17,8 @@ and indexed in `library-packs.json`:
 `DecompressionStream`, and writes each entry to Lean's virtual file system.
 
 Usage: python3 pack_library.py <runtime dir> <out dir>
-where <runtime dir> holds lean-lib-files.json and lean-lib/ (as for build.sh),
+where <runtime dir> holds lean-lib-files.json and lean-lib/ (as for
+build-pages-dist.sh),
 and <out dir> receives library-packs.json and library/pack-NNN.bin.
 """
 

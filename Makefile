@@ -26,22 +26,22 @@ define VOLUME_template
 
 $(1)-student: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) student
-	python3 scripts/web_exercises.py $(1) student
+	$$(call web-exercises,$(1),student)
 	$$(call copy-devcontainer,_out/$(1)/student/lean)
 
 $(1)-solutions: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) solutions
-	python3 scripts/web_exercises.py $(1) solutions
+	$$(call web-exercises,$(1),solutions)
 	$$(call copy-devcontainer,_out/$(1)/solutions/lean)
 
 $(1)-terse: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) terse
-	python3 scripts/web_exercises.py $(1) terse
+	$$(call web-exercises,$(1),terse)
 	$$(call copy-devcontainer,_out/$(1)/terse/lean)
 
 $(1)-grading: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) grading
-	python3 scripts/web_exercises.py $(1) grading
+	$$(call web-exercises,$(1),grading)
 	$$(call copy-devcontainer,_out/$(1)/grading/lean)
 
 $(1): $(1)-student $(1)-solutions $(1)-terse $(1)-grading
@@ -54,6 +54,14 @@ endef
 define copy-devcontainer
 	rm -rf $(1)/.devcontainer
 	cp -r .devcontainer $(1)/.devcontainer
+endef
+
+# Skip generating the in-browser exercise editor's per-chapter data when
+# SFL_WEB_LEAN is 0/false/off — the same switch SFLMeta.Run's
+# WebLeanSettings.fromEnv reads to leave the editor's script tags and assets
+# out of the HTML itself, for a plain build with no in-browser proof-checking.
+define web-exercises
+	case "$$SFL_WEB_LEAN" in 0|false|off) ;; *) python3 scripts/web_exercises.py $(1) $(2) ;; esac
 endef
 
 # ── Volume definitions ────────────────────────────────────────────────────────
