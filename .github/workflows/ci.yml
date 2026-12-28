@@ -1,23 +1,30 @@
 # Continuous integration for Software Foundations in Lean.
 #
 # WHAT THIS DOES
-#   On every pull request, and on every push to `main`, it builds the book,
-#   generates the extracted `_out/<variant>/lean` projects, and then checks
-#   grading in a dependent job. If anything fails to compile the check turns red;
-#   with branch protection enabled (see README.md) a red check blocks merging, so
-#   `main` always builds.
+#   On every pull request, and on every push to `main`, `build` builds the
+#   book and generates the extracted `_out/<variant>/lean` projects; several
+#   independent jobs then each check one more thing against that output, so a
+#   failure in one doesn't hide or skip the others. With branch protection
+#   enabled (see README.md) a red `build` blocks merging, so `main` always
+#   builds; see each job for whether it is itself a required check.
 #
 # RUN THE SAME CHECK LOCALLY
 #   make grading-check # build the book, regenerate _out, and check grading
 #
 # MAINTAINING THIS FILE
-#   It is deliberately tiny. To add a check, add another step below.
+#   To add a check that needs the built book, add a job that `needs: build`,
+#   downloads the `sfl-out` artifact (or `grading-inputs`, for the generated
+#   per-variant lean/ sources without the html/ or the main project's own
+#   build), and (if it runs anything under `lake`) restores the main
+#   project's build with `uses: leanprover/lean-action@v1` the same way the
+#   other jobs below do. A check that needs nothing but the repository's own
+#   source can instead be a step inside whichever job most resembles it.
 
 name: CI
 
 on:
   pull_request:
-  merge_group: 
+  merge_group:
   push:
     branches: [main]
 
@@ -36,12 +43,6 @@ jobs:
       # caching) and run `lake build`, which builds the book.
       - uses: leanprover/lean-action@v1
 
-      - name: Check inversion proof-state rendering
-        run: lake env lean tests/inversion_highlighting.lean
-
-      - name: Check CustomTactics.lean's lifted Cases helpers haven't drifted
-        run: python3 scripts/check_lifted_defs.py
-
       # Restore only generated-project dependencies. Generated sources and build
       # outputs remain fresh for every CI run.
       - name: Restore generated project dependencies
@@ -56,15 +57,6 @@ jobs:
       # extracted Lean sources and then `lake build` them; a compile failure in
       # any variant turns the executable's exit code (and so this step) red.
       - run: make all
-
-      # `make all` already builds LF's student and solutions variants, which
-      # is all scripts/web_exercises.py's data these two checks need (see
-      # scripts/README.md for what each one catches).
-      - name: Check LF's web exercises against native Lean
-        run: python3 scripts/check_web_exercises.py lf
-
-      - name: Check LF's web-exercise data against golden snapshots
-        run: python3 scripts/check_web_exercises_golden.py
 
       - name: Save generated project dependencies
         if: ${{ success() && steps.generated-packages.outputs.cache-hit != 'true' }}
@@ -99,6 +91,43 @@ jobs:
             !_out/**/.lake/**
           if-no-files-found: error
           retention-days: 1
+
+  inversion-check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+      - run: lake env lean tests/inversion_highlighting.lean
+
+  lifted-defs-check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+      - run: python3 scripts/check_lifted_defs.py
+
+  # `make all` (in `build`) already builds LF's student and solutions
+  # variants, which is all scripts/web_exercises.py's data these two checks
+  # need (see scripts/README.md for what each one catches); the main
+  # project's own build is also needed, to run `lake env lean` on a
+  # reconstructed exercise file the same way check_web_exercises.py does.
+  web-exercises:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+      - name: Download generated outputs
+        uses: actions/download-artifact@v8
+        with:
+          name: sfl-out
+          path: _out
+      - name: Check LF's web exercises against native Lean
+        run: python3 scripts/check_web_exercises.py lf
+      - name: Check LF's web-exercise data against golden snapshots
+        run: python3 scripts/check_web_exercises_golden.py
 
   grading:
     needs: build
