@@ -39,6 +39,9 @@ jobs:
       - name: Check inversion proof-state rendering
         run: lake env lean tests/inversion_highlighting.lean
 
+      - name: Check CustomTactics.lean's lifted Cases helpers haven't drifted
+        run: python3 scripts/check_lifted_defs.py
+
       # Restore only generated-project dependencies. Generated sources and build
       # outputs remain fresh for every CI run.
       - name: Restore generated project dependencies
@@ -53,6 +56,15 @@ jobs:
       # extracted Lean sources and then `lake build` them; a compile failure in
       # any variant turns the executable's exit code (and so this step) red.
       - run: make all
+
+      # `make all` already builds LF's student and solutions variants, which
+      # is all scripts/web_exercises.py's data these two checks need (see
+      # scripts/README.md for what each one catches).
+      - name: Check LF's web exercises against native Lean
+        run: python3 scripts/check_web_exercises.py lf
+
+      - name: Check LF's web-exercise data against golden snapshots
+        run: python3 scripts/check_web_exercises_golden.py
 
       - name: Save generated project dependencies
         if: ${{ success() && steps.generated-packages.outputs.cache-hit != 'true' }}

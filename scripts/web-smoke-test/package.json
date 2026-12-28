@@ -1,0 +1,9 @@
+{
+  "name": "sfl-web-smoke-test",
+  "private": true,
+  "description": "Headless end-to-end smoke test for the in-browser exercise editor; see smoke.mjs.",
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}

@@ -26,18 +26,22 @@ define VOLUME_template
 
 $(1)-student: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) student
+	$$(call web-exercises,$(1),student)
 	$$(call copy-devcontainer,_out/$(1)/student/lean)
 
 $(1)-solutions: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) solutions
+	$$(call web-exercises,$(1),solutions)
 	$$(call copy-devcontainer,_out/$(1)/solutions/lean)
 
 $(1)-terse: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) terse
+	$$(call web-exercises,$(1),terse)
 	$$(call copy-devcontainer,_out/$(1)/terse/lean)
 
 $(1)-grading: book-build
 	SFL_BUILD_STAMP="$$(BUILD_STAMP)" lake env .lake/build/bin/sfl-$(1) grading
+	$$(call web-exercises,$(1),grading)
 	$$(call copy-devcontainer,_out/$(1)/grading/lean)
 
 $(1): $(1)-student $(1)-solutions $(1)-terse $(1)-grading
@@ -52,6 +56,14 @@ define copy-devcontainer
 	cp -r .devcontainer $(1)/.devcontainer
 endef
 
+# Skip generating the in-browser exercise editor's per-chapter data when
+# SFL_WEB_LEAN is 0/false/off — the same switch SFLMeta.Run's
+# WebLeanSettings.fromEnv reads to leave the editor's script tags and assets
+# out of the HTML itself, for a plain build with no in-browser proof-checking.
+define web-exercises
+	case "$$(printf '%s' "$$SFL_WEB_LEAN" | tr 'A-Z' 'a-z')" in 0|false|off) ;; *) python3 scripts/web_exercises.py $(1) $(2) ;; esac
+endef
+
 # ── Volume definitions ────────────────────────────────────────────────────────
 
 $(eval $(call VOLUME_template,lf))
@@ -60,7 +72,7 @@ $(eval $(call VOLUME_template,ts))
 
 # ── Top-level targets ─────────────────────────────────────────────────────────
 
-.PHONY: all student solutions terse grading grading-tools grading-check-only grading-check serve clean ensure-build-symlink book-build style style-check style-checklist release
+.PHONY: all student solutions terse grading grading-tools grading-check-only grading-check serve serve-web clean ensure-build-symlink book-build style style-check style-checklist release
 
 # Compile all volume executables once before any generator starts.  A single
 # Lake frontend avoids races on the shared `.lake/build` directory.
@@ -116,6 +128,41 @@ ensure-build-symlink:
 
 serve: all
 	python3 -m http.server 8000 -d _out/
+
+# Serve one built variant with the headers in-browser Lean needs, and with a
+# local Lean WebAssembly runtime mounted at sfl-lean/runtime/ (see
+# scripts/serve_web.py), e.g.
+#   make serve-web VARIANT=lf/student LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
+serve-web:
+	python3 scripts/serve_web.py _out/$(VARIANT)/html $(LEAN_RUNTIME)
+
+# Headless end-to-end smoke test of the in-browser exercise editor, in a
+# real (headless) Chromium with a real Lean WebAssembly runtime: see
+# scripts/web-smoke-test/smoke.mjs and scripts/README.md for what it checks
+# and why it is not run in CI. Needs Node.js and the same kind of local Lean
+# WebAssembly runtime directory as serve-web above (LEAN_RUNTIME).
+#
+#   make web-smoke-test-install                             # once: Node
+#                                                            # deps + Chromium
+#   make web-smoke-test LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
+#   make web-smoke-test VOL=hl CHAPTER=Imp EXERCISE=some_exercise \
+#        LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
+VOL ?= lf
+CHAPTER ?= Basics
+EXERCISE ?= nand
+PORT ?= 8765
+
+web-smoke-test-install:
+	cd scripts/web-smoke-test && npm install && npx playwright install chromium
+
+web-smoke-test: $(VOL)-student $(VOL)-solutions
+	@test -n "$(LEAN_RUNTIME)" || { echo "usage: make web-smoke-test LEAN_RUNTIME=<dir> [VOL=... CHAPTER=... EXERCISE=...]" >&2; exit 1; }
+	python3 scripts/serve_web.py _out/$(VOL)/student/html $(LEAN_RUNTIME) $(PORT) & \
+	server=$$!; \
+	trap 'kill $$server 2>/dev/null' EXIT; \
+	sleep 1; \
+	node scripts/web-smoke-test/smoke.mjs http://127.0.0.1:$(PORT) $(CHAPTER) $(EXERCISE) \
+	  _out/$(VOL)/solutions/html/sfl-lean/data/$(CHAPTER).json
 
 # Package a local release (student html/ + lean/ per volume) for the course
 # webpage. scripts/release_chapters.json controls everything: which volumes

@@ -3,6 +3,7 @@
 _out/
 release/
 __pycache__/
+node_modules/
 # Rough-draft intermediates from a one-off `to_verso.py` port of a .v/.lean
 # chapter (see CLAUDE.md); the hand-maintained chapter is the plain <Ch>.lean.
 LF/*Verso.lean
@@ -25,3 +26,7 @@ gradescope/context/
 
 # The pre-round snapshot a proofreading review diffs against (scripts/proofread.py).
 proofread/rounds/*.before.*
+
+# Cloudflare Pages build output and local state (web/cloudflare/build.sh).
+web/cloudflare/dist/
+web/cloudflare/.wrangler/
