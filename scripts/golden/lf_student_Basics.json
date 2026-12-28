@@ -307,6 +307,7 @@
       "name": "Day",
       "code": "inductive Day : Type where\n  | monday\n  | tuesday\n  | wednesday\n  | thursday\n  | friday\n  | saturday\n  | sunday\n",
       "context": 0,
+      "contextEnd": 113,
       "studentLine": 60,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 112
@@ -316,6 +317,7 @@
       "name": "nextWorkingDay",
       "code": "def nextWorkingDay (d : Day) : Day :=\n  match d with\n  | Day.monday    => Day.tuesday\n  | Day.tuesday   => Day.wednesday\n  | Day.wednesday => Day.thursday\n  | Day.thursday  => Day.friday\n  | Day.friday    => Day.monday\n  | Day.saturday  => Day.monday\n  | Day.sunday    => Day.monday\n",
       "context": 113,
+      "contextEnd": 397,
       "studentLine": 77,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 141
@@ -325,6 +327,7 @@
       "name": "#eval",
       "code": "#eval nextWorkingDay Day.friday\n",
       "context": 397,
+      "contextEnd": 397,
       "studentLine": 118,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 194
@@ -334,6 +337,7 @@
       "name": "#eval",
       "code": "#eval nextWorkingDay (nextWorkingDay Day.saturday)\n",
       "context": 397,
+      "contextEnd": 397,
       "studentLine": 123,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 202
@@ -343,6 +347,7 @@
       "name": "example",
       "code": "example : nextWorkingDay (nextWorkingDay Day.saturday) = Day.tuesday := by\n  rfl\n",
       "context": 397,
+      "contextEnd": 397,
       "studentLine": 131,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 213
@@ -352,15 +357,18 @@
       "name": "example",
       "code": "example : nextWorkingDay (nextWorkingDay Day.saturday) = Day.monday := by rfl\n",
       "context": 397,
+      "contextEnd": 397,
       "studentLine": 146,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 230
+      "sourceLine": 230,
+      "standalone": true
     },
     {
       "index": 6,
       "name": "MyBool",
       "code": "inductive MyBool : Type where\n  | true\n  | false\n",
       "context": 397,
+      "contextEnd": 447,
       "studentLine": 195,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 299
@@ -370,6 +378,7 @@
       "name": "variable",
       "code": "variable (b : MyBool) (n m : Nat)\nset_option pp.fieldNotation false\n",
       "context": 447,
+      "contextEnd": 517,
       "studentLine": 210,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 308
@@ -379,6 +388,7 @@
       "name": "namespace",
       "code": "namespace MyBool\n",
       "context": 517,
+      "contextEnd": 535,
       "studentLine": 221,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 326
@@ -388,6 +398,7 @@
       "name": "not",
       "code": "def not (b : MyBool) : MyBool :=\n  match b with\n  | MyBool.true => MyBool.false\n  | MyBool.false => MyBool.true\n",
       "context": 535,
+      "contextEnd": 648,
       "studentLine": 226,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 332
@@ -397,6 +408,7 @@
       "name": "and",
       "code": "def and (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => b2\n  | MyBool.false => MyBool.false\n\ndef or (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => MyBool.true\n  | MyBool.false => b2\n",
       "context": 648,
+      "contextEnd": 886,
       "studentLine": 231,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 342
@@ -406,6 +418,7 @@
       "name": "example",
       "code": "example : or MyBool.true  MyBool.false = MyBool.true  := by rfl\nexample : or MyBool.false MyBool.false = MyBool.false := by rfl\nexample : or MyBool.false MyBool.true  = MyBool.true  := by rfl\nexample : or MyBool.true  MyBool.true  = MyBool.true  := by rfl\n",
       "context": 886,
+      "contextEnd": 886,
       "studentLine": 247,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 365
@@ -415,6 +428,7 @@
       "name": "prefix",
       "code": "local prefix:40 (priority := high) \"!\" => not\nlocal infixl:35 (priority := high) \" && \" => and\nlocal infixl:30 (priority := high) \" || \" => or\n",
       "context": 886,
+      "contextEnd": 1032,
       "studentLine": 254,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 374
@@ -424,6 +438,7 @@
       "name": "example",
       "code": "example :\n    (MyBool.false || MyBool.false || MyBool.true) = MyBool.true := by rfl\n\nexample : (!MyBool.false) = MyBool.true := by rfl\n",
       "context": 1032,
+      "contextEnd": 1032,
       "studentLine": 258,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 380
@@ -433,6 +448,7 @@
       "name": "true_and",
       "code": "theorem true_and : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b\n  rfl\n",
       "context": 1866,
+      "contextEnd": 1939,
       "studentLine": 348,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 509
@@ -442,6 +458,7 @@
       "name": "true_and_explained",
       "code": "theorem true_and_explained : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  /- Move your cursor (click) here to see the initial proof state in\n     the InfoView. If you are viewing the book online,\n     click instead on the white button after `by`.\n     The context (before the ⊢) is empty.\n     The goal is `∀ (b : MyBool), (MyBool.true && b) = b`. -/\n  intro b\n  /- Now click here (or the white button after `intro b`)\n     to see the new proof state that results from the\n     tactic. Notice how `intro b` has changed the _context_: it now\n     contains `b : MyBool`.\n\n    The `intro` tactic is used to name variables quantified by a `∀`.\n    Since we are trying to prove a property of all `MyBool`s, we\n    proceed by introducing an unknown `MyBool` `b` and proving\n    the property holds for this particular `b`.  Informally,\n    this move can be read, \"We want to prove <some property> for all\n    `MyBool`s `b`. So suppose `b` is some arbitrary `MyBool`...\n    <and then go on to prove the property for this particular `b`>...\"\n    Since `b` was chosen arbitrarily, we've now proved the property\n    for all `b`.\n\n    A proof of a theorem beginning with a ∀ will typically start with\n    an `intro`.\n\n    As in the `example`s above, we can use the `rfl` tactic,\n    which closes goals about equality where both sides are equal to\n    one another according to the principle of reflexivity. Now,\n    inspecting our goal will show that it is `(MyBool.true && b) = b`,\n    which may not appear to be \"true by reflexivity\", since the two\n    sides of the equality are not textually identical. However, the tactic\n    _evaluates_ both sides of the equality before comparing them. In\n    this case, if we look at the definition of `and`, we can see that,\n    when its first argument is `MyBool.true`, the result is its second\n    argument. So the two terms `MyBool.true && b` and `b` are in fact\n    equal because one evaluates to the other.\n  -/\n  rfl\n  /- The proof is now done! The Lean InfoView tells us there are \"No goals\". -/\n",
       "context": 1939,
+      "contextEnd": 2022,
       "studentLine": 372,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 542
@@ -451,15 +468,18 @@
       "name": "true_and_wrong",
       "code": "theorem true_and_wrong : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b\n    rfl\n",
       "context": 2022,
+      "contextEnd": 2022,
       "studentLine": 420,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 591
+      "sourceLine": 591,
+      "standalone": true
     },
     {
       "index": 19,
       "name": "true_and'",
       "code": "theorem true_and' : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b; rfl\n",
       "context": 2022,
+      "contextEnd": 2096,
       "studentLine": 442,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 613
@@ -469,15 +489,18 @@
       "name": "really_bad",
       "code": "theorem really_bad : MyBool.true = MyBool.false := by sorry\n",
       "context": 2170,
+      "contextEnd": 2170,
       "studentLine": 464,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 643
+      "sourceLine": 643,
+      "standalone": true
     },
     {
       "index": 22,
       "name": "end",
       "code": "end MyBool\n",
       "context": 2170,
+      "contextEnd": 2182,
       "studentLine": 476,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 660
@@ -487,6 +510,7 @@
       "name": "#check",
       "code": "#check Bool.true\n",
       "context": 2182,
+      "contextEnd": 2182,
       "studentLine": 498,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 693
@@ -496,6 +520,7 @@
       "name": "#check",
       "code": "#check (Bool.true : Bool)\n#check (Bool.not Bool.true : Bool)\n",
       "context": 2182,
+      "contextEnd": 2182,
       "studentLine": 507,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 707
@@ -505,6 +530,7 @@
       "name": "#check",
       "code": "#check Bool.not\n",
       "context": 2182,
+      "contextEnd": 2182,
       "studentLine": 520,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 726
@@ -514,6 +540,7 @@
       "name": "RGB",
       "code": "inductive RGB : Type where\n  | red\n  | green\n  | blue\n\ninductive Color : Type where\n  | black\n  | white\n  | primary (p : RGB)\n",
       "context": 2182,
+      "contextEnd": 2309,
       "studentLine": 536,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 753
@@ -523,6 +550,7 @@
       "name": "monochrome",
       "code": "def monochrome (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary p => Bool.false\n",
       "context": 2309,
+      "contextEnd": 2454,
       "studentLine": 562,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 788
@@ -532,6 +560,7 @@
       "name": "monochrome'",
       "code": "def monochrome' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary _ => Bool.false\n",
       "context": 2454,
+      "contextEnd": 2600,
       "studentLine": 575,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 809
@@ -541,6 +570,7 @@
       "name": "isRed",
       "code": "def isRed (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary RGB.red => Bool.true\n  | Color.primary _ => Bool.false\n",
       "context": 2600,
+      "contextEnd": 2781,
       "studentLine": 584,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 819
@@ -550,6 +580,7 @@
       "name": "isRed'",
       "code": "def isRed' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary r =>\n    match r with\n    | RGB.red => Bool.true\n    | _ => Bool.false\n",
       "context": 2781,
+      "contextEnd": 2979,
       "studentLine": 600,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 844
@@ -559,6 +590,7 @@
       "name": "myFoo",
       "code": "def myFoo : Bool := Bool.true\nnamespace Playground\ndef myFoo : RGB := RGB.blue\nend Playground\n\n#check myFoo\n#check Playground.myFoo\n",
       "context": 3643,
+      "contextEnd": 3741,
       "studentLine": 672,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 953
@@ -568,6 +600,7 @@
       "name": "namespace",
       "code": "namespace Playground\ndef myBar : RGB := myFoo\nend Playground\n\n#check Playground.myBar\n",
       "context": 3741,
+      "contextEnd": 3805,
       "studentLine": 691,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 977
@@ -577,6 +610,7 @@
       "name": "namespace",
       "code": "namespace RGB\ndef myBlue : RGB := blue\nend RGB\n",
       "context": 3805,
+      "contextEnd": 3855,
       "studentLine": 705,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 999
@@ -586,6 +620,7 @@
       "name": "RGB.myOtherBlue",
       "code": "-- The following works because the definition is qualified by `RGB.`\ndef RGB.myOtherBlue : RGB := myBlue\n\n#check RGB.myBlue\n#check RGB.myOtherBlue\n",
       "context": 3855,
+      "contextEnd": 3892,
       "studentLine": 712,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1008
@@ -595,15 +630,18 @@
       "name": "#check",
       "code": "-- This doesn't work: the identifier is undefined\n#check myBlue\n",
       "context": 3892,
+      "contextEnd": 3892,
       "studentLine": 725,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1024
+      "sourceLine": 1024,
+      "standalone": true
     },
     {
       "index": 38,
       "name": "Day.nextWorkingDay'",
       "code": "def Day.nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | monday    => tuesday\n  | tuesday   => wednesday\n  | wednesday => thursday\n  | thursday  => friday\n  | friday    => monday\n  | saturday  => monday\n  | sunday    => monday\n",
       "context": 3892,
+      "contextEnd": 4125,
       "studentLine": 734,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1038
@@ -613,6 +651,7 @@
       "name": "namespace",
       "code": "namespace MyNamespace\ndef myDef : Bool := Bool.true\nend MyNamespace\n\nopen MyNamespace\n\n#check myDef\n",
       "context": 4125,
+      "contextEnd": 4214,
       "studentLine": 748,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1060
@@ -622,6 +661,7 @@
       "name": "namespace",
       "code": "namespace MyOtherNamespace\ndef myHiddenDef : Bool := Bool.true\ndef myVisibleDef : Bool := Bool.false\nend MyOtherNamespace\n\nopen MyOtherNamespace (myVisibleDef)\n\n-- `myVisibleDef` is now usable without qualification:\n#check myVisibleDef\n",
       "context": 4214,
+      "contextEnd": 4378,
       "studentLine": 762,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1077
@@ -631,15 +671,18 @@
       "name": "#check",
       "code": "#check myHiddenDef\n",
       "context": 4378,
+      "contextEnd": 4378,
       "studentLine": 779,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1095
+      "sourceLine": 1095,
+      "standalone": true
     },
     {
       "index": 42,
       "name": "#check",
       "code": "#check Bool.true\n#check true\n",
       "context": 4378,
+      "contextEnd": 4378,
       "studentLine": 792,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1116
@@ -649,6 +692,7 @@
       "name": "nextWorkingDay'",
       "code": "def nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | .monday    => .tuesday\n  | .tuesday   => .wednesday\n  | .wednesday => .thursday\n  | .thursday  => .friday\n  | .friday    => .monday\n  | .saturday  => .monday\n  | .sunday    => .monday\n",
       "context": 4378,
+      "contextEnd": 4621,
       "studentLine": 813,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1146
@@ -658,15 +702,18 @@
       "name": "#check",
       "code": "#check .monday\n",
       "context": 4621,
+      "contextEnd": 4621,
       "studentLine": 831,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1170
+      "sourceLine": 1170,
+      "standalone": true
     },
     {
       "index": 45,
       "name": "#check",
       "code": "#check (nextWorkingDay .monday)\n",
       "context": 4621,
+      "contextEnd": 4621,
       "studentLine": 842,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1184
@@ -676,6 +723,7 @@
       "name": "namespace",
       "code": "namespace Playground\n",
       "context": 4621,
+      "contextEnd": 4643,
       "studentLine": 862,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1226
@@ -685,6 +733,7 @@
       "name": "Bit",
       "code": "inductive Bit : Type where\n  | b1\n  | b0\n\ninductive Nibble : Type where\n  | bits (x0 x1 x2 x3 : Bit)\n\n#check Nibble.bits .b1 .b0 .b1 .b0\n",
       "context": 4643,
+      "contextEnd": 4745,
       "studentLine": 872,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1245
@@ -694,6 +743,7 @@
       "name": "allZero",
       "code": "def allZero (nb : Nibble) : Bool :=\n  match nb with\n  | .bits .b0 .b0 .b0 .b0 => true\n  | .bits _   _   _   _   => false\n\nexample : allZero (.bits .b1 .b0 .b1 .b0) = false := by rfl\nexample : allZero (.bits .b0 .b0 .b0 .b0) = true  := by rfl\n\nend Playground\n",
       "context": 4745,
+      "contextEnd": 4883,
       "studentLine": 896,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1280
@@ -703,6 +753,7 @@
       "name": "NibbleStruct",
       "code": "structure NibbleStruct : Type where\n  x0 : Playground.Bit\n  x1 : Playground.Bit\n  x2 : Playground.Bit\n  x3 : Playground.Bit\n",
       "context": 4883,
+      "contextEnd": 5008,
       "studentLine": 912,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1299
@@ -712,6 +763,7 @@
       "name": "#check",
       "code": "#check NibbleStruct.mk .b0 .b0 .b0 .b0\n",
       "context": 5008,
+      "contextEnd": 5008,
       "studentLine": 921,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1311
@@ -721,6 +773,7 @@
       "name": "zeroNibble",
       "code": "def zeroNibble : NibbleStruct := {\n    x0 := .b0\n    x1 := .b0\n    x2 := .b0\n    x3 := .b0\n  }\n",
       "context": 5008,
+      "contextEnd": 5104,
       "studentLine": 931,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1326
@@ -730,6 +783,7 @@
       "name": "setFirstTwoBits",
       "code": "def setFirstTwoBits (old : NibbleStruct)\n    (newX0 : Playground.Bit)\n    (newX1 : Playground.Bit) : NibbleStruct :=\n  { old with x0 := newX0, x1 := newX1 }\n",
       "context": 5104,
+      "contextEnd": 5262,
       "studentLine": 946,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1348
@@ -739,6 +793,7 @@
       "name": "makeNibbleStruct",
       "code": "def makeNibbleStruct (x0 x1 x2 x3 : Playground.Bit) : NibbleStruct :=\n  { x0, x1, x2, x3 }\n",
       "context": 5262,
+      "contextEnd": 5354,
       "studentLine": 956,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1366
@@ -748,6 +803,7 @@
       "name": "namespace",
       "code": "namespace NatPlayground\n",
       "context": 5354,
+      "contextEnd": 5379,
       "studentLine": 971,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1386
@@ -757,6 +813,7 @@
       "name": "Nat",
       "code": "inductive Nat : Type where\n  | zero\n  | succ (n : Nat)\n",
       "context": 5379,
+      "contextEnd": 5435,
       "studentLine": 1004,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1428
@@ -766,6 +823,7 @@
       "name": "ofNat",
       "code": "def ofNat : _root_.Nat → Nat\n  | .zero => .zero\n  | .succ n => .succ (ofNat n)\n\ninstance (n : _root_.Nat) : OfNat Nat n := ⟨ofNat n⟩\nattribute [pp_nodot] Nat.succ\n",
       "context": 5435,
+      "contextEnd": 5600,
       "studentLine": 1014,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1442
@@ -775,6 +833,7 @@
       "name": "namespace",
       "code": "namespace Nat\n\ndef one   : Nat := succ zero\ndef two   : Nat := succ one\ndef three : Nat := succ two\ndef four  : Nat := succ three\n",
       "context": 5600,
+      "contextEnd": 5734,
       "studentLine": 1025,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1461
@@ -784,6 +843,7 @@
       "name": "pred",
       "code": "def pred (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ n' => n'\n\ndef minusTwo (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ (zero) => zero\n  | succ (succ n') => n'\n\n#eval minusTwo four\n",
       "context": 5734,
+      "contextEnd": 5927,
       "studentLine": 1034,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1472
@@ -793,6 +853,7 @@
       "name": "#check",
       "code": "#check (succ)\n#check (pred)\n#check (minusTwo)\n",
       "context": 5927,
+      "contextEnd": 5927,
       "studentLine": 1049,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1489
@@ -802,6 +863,7 @@
       "name": "even",
       "code": "def even (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even n'\n\nexample : even one = false := by rfl\nexample : even four = true := by rfl\n",
       "context": 5927,
+      "contextEnd": 6044,
       "studentLine": 1080,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1538
@@ -811,6 +873,7 @@
       "name": "odd",
       "code": "def odd (n : Nat) : Bool :=\n  not (even n)\n\nexample : odd one = true := by rfl\nexample : odd four = false := by rfl\n",
       "context": 6044,
+      "contextEnd": 6088,
       "studentLine": 1092,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1555
@@ -820,6 +883,7 @@
       "name": "add",
       "code": "def add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n",
       "context": 6088,
+      "contextEnd": 6186,
       "studentLine": 1100,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1568
@@ -829,6 +893,7 @@
       "name": "#eval",
       "code": "#eval add one two -- succ (succ (succ zero)) -- aka, three!\n",
       "context": 6186,
+      "contextEnd": 6186,
       "studentLine": 1105,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1575
@@ -838,6 +903,7 @@
       "name": "infixl",
       "code": "scoped infixl:65 \" + \" => add\n",
       "context": 6186,
+      "contextEnd": 6217,
       "studentLine": 1112,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1585
@@ -847,6 +913,7 @@
       "name": "#eval",
       "code": "#eval one + two -- succ (succ (succ zero)) -- aka, three again.\n",
       "context": 6217,
+      "contextEnd": 6217,
       "studentLine": 1114,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1589
@@ -856,6 +923,7 @@
       "name": "add_zero",
       "code": "theorem add_zero : ∀ n : Nat, n + zero = n := by\n  intro n\n  rfl\n",
       "context": 6217,
+      "contextEnd": 6275,
       "studentLine": 1135,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1619
@@ -865,6 +933,7 @@
       "name": "#check",
       "code": "#check add_zero\n",
       "context": 6275,
+      "contextEnd": 6275,
       "studentLine": 1139,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1625
@@ -874,6 +943,7 @@
       "name": "add_zero_zero",
       "code": "theorem add_zero_zero : ∀ n : Nat, n + zero + zero = n := by\n  intro n\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
       "context": 6275,
+      "contextEnd": 6345,
       "studentLine": 1147,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1636
@@ -883,6 +953,7 @@
       "name": "add_zero_zero_explained",
       "code": "theorem add_zero_zero_explained : ∀ n : Nat, n + zero + zero = n := by\n  intro n\n  /- After introducing `n`, our goal is `n + zero + zero = n`.\n     What can we do to simplify this expression? If you hover\n     your cursor over the `add_zero` in the rewrite below, you\n     can see its type: `n + zero = n`. So, we can use that\n     simplification rule to transform an appearance of `n + zero`\n     in the goal to `n`. -/\n  rewrite [add_zero]\n  /- Now click here to see the new proof state that results\n     from the tactic. Notice how `n + zero + zero` changes to\n     `n + zero` in the goal. -/\n  rewrite [add_zero]\n  /- Again the goal changes, from `n + zero` to `n`. Now the\n     proof state is an equality with both sides equal, so it\n     can be closed by the tactic `rfl`. -/\n  rfl\n  /- The proof is now done! The Lean InfoView tells us there are\n     \"No goals\". -/\n",
       "context": 6345,
+      "contextEnd": 6425,
       "studentLine": 1163,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1664
@@ -892,6 +963,7 @@
       "name": "add_zero_zero_zero",
       "code": "theorem add_zero_zero_zero : ∀ n : Nat, n + zero + zero + zero = n := by\n  intro n\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
       "context": 6425,
+      "contextEnd": 6507,
       "studentLine": 1185,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -901,6 +973,7 @@
       "name": "add_succ",
       "code": "theorem add_succ : ∀ n m : Nat, n + (succ m) = succ (n + m) := by\n  intro n m\n  rfl\n",
       "context": 6507,
+      "contextEnd": 6582,
       "studentLine": 1217,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1744
@@ -910,6 +983,7 @@
       "name": "add_one",
       "code": "theorem add_one (n : Nat) : n + (succ zero) = succ n + zero := by\n  rewrite [add_succ]\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
       "context": 6582,
+      "contextEnd": 6657,
       "studentLine": 1223,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1752
@@ -919,6 +993,7 @@
       "name": "attribute",
       "code": "attribute [irreducible] add\n",
       "context": 6657,
+      "contextEnd": 6686,
       "studentLine": 1269,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1806
@@ -928,6 +1003,7 @@
       "name": "namespace",
       "code": "namespace AddPlayground\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\ntheorem add_zero : ∀ (n : Nat), add n zero = n := by\n  intro n\n  rfl\n\ntheorem add_succ : ∀ (n m : Nat), add n (succ m) = succ (add n m) := by\n  intro n m\n  rfl\n\nend AddPlayground\n",
       "context": 6686,
+      "contextEnd": 6971,
       "studentLine": 1275,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1813
@@ -937,6 +1013,7 @@
       "name": "pred_zero",
       "code": "theorem pred_zero : pred zero = zero := by rfl\ntheorem pred_succ (n : Nat) : pred (succ n) = n := by rfl\n",
       "context": 6971,
+      "contextEnd": 7086,
       "studentLine": 1306,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1850
@@ -946,6 +1023,7 @@
       "name": "attribute",
       "code": "attribute [irreducible] pred\n",
       "context": 7086,
+      "contextEnd": 7116,
       "studentLine": 1312,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1858
@@ -955,6 +1033,7 @@
       "name": "even_zero",
       "code": "theorem even_zero : even zero = true := by rfl\ntheorem even_one : even (succ zero) = false := by rfl\ntheorem even_succ_succ (n : Nat) : even (succ (succ n)) = even n := by rfl\n\nattribute [irreducible] even odd\n",
       "context": 7116,
+      "contextEnd": 7341,
       "studentLine": 1317,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1865
@@ -964,6 +1043,7 @@
       "name": "one_eq_succ_zero",
       "code": "theorem one_eq_succ_zero : one = succ zero := by rfl\ntheorem two_eq_succ_one : two = succ one := by rfl\ntheorem three_eq_succ_two : three = succ two := by rfl\ntheorem four_eq_succ_three : four = succ three := by rfl\n",
       "context": 7341,
+      "contextEnd": 7577,
       "studentLine": 1341,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1898
@@ -973,6 +1053,7 @@
       "name": "mul",
       "code": "def mul (n m : Nat) : Nat :=\n  match m with\n  | zero => zero\n  | succ m' => (mul n m') + n\n\nscoped infixl:70 \" * \" => mul\n",
       "context": 7701,
+      "contextEnd": 7824,
       "studentLine": 1368,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 1948
@@ -982,6 +1063,7 @@
       "name": "zero_add_one",
       "code": "theorem zero_add_one : (zero + one : Nat) = one := by\n  rewrite [one_eq_succ_zero]\n  rewrite [add_succ, add_zero]\n  rfl\n",
       "context": 7988,
+      "contextEnd": 8051,
       "studentLine": 1396,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -991,6 +1073,7 @@
       "name": "beq",
       "code": "def beq (n m : Nat) : Bool :=\n  match n with\n  | zero => match m with\n            | zero => true\n            | succ _ => false\n  | succ n' => match m with\n               | zero => false\n               | succ m' => beq n' m'\n",
       "context": 8299,
+      "contextEnd": 8524,
       "studentLine": 1436,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2053
@@ -1000,6 +1083,7 @@
       "name": "beq'",
       "code": "def beq' (n m : Nat) : Bool :=\n  match n, m with\n  | zero, zero => true\n  | zero, succ _ => false\n  | succ _, zero => false\n  | succ n', succ m' => beq n' m'\n",
       "context": 8524,
+      "contextEnd": 8683,
       "studentLine": 1448,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2066
@@ -1009,6 +1093,7 @@
       "name": "ble",
       "code": "def ble (n m : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ n' =>\n      match m with\n      | zero => false\n      | succ m' => ble n' m'\n\ntheorem zero_ble (n : Nat) : ble zero n = true := by rfl\ntheorem succ_ble_zero (n : Nat) : ble (succ n) zero = false := by rfl\ntheorem succ_ble_succ (n m : Nat) : ble (succ n) (succ m) = ble n m := by rfl\n\nexample : ble two two = true  := by rfl\nexample : ble two four = true := by rfl\nexample : ble four two = false := by rfl\n",
       "context": 8683,
+      "contextEnd": 9051,
       "studentLine": 1460,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2083
@@ -1018,6 +1103,7 @@
       "name": "infixl",
       "code": "scoped infixl:30 \" == \" => beq\n",
       "context": 9287,
+      "contextEnd": 9319,
       "studentLine": 1492,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2128
@@ -1027,6 +1113,7 @@
       "name": "zero_beq_zero",
       "code": "theorem zero_beq_zero : (zero == zero) = true := by rfl\ntheorem zero_beq_succ (n : Nat) : (zero == (succ n)) = false := by rfl\ntheorem succ_beq_zero (n : Nat) : ((succ n) == zero) = false := by rfl\ntheorem succ_beq_succ (n m : Nat) : ((succ n) == (succ m)) = (n == m) := by rfl\n\nattribute [irreducible] beq\n",
       "context": 9319,
+      "contextEnd": 9646,
       "studentLine": 1504,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2151
@@ -1036,6 +1123,7 @@
       "name": "add_id_example",
       "code": "theorem add_id_example : ∀ n m : Nat,\n    n = m → n + n = m + m := by\n  intro n m\n  intro h\n  rewrite [h]\n  rfl\n",
       "context": 9646,
+      "contextEnd": 9725,
       "studentLine": 1544,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2208
@@ -1045,6 +1133,7 @@
       "name": "#check",
       "code": "#check mul_zero\n#check mul_succ\n",
       "context": 9815,
+      "contextEnd": 9815,
       "studentLine": 1564,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2244
@@ -1054,15 +1143,18 @@
       "name": "example",
       "code": "example (n : Nat) : (succ zero + n == zero) = false := by\n  /-\n    We can't rewrite by any lemmas here: `add`'s definition matches on its\n    *second* argument, and here that argument is the unknown `n`!\n  -/\n",
       "context": 9815,
+      "contextEnd": 9815,
       "studentLine": 1601,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2300
+      "sourceLine": 2300,
+      "standalone": true
     },
     {
       "index": 95,
       "name": "add_one_neb_zero",
       "code": "theorem add_one_neb_zero (n : Nat) : (succ zero + n == zero) = false := by\n  cases n with\n  | zero =>\n    rewrite [add_zero, succ_beq_zero]\n    rfl\n  | succ n' =>\n    rewrite [add_succ, succ_beq_zero]\n    rfl\n",
       "context": 9815,
+      "contextEnd": 9899,
       "studentLine": 1610,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2316
@@ -1072,6 +1164,7 @@
       "name": "not_involutive",
       "code": "theorem not_involutive (b : Bool) : (!!b) = b := by\n  cases b with\n  | false =>\n    rewrite [Bool.not_false, Bool.not_true]\n    rfl\n  | true =>\n    rewrite [Bool.not_true, Bool.not_false]\n    rfl\n",
       "context": 9899,
+      "contextEnd": 9960,
       "studentLine": 1630,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2348
@@ -1081,6 +1174,7 @@
       "name": "and_commutative",
       "code": "theorem and_commutative (b c : Bool) :\n    (b && c) = (c && b) := by\n  cases b with\n  | true =>\n    cases c with\n    | true =>\n      rewrite [Bool.and_self]\n      rfl\n    | false =>\n      rewrite [Bool.and_false, Bool.and_true]\n      rfl\n  | false =>\n    cases c with\n    | true =>\n      rewrite [Bool.and_true, Bool.and_false]\n      rfl\n    | false =>\n      rewrite [Bool.and_self]\n      rfl\n\ntheorem and3_exchange (b c d : Bool) :\n    ((b && c) && d) = ((b && d) && c) := by\n  cases b with\n  | false =>\n    cases c with\n    | true =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_true, Bool.and_self]\n        rfl\n      | true =>\n        rewrite [Bool.and_true]\n        rfl\n    | false =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_self]\n        rfl\n      | true =>\n        rewrite [Bool.and_self, Bool.and_true]\n        rfl\n  | true =>\n    cases c with\n    | true =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_self, Bool.and_false, Bool.and_true]\n        rfl\n      | true =>\n        rewrite [Bool.and_self]\n        rfl\n    | false =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_false]\n        rfl\n      | true =>\n        rewrite [Bool.and_false, Bool.and_true, Bool.and_self]\n        rfl\n",
       "context": 9960,
+      "contextEnd": 10130,
       "studentLine": 1648,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2378
@@ -1090,6 +1184,7 @@
       "name": "even'",
       "code": "def even' (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even' n'\n",
       "context": 10305,
+      "contextEnd": 10424,
       "studentLine": 1748,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2507
@@ -1099,6 +1194,7 @@
       "name": "end",
       "code": "end Nat\n",
       "context": 11543,
+      "contextEnd": 11552,
       "studentLine": 1846,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2657
@@ -1108,6 +1204,7 @@
       "name": "namespace",
       "code": "namespace Airport\n",
       "context": 11753,
+      "contextEnd": 11772,
       "studentLine": 1896,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2765
@@ -1117,6 +1214,7 @@
       "name": "BagContent",
       "code": "inductive BagContent : Type where\n  | prohibited\n  | ordinary\n",
       "context": 11772,
+      "contextEnd": 11835,
       "studentLine": 1902,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2773
@@ -1126,6 +1224,7 @@
       "name": "ScreeningStatus",
       "code": "inductive ScreeningStatus : Type where\n  | notScreened\n  | cleared\n  | blocked\n",
       "context": 11835,
+      "contextEnd": 11915,
       "studentLine": 1909,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2782
@@ -1135,6 +1234,7 @@
       "name": "Traveler",
       "code": "inductive Traveler : Type where\n  | noTicket  (bagContent : BagContent)\n  | ticketed  (bagContent : BagContent)\n  | checkedIn (bagContent : BagContent) (screeningStatus : ScreeningStatus)\n",
       "context": 11915,
+      "contextEnd": 12104,
       "studentLine": 1924,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 2796
@@ -1144,6 +1244,7 @@
       "name": "buyTicket_noTicket",
       "code": "theorem buyTicket_noTicket (bagContent : BagContent) :\n    buyTicket (.noTicket bagContent) = .ticketed bagContent := sorry\n\ntheorem buyTicket_ticketed (bagContent : BagContent) :\n    buyTicket (.ticketed bagContent) = .ticketed bagContent := sorry\n\ntheorem buyTicket_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    buyTicket (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := sorry\n\nattribute [irreducible] buyTicket\n",
       "context": 12368,
+      "contextEnd": 12868,
       "studentLine": 1943,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -1153,6 +1254,7 @@
       "name": "checkIn_noTicket",
       "code": "theorem checkIn_noTicket (bagContent : BagContent) :\n    checkIn (.noTicket bagContent) = .noTicket bagContent := sorry\n\ntheorem checkIn_ticketed (bagContent : BagContent) :\n    checkIn (.ticketed bagContent) = .checkedIn bagContent .notScreened := sorry\n\ntheorem checkIn_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    checkIn (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := sorry\n\nattribute [irreducible] checkIn\n",
       "context": 13330,
+      "contextEnd": 13830,
       "studentLine": 1983,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -1162,6 +1264,7 @@
       "name": "inspectBag_noTicket",
       "code": "theorem inspectBag_noTicket (bagContent : BagContent) :\n    inspectBag (.noTicket bagContent) = .noTicket bagContent := sorry\n\ntheorem inspectBag_ticketed (bagContent : BagContent) :\n    inspectBag (.ticketed bagContent) = .ticketed bagContent := sorry\n\ntheorem inspectBag_ordinary (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .ordinary screeningStatus) = .checkedIn .ordinary .cleared := sorry\n\ntheorem inspectBag_prohibited (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .prohibited screeningStatus) = .checkedIn .prohibited .blocked := sorry\n\nattribute [irreducible] inspectBag\n",
       "context": 14386,
+      "contextEnd": 15026,
       "studentLine": 2025,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -1171,6 +1274,7 @@
       "name": "changeBag_noTicket",
       "code": "theorem changeBag_noTicket (newContent oldContent : BagContent) :\n    changeBag newContent (.noTicket oldContent) = .noTicket newContent := sorry\n\ntheorem changeBag_ticketed (newContent oldContent : BagContent) :\n    changeBag newContent (.ticketed oldContent) = .ticketed newContent := sorry\n\ntheorem changeBag_checkedIn (newContent oldContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    changeBag newContent (.checkedIn oldContent screeningStatus) =\n    .checkedIn newContent .notScreened := sorry\n\nattribute [irreducible] changeBag\n",
       "context": 15447,
+      "contextEnd": 16014,
       "studentLine": 2067,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
@@ -1180,6 +1284,7 @@
       "name": "end",
       "code": "end Airport\nend NatPlayground\n",
       "context": 16464,
+      "contextEnd": 16496,
       "studentLine": 2106,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": 3071

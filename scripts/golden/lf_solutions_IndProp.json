@@ -1048,6 +1048,7 @@
       "name": "div2",
       "code": "def div2 (n : Nat) : Nat :=\n  match n with\n  | 0      => 0\n  | 1      => 0\n  | n' + 2 => div2 n' + 1\n\ndef collatzStep (n : Nat) : Nat :=\n  bif n.even then div2 n\n  else (3 * n) + 1\n",
       "context": 0,
+      "contextEnd": 182,
       "studentLine": 47,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 74
@@ -1057,24 +1058,29 @@
       "name": "reaches1In",
       "code": "def reaches1In (n : Nat) : Nat :=\n  bif n == 1 then 0\n  else 1 + reaches1In (collatzStep n)\n",
       "context": 182,
+      "contextEnd": 182,
       "studentLine": 79,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 109
+      "sourceLine": 109,
+      "standalone": true
     },
     {
       "index": 2,
       "name": "CollatzHoldsFor",
       "code": "def CollatzHoldsFor (n : Nat) : Prop :=\n  match n with\n  | 0 => False\n  | 1 => True\n  | _ => bif n.even then CollatzHoldsFor (div2 n)\n                   else CollatzHoldsFor ((3 * n) + 1)\n",
       "context": 182,
+      "contextEnd": 182,
       "studentLine": 115,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 151
+      "sourceLine": 151,
+      "standalone": true
     },
     {
       "index": 3,
       "name": "CollatzHoldsFor",
       "code": "inductive CollatzHoldsFor : Nat → Prop where\n  | one  : CollatzHoldsFor 1\n  | even {n : Nat} (h₁ : n.even = true)\n    (h₂ : CollatzHoldsFor (div2 n)) : CollatzHoldsFor n\n  | odd  {n : Nat} (h₁ : n.even = false)\n    (h₂ : CollatzHoldsFor ((3 * n) + 1)) : CollatzHoldsFor n\n",
       "context": 182,
+      "contextEnd": 455,
       "studentLine": 190,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 242
@@ -1084,6 +1090,7 @@
       "name": "example",
       "code": "example : CollatzHoldsFor 12 := by\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.odd;   rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.odd;   rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  exact CollatzHoldsFor.one\n",
       "context": 455,
+      "contextEnd": 455,
       "studentLine": 211,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 273
@@ -1093,6 +1100,7 @@
       "name": "Collatz",
       "code": "def Collatz := ∀ n : Nat, n ≠ 0 → CollatzHoldsFor n\n",
       "context": 455,
+      "contextEnd": 508,
       "studentLine": 226,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 293
@@ -1102,6 +1110,7 @@
       "name": "namespace",
       "code": "namespace LePlayground\n\ninductive Le : Nat → Nat → Prop where\n  | refl {n : Nat}                : Le n n\n  | step {n m : Nat} (h : Le n m) : Le n (m + 1)\n\nscoped infix:50 (priority := high) \" ≤ \" => Le\n",
       "context": 508,
+      "contextEnd": 711,
       "studentLine": 269,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 349
@@ -1111,6 +1120,7 @@
       "name": "example",
       "code": "example : 3 ≤ 5 := by\n  apply Le.step; apply Le.step; exact Le.refl\n\nend LePlayground\n",
       "context": 711,
+      "contextEnd": 729,
       "studentLine": 281,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 366
@@ -1120,6 +1130,7 @@
       "name": "TransGen",
       "code": "inductive TransGen {α : Type} (r : α → α → Prop) : α → α → Prop where\n  | step {x y : α} (h : r x y) : TransGen r x y\n  | trans {x y z : α}\n    (h₁ : TransGen r x y)\n    (h₂ : TransGen r y z) :\n    TransGen r x z\n",
       "context": 729,
+      "contextEnd": 943,
       "studentLine": 302,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 391
@@ -1129,6 +1140,7 @@
       "name": "Person",
       "code": "inductive Person : Type where\n  | sage\n  | cleo\n  | ridley\n  | moss\n\ninductive ParentOf : Person → Person → Prop where\n  | sage_cleo : ParentOf .sage .cleo\n  | sage_ridley : ParentOf .sage .ridley\n  | cleo_moss : ParentOf .cleo .moss\n",
       "context": 943,
+      "contextEnd": 1178,
       "studentLine": 315,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 409
@@ -1138,6 +1150,7 @@
       "name": "AncestorOf",
       "code": "def AncestorOf : Person → Person → Prop := TransGen ParentOf\n",
       "context": 1178,
+      "contextEnd": 1240,
       "studentLine": 332,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 436
@@ -1147,6 +1160,7 @@
       "name": "example",
       "code": "example : AncestorOf .sage .moss := by\n  apply TransGen.trans\n  · apply TransGen.step; apply ParentOf.sage_cleo\n  · apply TransGen.step; apply ParentOf.cleo_moss\n",
       "context": 1240,
+      "contextEnd": 1240,
       "studentLine": 343,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 451
@@ -1156,6 +1170,7 @@
       "name": "ReflTransGen",
       "code": "inductive ReflTransGen {α : Type} (r : α → α → Prop) : α → α → Prop where\n  | step {x y : α} (h : r x y) : ReflTransGen r x y\n  | refl {x : α} : ReflTransGen r x x\n  | trans {x y z : α}\n    (h₁ : ReflTransGen r x y)\n    (h₂ : ReflTransGen r y z) :\n    ReflTransGen r x z\n",
       "context": 1240,
+      "contextEnd": 1512,
       "studentLine": 381,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 497
@@ -1165,6 +1180,7 @@
       "name": "CollatzStep",
       "code": "def CollatzStep (n m : Nat) : Prop := collatzStep n = m\n",
       "context": 1512,
+      "contextEnd": 1569,
       "studentLine": 393,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 514
@@ -1174,6 +1190,7 @@
       "name": "CollatzStepMulti",
       "code": "def CollatzStepMulti (n m : Nat) : Prop := ReflTransGen CollatzStep n m\ndef Collatz' : Prop := ∀ (n : Nat), n ≠ 0 → CollatzStepMulti n 1\n",
       "context": 1569,
+      "contextEnd": 1708,
       "studentLine": 400,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 523
@@ -1183,6 +1200,7 @@
       "name": "Perm3",
       "code": "inductive Perm3 {α : Type} : List α → List α → Prop where\n  | swap12 {x y z : α} : Perm3 [x, y, z] [y, x, z]\n  | swap23 {x y z : α} : Perm3 [x, y, z] [x, z, y]\n  | trans {l₁ l₂ l₃ : List α}\n    (h₁₂ : Perm3 l₁ l₂)\n    (h₂₃ : Perm3 l₂ l₃) :\n    Perm3 l₁ l₃\n",
       "context": 2004,
+      "contextEnd": 2261,
       "studentLine": 471,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 617
@@ -1192,6 +1210,7 @@
       "name": "Even",
       "code": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | succ_succ {n : Nat} (h : Even n) : Even (n + 2)\n",
       "context": 2261,
+      "contextEnd": 2366,
       "studentLine": 534,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 702
@@ -1201,33 +1220,40 @@
       "name": "List",
       "code": "inductive List (α : Type) : Type where\n  | nil\n  | cons (x : α) (l : List α)\n",
       "context": 2366,
+      "contextEnd": 2366,
       "studentLine": 554,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 742
+      "sourceLine": 742,
+      "standalone": true
     },
     {
       "index": 20,
       "name": "List",
       "code": "inductive List (α : Type) : Type where\n  | nil                       : List α\n  | cons (x : α) (l : List α) : List α\n",
       "context": 2366,
+      "contextEnd": 2366,
       "studentLine": 561,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 750
+      "sourceLine": 750,
+      "standalone": true
     },
     {
       "index": 21,
       "name": "WrongEven",
       "code": "inductive WrongEven (n : Nat) : Prop where\n  | zero : WrongEven 0\n  | succ_succ (h : WrongEven n) : WrongEven (.succ (.succ n))\n",
       "context": 2366,
+      "contextEnd": 2366,
       "studentLine": 571,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 762
+      "sourceLine": 762,
+      "standalone": true
     },
     {
       "index": 22,
       "name": "#check",
       "code": "#check (Even)\n#check Even.zero\n#check Even.succ_succ\n",
       "context": 2366,
+      "contextEnd": 2366,
       "studentLine": 597,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 795
@@ -1237,6 +1263,7 @@
       "name": "namespace",
       "code": "namespace Even\n\nexample : Even 4 := by\n  apply succ_succ; apply succ_succ; exact zero\n",
       "context": 2366,
+      "contextEnd": 2382,
       "studentLine": 616,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 822
@@ -1246,6 +1273,7 @@
       "name": "example",
       "code": "example : Even 4 := by\n  exact succ_succ (succ_succ zero)\n",
       "context": 2382,
+      "contextEnd": 2382,
       "studentLine": 624,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 832
@@ -1255,6 +1283,7 @@
       "name": "example",
       "code": "example : Even 4 := by\n  constructor; constructor; constructor\n",
       "context": 2382,
+      "contextEnd": 2382,
       "studentLine": 630,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 840
@@ -1264,6 +1293,7 @@
       "name": "plus4",
       "code": "theorem plus4 (n : Nat) (h : Even n) : Even (4 + n) := by\n  rw [Nat.add_comm]\n  exact (succ_succ (succ_succ h))\n",
       "context": 2382,
+      "contextEnd": 2449,
       "studentLine": 636,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 848
@@ -1273,6 +1303,7 @@
       "name": "end",
       "code": "end Even\n",
       "context": 2505,
+      "contextEnd": 2515,
       "studentLine": 651,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 872
@@ -1282,6 +1313,7 @@
       "name": "namespace",
       "code": "namespace Perm3\n\ntheorem rev : Perm3 [1, 2, 3] [3, 2, 1] := by\n  apply trans (l₂ := [2, 3, 1])\n  · apply trans (l₂ := [2, 1, 3])\n    · apply swap12\n    · apply swap23\n  · apply swap12\n",
       "context": 2515,
+      "contextEnd": 2587,
       "studentLine": 658,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 881
@@ -1291,6 +1323,7 @@
       "name": "rev'",
       "code": "theorem rev' : Perm3 [1, 2, 3] [3, 2, 1] := by\n  exact (trans (trans swap12 swap23) swap12)\n",
       "context": 2587,
+      "contextEnd": 2643,
       "studentLine": 672,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 900
@@ -1300,6 +1333,7 @@
       "name": "end",
       "code": "end Perm3\n",
       "context": 2777,
+      "contextEnd": 2788,
       "studentLine": 695,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 933
@@ -1309,6 +1343,7 @@
       "name": "Even.inversion",
       "code": "theorem Even.inversion (n : Nat) (h : Even n) :\n    (n = 0) ∨ ∃ n', n = n' + 2 ∧ Even n' := by\n  cases h with\n  | zero => left; rfl\n  | @succ_succ n h => right; exists n\n",
       "context": 2788,
+      "contextEnd": 2892,
       "studentLine": 735,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 994
@@ -1318,6 +1353,7 @@
       "name": "end",
       "code": "end LePlayground\n",
       "context": 3020,
+      "contextEnd": 3038,
       "studentLine": 759,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1025
@@ -1327,6 +1363,7 @@
       "name": "Even.of_succ_succ",
       "code": "theorem Even.of_succ_succ (n : Nat) (h : Even (n + 2)) : Even n := by\n  apply inversion at h\n  obtain ⟨⟨⟩⟩ | ⟨n', ⟨h₁, h₂⟩⟩ := h\n  injections h₁ heq\n  subst heq\n  exact h₂\n",
       "context": 3038,
+      "contextEnd": 3117,
       "studentLine": 777,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1055
@@ -1336,6 +1373,7 @@
       "name": "example",
       "code": "example (n : Nat) (h : Even (n + 2)) : Even n := by\n  inversion h; assumption\n",
       "context": 3117,
+      "contextEnd": 3117,
       "studentLine": 805,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1099
@@ -1345,6 +1383,7 @@
       "name": "example",
       "code": "example : ¬ Even 1 := by\n  intro h; apply Even.inversion at h\n  obtain ⟨⟨⟩⟩ | ⟨n', ⟨h₁, h₂⟩⟩ := h\n  injections\n\nexample : ¬ Even 1 := by\n  intro h; inversion h\n",
       "context": 3117,
+      "contextEnd": 3117,
       "studentLine": 813,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1110
@@ -1354,6 +1393,7 @@
       "name": "example",
       "code": "example (n m o : Nat) (h : [n, m] = [o, o]) : [n] = [m] := by\n  inversion h; rfl\n\nexample (n : Nat) (h : n + 1 = 0) : 2 + 2 = 5 := by\n  inversion h\n",
       "context": 3263,
+      "contextEnd": 3263,
       "studentLine": 850,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1165
@@ -1363,15 +1403,18 @@
       "name": "example",
       "code": "example (n : Nat) (h : Even (n * n)) :\n  n * n = 0 ∨ ∃ m, n * n = m + 2 := by\n  cases h\n",
       "context": 3263,
+      "contextEnd": 3263,
       "studentLine": 866,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 1182
+      "sourceLine": 1182,
+      "standalone": true
     },
     {
       "index": 44,
       "name": "example",
       "code": "example (n : Nat) (h : Even (n * n)) :\n  n * n = 0 ∨ ∃ m, n * n = m + 2 := by\n  inversion h with\n  | zero => left; assumption\n  | succ_succ m' _ _ _ => right; exists m'\n",
       "context": 3263,
+      "contextEnd": 3263,
       "studentLine": 877,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1196
@@ -1381,15 +1424,18 @@
       "name": "example",
       "code": "example (n : Nat) (h : Even n) : Nat.Even n := by\n  inversion h with\n  | zero => exists 0 -- The first case can be solved trivially.\n  | succ_succ n' h' =>\n",
       "context": 3263,
+      "contextEnd": 3263,
       "studentLine": 920,
       "sourcePath": "LF/IndProp.lean",
-      "sourceLine": 1260
+      "sourceLine": 1260,
+      "standalone": true
     },
     {
       "index": 47,
       "name": "Even.nat_even",
       "code": "theorem Even.nat_even (n : Nat) (h : Even n) : Nat.Even n := by\n  induction h with\n  | zero => exists 0 -- (`0 = double 0` is closed by `exists`'s final `rfl`)\n  | succ_succ h' ih =>\n    let ⟨k, hk⟩ := ih\n    exists k + 1; rw [Nat.double_succ, hk]\n",
       "context": 3263,
+      "contextEnd": 3336,
       "studentLine": 954,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1299
@@ -1399,6 +1445,7 @@
       "name": "Even.iff_nat_even",
       "code": "theorem Even.iff_nat_even (n : Nat) : Even n ↔ Nat.Even n := by\n  apply Iff.intro\n  · intro h; exact nat_even _ h\n  · intro ⟨k, hk⟩; rw [hk]; exact double k\n",
       "context": 3336,
+      "contextEnd": 3409,
       "studentLine": 969,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1319
@@ -1408,6 +1455,7 @@
       "name": "List.In'",
       "code": "inductive List.In' {α : Type} (x : α) : List α → Prop\n  | head {l : List α} : In' x (x :: l)\n  | tail {y : α} {l : List α} (h : In' x l) : In' x (y :: l)\n",
       "context": 3717,
+      "contextEnd": 3872,
       "studentLine": 1037,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1411
@@ -1417,6 +1465,7 @@
       "name": "Diagonal",
       "code": "def Diagonal {α : Type} (r : α → α → Prop) := ∀ {x y}, r x y → x = y\n",
       "context": 3958,
+      "contextEnd": 4028,
       "studentLine": 1091,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1479
@@ -1426,6 +1475,7 @@
       "name": "closure_of_diagonal_is_diagonal",
       "code": "theorem closure_of_diagonal_is_diagonal {α : Type} (r : α → α → Prop)\n    (hDiag : Diagonal r) :\n    Diagonal (ReflTransGen r) := by\n  intro x y h\n  induction h with\n  | step hr => rw [hDiag hr]\n  | refl => rfl\n  | trans _ _ ihxy ihyz => rw [ihxy, ihyz]\n",
       "context": 4028,
+      "contextEnd": 4170,
       "studentLine": 1095,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1485
@@ -1435,6 +1485,7 @@
       "name": "namespace",
       "code": "namespace Perm3\n\ntheorem symm {α} (l₁ l₂ : List α)\n    (h : Perm3 l₁ l₂) : Perm3 l₂ l₁ := by\n  induction h with\n  | swap12 => constructor\n  | swap23 => constructor\n  | trans _ _ ih₁₂ ih₂₃ =>\n    exact trans ih₂₃ ih₁₂\n",
       "context": 4368,
+      "contextEnd": 4470,
       "studentLine": 1160,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1568
@@ -1444,6 +1495,7 @@
       "name": "example",
       "code": "example (n m : Nat) (h : n + 0 = m) : n = m + 0 := by\n  rw [Nat.add_zero] at h ⊢\n  assumption\n",
       "context": 4470,
+      "contextEnd": 4470,
       "studentLine": 1175,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1584
@@ -1453,6 +1505,7 @@
       "name": "example",
       "code": "example (hIn : x ∈ [1, 2, 3]) : x ∈ [2, 1, 3] := by\n  rw [List.mem_cons, List.mem_cons] at *\n  exact or_left_comm.mp hIn\n",
       "context": 4470,
+      "contextEnd": 4470,
       "studentLine": 1183,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1594
@@ -1462,6 +1515,7 @@
       "name": "namespace",
       "code": "namespace LePlayground\n",
       "context": 4751,
+      "contextEnd": 4775,
       "studentLine": 1243,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1687
@@ -1471,6 +1525,7 @@
       "name": "Lt",
       "code": "def Lt (n m : Nat) : Prop := Le (n + 1) m\n\nscoped infix:50 (priority := high) \" < \" => Lt\n",
       "context": 5627,
+      "contextEnd": 5718,
       "studentLine": 1361,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1886
@@ -1480,6 +1535,7 @@
       "name": "Ge",
       "code": "def Ge (m n : Nat) : Prop := Le n m\n\nscoped infix:50 (priority := high) \" ≥ \" => Ge\n\nexample (m n : Nat) (h : m ≥ n) : n ≤ m := by\n  rw [Ge] at h\n  assumption\n",
       "context": 5718,
+      "contextEnd": 5803,
       "studentLine": 1368,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 1895
@@ -1489,6 +1545,7 @@
       "name": "end",
       "code": "end LePlayground\n",
       "context": 6437,
+      "contextEnd": 6455,
       "studentLine": 1468,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 2031
