@@ -39,6 +39,9 @@ jobs:
       - name: Check inversion proof-state rendering
         run: lake env lean tests/inversion_highlighting.lean
 
+      - name: Check CustomTactics.lean's lifted Cases helpers haven't drifted
+        run: python3 scripts/check_lifted_defs.py
+
       # Restore only generated-project dependencies. Generated sources and build
       # outputs remain fresh for every CI run.
       - name: Restore generated project dependencies

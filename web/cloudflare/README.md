@@ -3,40 +3,22 @@
 
 This directory is **only** for deploying the browser-runnable book to
 Cloudflare Pages + R2, the way the public demo (https://sf-lean.pages.dev/) is
-hosted. It is not needed to self-host the book anywhere else, and nothing
-outside `web/cloudflare/` depends on it.
+hosted. It is not needed to self-host the book anywhere else — see
+`../README.md` for that — and nothing outside `web/cloudflare/` depends on it.
 
 - `build-pages-dist.sh` — assembles `dist/` (the Pages build output) from a
   built HTML variant and a Lean WebAssembly runtime directory.
 - `pack_library.py` — packs Lean's ~9,500 library files into a few gzipped
   chunks, because Cloudflare Pages caps static files at 25 MB and does not
-  compress binary types. Called by `build-pages-dist.sh`.
+  compress binary types (most other hosts don't need this; see
+  `../README.md`). Called by `build-pages-dist.sh`.
 - `wrangler.jsonc` — the Pages project config (points at the R2 bucket that
   holds `lean.wasm`, which is too large even after packing).
 - `functions/lean/[[path]].js` — a Pages Function that serves `lean.wasm`
   from R2, since it can't be a static Pages asset.
 
-## Self-hosting elsewhere
-
-None of the above is required. The exercise editor just needs the Lean
-runtime files (`lean.js`, `lean.wasm`, and Lean's library) served from the
-book's own origin, with these two headers on every response (Lean's threads
-need cross-origin isolation):
-
-```
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-```
-
-For local use, `make serve-web VARIANT=<vol>/student LEAN_RUNTIME=<runtime dir>`
-(`scripts/serve_web.py`) adds those headers and serves a runtime directory
-you already have, unpacked (`lean.js`, `lean-lib-files.json`, `lean-lib/`, as
-in `public/lean-wasm/` of https://github.com/cauli/lean4-wasm-in-browser).
-
-To put a copy on your own server: build with the runtime's eventual URL and
-version baked in (`SFL_LEAN_RUNTIME=/lean/ SFL_LEAN_VERSION=<build id> make
-<vol>-student`), then upload the built HTML plus the runtime directory under
-that same path, and serve every page with the two headers above. `pack_library.py`
-can still be used to shrink the library into fewer, gzipped files if your
-host benefits from that (most general-purpose web servers already gzip and
-don't cap file size, so it's often unnecessary outside Cloudflare).
+To build the Lean WebAssembly runtime this deployment packs and serves, the
+fork is https://github.com/cauli/lean4/tree/wasm-v4.35.0; an unpacked copy
+(`lean.js`, `lean-lib-files.json`, `lean-lib/`, the layout of
+`public/lean-wasm/` in https://github.com/cauli/lean4-wasm-in-browser) is
+`build-pages-dist.sh`'s and `pack_library.py`'s input.

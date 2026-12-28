@@ -24,6 +24,7 @@ import functools
 import http.server
 import os
 import sys
+import urllib.parse
 from pathlib import Path
 
 MOUNTS = ("/sfl-lean/runtime/", "/lean/")
@@ -40,10 +41,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     }
 
     def translate_path(self, path):
-        clean = path.split("?", 1)[0].split("#", 1)[0]
+        clean = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
         for mount in MOUNTS:
             if clean.startswith(mount):
-                return str(self.runtime / clean[len(mount):])
+                # Unlike the base class's own translate_path (used below for
+                # `directory`), a plain join here would let a `../` segment
+                # (plain or percent-encoded) escape `self.runtime` entirely.
+                candidate = (self.runtime / clean[len(mount):].lstrip("/")).resolve()
+                if not candidate.is_relative_to(self.runtime):
+                    return str(self.runtime)  # outside the runtime dir; refuse
+                return str(candidate)
         return super().translate_path(path)
 
     def end_headers(self):

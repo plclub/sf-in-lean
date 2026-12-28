@@ -128,7 +128,9 @@ namespace Cases
 /-! The helpers below are private in [Lean.Meta.Tactic.Cases].  `inversion`
   needs them, and keeping a copy here means this file uses only that module's
   public declarations, which is also all that Lean running in a web browser can
-  load. -/
+  load.  Each is a verbatim copy; CI (`scripts/check_lifted_defs.py`) checks on
+  every build that none of them has drifted from its origin, so a Lean
+  toolchain bump that changes one of them fails loudly instead of silently. -/
 
 /-- Lifted from [Lean.Meta.Cases.mkCasesContext?]. -/
 private def mkCasesContext? (majorFVarId : FVarId) : MetaM (Option Context) := do
