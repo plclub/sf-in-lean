@@ -1,20 +1,18 @@
 {
   "module": "LF.IndProp",
   "chapter": "IndProp",
-  "isModule": true,
   "imports": [
-    "public meta import Lean.Elab.ConfigEval",
-    "public meta import Lean.Elab.Tactic.RenameInaccessibles",
-    "public meta import Lean.Elab.Tactic.ElabTerm",
-    "public meta import Lean.Meta.Tactic.Cases",
-    "public meta import Lean.Meta.Constructions.CtorIdx",
-    "public meta import Lean.Meta.Constructions.SparseCasesOn"
+    "import Lean.Elab.ConfigEval",
+    "import Lean.Elab.Tactic.RenameInaccessibles",
+    "import Lean.Elab.Tactic.ElabTerm",
+    "import Lean.Meta.Tactic.Cases",
+    "import Lean.Meta.Constructions.CtorIdx",
+    "import Lean.Meta.Constructions.SparseCasesOn"
   ],
   "library": [
     {
       "module": "LF.Basics",
       "skeleton": "inductive Day : Type where\n  | monday\n  | tuesday\n  | wednesday\n  | thursday\n  | friday\n  | saturday\n  | sunday\n\ndef nextWorkingDay (d : Day) : Day :=\n  match d with\n  | Day.monday    => Day.tuesday\n  | Day.tuesday   => Day.wednesday\n  | Day.wednesday => Day.thursday\n  | Day.thursday  => Day.friday\n  | Day.friday    => Day.monday\n  | Day.saturday  => Day.monday\n  | Day.sunday    => Day.monday\n\ninductive MyBool : Type where\n  | true\n  | false\n\nvariable (b : MyBool) (n m : Nat)\n\nset_option pp.fieldNotation false\n\nnamespace MyBool\n\ndef not (b : MyBool) : MyBool :=\n  match b with\n  | MyBool.true => MyBool.false\n  | MyBool.false => MyBool.true\n\ndef and (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => b2\n  | MyBool.false => MyBool.false\n\ndef or (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => MyBool.true\n  | MyBool.false => b2\n\nlocal prefix:40 (priority := high) \"!\" => not\n\nlocal infixl:35 (priority := high) \" && \" => and\n\nlocal infixl:30 (priority := high) \" || \" => or\n\ndef nand (b1 : MyBool) (b2 : MyBool) : MyBool\n  := (match b1 with\n  | MyBool.true => not b2\n  | MyBool.false => MyBool.true)\n\ntheorem nand_test1 : nand MyBool.true  MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test2 : nand MyBool.false MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test3 : nand MyBool.false MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem nand_test4 : nand MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ndef and3 (b1 : MyBool) (b2 : MyBool) (b3 : MyBool) : MyBool\n  := (and b1 (and b2 b3))\n\ntheorem and3_test1 : and3 MyBool.true  MyBool.true  MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem and3_test2 : and3 MyBool.false MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test3 : and3 MyBool.true  MyBool.false MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test4 : and3 MyBool.true  MyBool.true  MyBool.false = MyBool.false := by\n  sorry\n\ntheorem true_and : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and_explained : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and' : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem false_or : ∀ (b : MyBool), (MyBool.false || b) = b := by\n  sorry\n\nend MyBool\n\ninductive RGB : Type where\n  | red\n  | green\n  | blue\n\ninductive Color : Type where\n  | black\n  | white\n  | primary (p : RGB)\n\ndef monochrome (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary p => Bool.false\n\ndef monochrome' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary RGB.red => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary r =>\n    match r with\n    | RGB.red => Bool.true\n    | _ => Bool.false\n\ndef is_weekend (d : Day) : Bool\n  := \n    (match d with\n    | Day.saturday => Bool.true\n    | Day.sunday => Bool.true\n    | _ => Bool.false\n    )\n\ntheorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := by\n  sorry\n\ntheorem is_weekend_test2 : is_weekend Day.friday = Bool.false := by\n  sorry\n\ndef isInversion (c1 c2 : Color) : Bool\n  := \n    (match c1, c2 with\n    | Color.black, Color.white => Bool.true\n    | Color.white, Color.black => Bool.true\n    | Color.primary RGB.red, Color.primary RGB.blue => Bool.true\n    | Color.primary RGB.blue, Color.primary RGB.red => Bool.true\n    | _, _ => Bool.false\n    )\n\ntheorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := by\n  sorry\n\ntheorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := by\n  sorry\n\ntheorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true := by\n  sorry\n\ntheorem isInversion_test4 : isInversion (Color.primary RGB.green) (Color.primary RGB.red) = Bool.false := by\n  sorry\n\ndef myFoo : Bool := Bool.true\n\nnamespace Playground\n\ndef myFoo : RGB := RGB.blue\n\nend Playground\n\nnamespace Playground\n\ndef myBar : RGB := myFoo\n\nend Playground\n\nnamespace RGB\n\ndef myBlue : RGB := blue\n\nend RGB\n\ndef RGB.myOtherBlue : RGB := myBlue\n\ndef Day.nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | monday    => tuesday\n  | tuesday   => wednesday\n  | wednesday => thursday\n  | thursday  => friday\n  | friday    => monday\n  | saturday  => monday\n  | sunday    => monday\n\nnamespace MyNamespace\n\ndef myDef : Bool := Bool.true\n\nend MyNamespace\n\nopen MyNamespace\n\nnamespace MyOtherNamespace\n\ndef myHiddenDef : Bool := Bool.true\n\ndef myVisibleDef : Bool := Bool.false\n\nend MyOtherNamespace\n\nopen MyOtherNamespace (myVisibleDef)\n\ndef nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | .monday    => .tuesday\n  | .tuesday   => .wednesday\n  | .wednesday => .thursday\n  | .thursday  => .friday\n  | .friday    => .monday\n  | .saturday  => .monday\n  | .sunday    => .monday\n\nnamespace Playground\n\ninductive Bit : Type where\n  | b1\n  | b0\n\ninductive Nibble : Type where\n  | bits (x0 x1 x2 x3 : Bit)\n\ndef allZero (nb : Nibble) : Bool :=\n  match nb with\n  | .bits .b0 .b0 .b0 .b0 => true\n  | .bits _   _   _   _   => false\n\nend Playground\n\nstructure NibbleStruct : Type where\n  x0 : Playground.Bit\n  x1 : Playground.Bit\n  x2 : Playground.Bit\n  x3 : Playground.Bit\n\ndef zeroNibble : NibbleStruct := {\n    x0 := .b0\n    x1 := .b0\n    x2 := .b0\n    x3 := .b0\n  }\n\ndef setFirstTwoBits (old : NibbleStruct)\n    (newX0 : Playground.Bit)\n    (newX1 : Playground.Bit) : NibbleStruct :=\n  { old with x0 := newX0, x1 := newX1 }\n\ndef makeNibbleStruct (x0 x1 x2 x3 : Playground.Bit) : NibbleStruct :=\n  { x0, x1, x2, x3 }\n\nnamespace NatPlayground\n\ninductive Nat : Type where\n  | zero\n  | succ (n : Nat)\n\ndef ofNat : _root_.Nat → Nat\n  | .zero => .zero\n  | .succ n => .succ (ofNat n)\n\ninstance (n : _root_.Nat) : OfNat Nat n := ⟨ofNat n⟩\n\nattribute [pp_nodot] Nat.succ\n\nnamespace Nat\n\ndef one   : Nat := succ zero\n\ndef two   : Nat := succ one\n\ndef three : Nat := succ two\n\ndef four  : Nat := succ three\n\ndef pred (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ n' => n'\n\ndef minusTwo (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ (zero) => zero\n  | succ (succ n') => n'\n\ndef even (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even n'\n\ndef odd (n : Nat) : Bool :=\n  not (even n)\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\nscoped infixl:65 \" + \" => add\n\ntheorem add_zero : ∀ n : Nat, n + zero = n := by\n  sorry\n\ntheorem add_zero_zero : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_explained : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_zero : ∀ n : Nat, n + zero + zero + zero = n := by\n  sorry\n\ntheorem add_succ : ∀ n m : Nat, n + (succ m) = succ (n + m) := by\n  sorry\n\ntheorem add_one (n : Nat) : n + (succ zero) = succ n + zero := by\n  sorry\n\nattribute [irreducible] add\n\nnamespace AddPlayground\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\ntheorem add_zero : ∀ (n : Nat), add n zero = n := by\n  sorry\n\ntheorem add_succ : ∀ (n m : Nat), add n (succ m) = succ (add n m) := by\n  sorry\n\nend AddPlayground\n\ntheorem pred_zero : pred zero = zero := by\n  sorry\n\ntheorem pred_succ (n : Nat) : pred (succ n) = n := by\n  sorry\n\nattribute [irreducible] pred\n\ntheorem even_zero : even zero = true := by\n  sorry\n\ntheorem even_one : even (succ zero) = false := by\n  sorry\n\ntheorem even_succ_succ (n : Nat) : even (succ (succ n)) = even n := by\n  sorry\n\nattribute [irreducible] even odd\n\ntheorem one_eq_succ_zero : one = succ zero := by\n  sorry\n\ntheorem two_eq_succ_one : two = succ one := by\n  sorry\n\ntheorem three_eq_succ_two : three = succ two := by\n  sorry\n\ntheorem four_eq_succ_three : four = succ three := by\n  sorry\n\ntheorem one_plus_one_eq_two : one + one = two := by\n  sorry\n\ntheorem two_plus_two_eq_four : two + two = four := by\n  sorry\n\ndef mul (n m : Nat) : Nat :=\n  match m with\n  | zero => zero\n  | succ m' => (mul n m') + n\n\nscoped infixl:70 \" * \" => mul\n\ntheorem mul_zero : ∀ n : Nat, n * zero = zero := by\n  sorry\n\ntheorem mul_succ : ∀ n m : Nat, n * (succ m) = (n * m) + n := by\n  sorry\n\nattribute [irreducible] mul\n\ntheorem zero_add_one : (zero + one : Nat) = one := by\n  sorry\n\ntheorem one_add_one : (one + one : Nat) = two := by\n  sorry\n\ntheorem zero_mul_two : (zero * two : Nat) = zero := by\n  sorry\n\ntheorem one_mul_two : (one * two : Nat) = two := by\n  sorry\n\ntheorem two_mul_two : (two * two : Nat) = four := by\n  sorry\n\ndef beq (n m : Nat) : Bool :=\n  match n with\n  | zero => match m with\n            | zero => true\n            | succ _ => false\n  | succ n' => match m with\n               | zero => false\n               | succ m' => beq n' m'\n\ndef beq' (n m : Nat) : Bool :=\n  match n, m with\n  | zero, zero => true\n  | zero, succ _ => false\n  | succ _, zero => false\n  | succ n', succ m' => beq n' m'\n\ndef ble (n m : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ n' =>\n      match m with\n      | zero => false\n      | succ m' => ble n' m'\n\ntheorem zero_ble (n : Nat) : ble zero n = true := by\n  sorry\n\ntheorem succ_ble_zero (n : Nat) : ble (succ n) zero = false := by\n  sorry\n\ntheorem succ_ble_succ (n m : Nat) : ble (succ n) (succ m) = ble n m := by\n  sorry\n\ndef blt (n m : Nat) : Bool := (ble (succ n) m)\n\ntheorem blt_test1 : blt two two = false := by\n  sorry\n\ntheorem blt_test2 : blt two four = true := by\n  sorry\n\ntheorem blt_test3 : blt four two = false := by\n  sorry\n\nattribute [irreducible] blt ble\n\nscoped infixl:30 \" == \" => beq\n\ntheorem zero_beq_zero : (zero == zero) = true := by\n  sorry\n\ntheorem zero_beq_succ (n : Nat) : (zero == (succ n)) = false := by\n  sorry\n\ntheorem succ_beq_zero (n : Nat) : ((succ n) == zero) = false := by\n  sorry\n\ntheorem succ_beq_succ (n m : Nat) : ((succ n) == (succ m)) = (n == m) := by\n  sorry\n\nattribute [irreducible] beq\n\ntheorem add_id_example : ∀ n m : Nat,\n    n = m → n + n = m + m := by\n  sorry\n\ntheorem add_id_exercise : ∀ n m o : Nat,\n    n = m → m = o → n + m = m + o := by\n  sorry\n\ntheorem add_one_neb_zero (n : Nat) : (succ zero + n == zero) = false := by\n  sorry\n\ntheorem not_involutive (b : Bool) : (!!b) = b := by\n  sorry\n\ntheorem and_commutative (b c : Bool) :\n    (b && c) = (c && b) := by\n  sorry\n\ntheorem and3_exchange (b c d : Bool) :\n    ((b && c) && d) = ((b && d) && c) := by\n  sorry\n\ntheorem or_false_true (b : Bool) (h : (b || false) = true) :\n  b = true := by\n  sorry\n\ntheorem zero_neb_add_one (n : Nat) :\n  (zero == (succ zero + n)) = false := by\n  sorry\n\ndef even' (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even' n'\n\ninductive Bin : Type where\n  | z\n  | b0 (n : Bin)\n  | b1 (n : Bin)\n\nattribute [pp_nodot] Bin.b1 Bin.b0\n\ndef incr (m : Bin) : Bin\n  := (match m with\n  | .z => .b1 .z\n  | .b0 m' => .b1 m'\n  | .b1 m' => .b0 (incr m'))\n\ndef binToNat (m : Bin) : Nat\n  := (match m with\n  | .z => zero\n  | .b0 m' => binToNat m' * two\n  | .b1 m' => binToNat m' * two + one)\n\ntheorem incr_test1 : incr (.b1 .z) = .b0 (.b1 .z) := by\n  sorry\n\ntheorem incr_test2 : incr (.b0 (.b1 .z)) = .b1 (.b1 .z) := by\n  sorry\n\ntheorem incr_test3 : incr (.b1 (.b1 .z)) = .b0 (.b0 (.b1 .z)) := by\n  sorry\n\ntheorem incr_z : incr .z = .b1 .z := by\n  sorry\n\ntheorem incr_b0 (m : Bin) : incr (.b0 m) = .b1 m := by\n  sorry\n\ntheorem incr_b1 (m : Bin) : incr (.b1 m) = .b0 (incr m) := by\n  sorry\n\ntheorem binToNat_z : binToNat .z = zero := by\n  sorry\n\ntheorem binToNat_b0 (m : Bin) : binToNat (.b0 m) = binToNat m * two := by\n  sorry\n\ntheorem binToNat_b1 (m : Bin) : binToNat (.b1 m) = binToNat m * two + one := by\n  sorry\n\ntheorem binToNat_test1 : binToNat (incr (.b1 .z)) = add one (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test2 : binToNat (incr (incr (.b1 .z))) = add two (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test3 : binToNat (.b0 (.b0 (.b1 .z))) = four := by\n  sorry\n\nattribute [irreducible] incr binToNat\n\nend Nat\n\ntheorem identity_fn_applied_twice (f : Bool → Bool) :\n    (∀ x : Bool, f x = x) →\n    ∀ b : Bool, f (f b) = b := by\n  sorry\n\ntheorem negation_fn_applied_twice (f : Bool → Bool) :\n    (∀ x : Bool, f x = !x) →\n    ∀ b : Bool, f (f b) = b := by\n  sorry\n\ntheorem and_eq_or (b c : Bool) : (b && c) = (b || c) → b = c := by\n  sorry\n\nnamespace Airport\n\ninductive BagContent : Type where\n  | prohibited\n  | ordinary\n\ninductive ScreeningStatus : Type where\n  | notScreened\n  | cleared\n  | blocked\n\ninductive Traveler : Type where\n  | noTicket  (bagContent : BagContent)\n  | ticketed  (bagContent : BagContent)\n  | checkedIn (bagContent : BagContent) (screeningStatus : ScreeningStatus)\n\ndef buyTicket (t : Traveler) : Traveler := (\n  match t with\n  | .noTicket bagContent => .ticketed bagContent\n  | _ => t\n)\n\ntheorem buyTicket_test1 : buyTicket (.noTicket .ordinary) = .ticketed .ordinary := by\n  sorry\n\ntheorem buyTicket_test2 : buyTicket (.checkedIn .prohibited .blocked) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem buyTicket_noTicket (bagContent : BagContent) :\n    buyTicket (.noTicket bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_ticketed (bagContent : BagContent) :\n    buyTicket (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    buyTicket (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] buyTicket\n\ntheorem buyTicket_idempotent (t : Traveler) :\n    buyTicket (buyTicket t) = buyTicket t := by\n  sorry\n\ndef checkIn (t : Traveler) : Traveler := (\n  match t with\n  | .ticketed bagContent => .checkedIn bagContent .notScreened\n  | _ => t\n)\n\ntheorem checkIn_test1 : checkIn (.noTicket .ordinary) = .noTicket .ordinary := by\n  sorry\n\ntheorem checkIn_test2 : checkIn (.ticketed .prohibited) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem checkIn_test3 : checkIn (.checkedIn .ordinary .cleared) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem checkIn_noTicket (bagContent : BagContent) :\n    checkIn (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem checkIn_ticketed (bagContent : BagContent) :\n    checkIn (.ticketed bagContent) = .checkedIn bagContent .notScreened := by\n  sorry\n\ntheorem checkIn_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    checkIn (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] checkIn\n\ntheorem buyTicket_then_checkIn (bagContent : BagContent) :\n    checkIn (buyTicket (.noTicket bagContent)) = .checkedIn bagContent .notScreened := by\n  sorry\n\ndef inspectBag (t : Traveler) : Traveler := (\n  match t with\n  | .checkedIn .ordinary _ => .checkedIn .ordinary .cleared\n  | .checkedIn .prohibited _ => .checkedIn .prohibited .blocked\n  | _ => t\n)\n\ntheorem inspectBag_test1 : inspectBag (.ticketed .prohibited) = .ticketed .prohibited := by\n  sorry\n\ntheorem inspectBag_test2 : inspectBag (.checkedIn .ordinary .notScreened) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_test3 : inspectBag (.checkedIn .prohibited .notScreened) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem inspectBag_noTicket (bagContent : BagContent) :\n    inspectBag (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem inspectBag_ticketed (bagContent : BagContent) :\n    inspectBag (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem inspectBag_ordinary (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .ordinary screeningStatus) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_prohibited (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .prohibited screeningStatus) = .checkedIn .prohibited .blocked := by\n  sorry\n\nattribute [irreducible] inspectBag\n\ntheorem inspectBag_idempotent (t : Traveler) : inspectBag (inspectBag t) = inspectBag t := by\n  sorry\n\ndef changeBag (newContent : BagContent) (t : Traveler) : Traveler := (\n  match t with\n  | .checkedIn _ _ => .checkedIn newContent .notScreened\n  | .ticketed _ => .ticketed newContent\n  | .noTicket _ => .noTicket newContent\n)\n\ntheorem changeBag_test1 : changeBag .prohibited (.ticketed .ordinary) = .ticketed .prohibited := by\n  sorry\n\ntheorem changeBag_test2 : changeBag .prohibited (.checkedIn .ordinary .cleared) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem changeBag_noTicket (newContent oldContent : BagContent) :\n    changeBag newContent (.noTicket oldContent) = .noTicket newContent := by\n  sorry\n\ntheorem changeBag_ticketed (newContent oldContent : BagContent) :\n    changeBag newContent (.ticketed oldContent) = .ticketed newContent := by\n  sorry\n\ntheorem changeBag_checkedIn (newContent oldContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    changeBag newContent (.checkedIn oldContent screeningStatus) =\n    .checkedIn newContent .notScreened := by\n  sorry\n\nattribute [irreducible] changeBag\n\ntheorem inspectBag_changeBag_comm_noTicket\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.noTicket oldContent)) =\n    changeBag newContent (inspectBag (.noTicket oldContent)) := by\n  sorry\n\ntheorem inspectBag_changeBag_comm_ticketed\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.ticketed oldContent)) =\n    changeBag newContent (inspectBag (.ticketed oldContent)) := by\n  sorry\n\nend Airport\n\nend NatPlayground\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "nand",
@@ -151,7 +149,6 @@
     {
       "module": "LF.Induction",
       "skeleton": "namespace NatPlayground.Nat\n\ntheorem succ_eq_add_one (n : Nat) : succ n = n + one := by\n  sorry\n\ntheorem zero_add (n : Nat) : zero + n = n := by\n  sorry\n\ntheorem beq_self (n : Nat) : (n == n) = true := by\n  sorry\n\ntheorem zero_mul (n : Nat) :\n    zero * n = zero := by\n  sorry\n\ntheorem succ_add (n m : Nat) :\n    (succ n) + m = succ (n + m) := by\n  sorry\n\ntheorem add_comm (n m : Nat) :\n    n + m = m + n := by\n  sorry\n\ntheorem add_assoc (n m p : Nat) :\n    n + (m + p) = (n + m) + p := by\n  sorry\n\ndef aliasOfTwo := two\n\nset_option pp.fieldNotation false\n\ndef double (n : Nat) : Nat :=\n  match n with\n  | zero    => zero\n  | succ n' => succ (succ (double n'))\n\ntheorem double_zero : double zero = zero := by\n  sorry\n\ntheorem double_succ n : double (succ n) = succ (succ (double n)) := by\n  sorry\n\nattribute [irreducible] double\n\ntheorem double_add (n : Nat) : double n = n + n := by\n  sorry\n\ntheorem mul_zero_add' (n m : Nat) :\n    ((zero + n) + zero) * m = n * m := by\n  sorry\n\ntheorem add_rearrange (n m p q : Nat) :\n    (n + m) + (p + q) = (m + n) + (p + q) := by\n  sorry\n\ntheorem add_assoc' (n m p : Nat) :\n    n + (m + p) = (n + m) + p := by\n  sorry\n\ntheorem add_assoc'' (n m p : Nat) :\n    add n (add m p) = add (add n m) p := by\n  sorry\n\ntheorem add_comm' (n m : Nat) : n + m = m + n := by\n  sorry\n\ntheorem one_mul (p : Nat) :\n    one * p = p := by\n  sorry\n\ntheorem two_mul (p : Nat) :\n    two * p = p + p := by\n  sorry\n\ntheorem add_shuffle3 (n m p : Nat) : n + m + p = n + p + m := by\n  sorry\n\ntheorem succ_mul (m n : Nat) :\n    (succ n) * m = (n * m) + m := by\n  sorry\n\ntheorem mul_comm (m n : Nat) :\n    m * n = n * m := by\n  sorry\n\ntheorem ble_refl (n : Nat) :\n    Nat.ble n n = true := by\n  sorry\n\ntheorem andb_false (b : Bool) :\n    (b && false) = false := by\n  sorry\n\ntheorem all3_spec (b c : Bool) :\n    ((b && c) || ((!b) || (!c))) = true := by\n  sorry\n\ntheorem right_distrib (n m p : Nat) :\n    (n + m) * p = (n * p) + (m * p) := by\n  sorry\n\ntheorem left_distrib (n m p : Nat) :\n    p * (n + m) = (p * n) + (p * m) := by\n  sorry\n\ntheorem mul_assoc (n m p : Nat) :\n    n * (m * p) = (n * m) * p := by\n  sorry\n\nnamespace NatToBin\n\ninductive Bin : Type where\n  | z\n  | b0 (n : Bin)\n  | b1 (n : Bin)\n\ndef incr (m : Bin) : Bin\n  := (match m with\n  | .z     => .b1 .z\n  | .b0 m' => .b1 m'\n  | .b1 m' => .b0 (incr m'))\n\ntheorem incr_z : incr .z = .b1 .z := by\n  sorry\n\ntheorem incr_b0 m : incr (.b0 m) = .b1 m := by\n  sorry\n\ntheorem incr_b1 m : incr (.b1 m) = .b0 (incr m) := by\n  sorry\n\ndef binToNat (m : Bin) : Nat\n  := (match m with\n  | .z     => zero\n  | .b0 m' => (binToNat m') * two\n  | .b1 m' => ((binToNat m') * two) + one)\n\ntheorem binToNat_z : binToNat .z = zero := by\n  sorry\n\ntheorem binToNat_b0 m : binToNat (.b0 m) = mul (binToNat m) two := by\n  sorry\n\ntheorem binToNat_b1 m : binToNat (.b1 m) = add (mul (binToNat m) two) one := by\n  sorry\n\nattribute [pp_nodot] Bin.b0 Bin.b1\n\ntheorem bin_to_nat_pres_incr (b : Bin) :\n    binToNat (incr b) = (binToNat b) + one := by\n  sorry\n\ndef natToBin (n : Nat) : Bin := (\n  match n with\n  | zero    => .z\n  | succ n' => incr (natToBin n'))\n\ntheorem natToBin_zero : natToBin zero = .z := by\n  sorry\n\ntheorem natToBin_succ (m : Nat) : natToBin (succ m) = incr (natToBin m) := by\n  sorry\n\ntheorem nat_bin_nat (n : Nat) :\n    binToNat (natToBin n) = n := by\n  sorry\n\ntheorem double_incr (n : Nat) :\n    double (succ n) = (double n) + two := by\n  sorry\n\ndef doubleBin (b : Bin) : Bin := (\n  match b with\n  | .z => .z\n  | _  => .b0 b)\n\ntheorem doubleBin_z : doubleBin .z = .z := by\n  sorry\n\ntheorem doubleBin_b0 (m : Bin) : doubleBin (.b0 m) = .b0 (.b0 m) := by\n  sorry\n\ntheorem doubleBin_b1 (m : Bin) : doubleBin (.b1 m) = .b0 (.b1 m) := by\n  sorry\n\ntheorem double_bin_zero : doubleBin .z = .z := by\n  sorry\n\ntheorem double_incr_bin (b : Bin) :\n    doubleBin (incr b) = incr (incr (doubleBin b)) := by\n  sorry\n\ndef normalize (b : Bin) : Bin := (\n  match b with\n  | .z     => .z\n  | .b0 b' => doubleBin (normalize b')\n  | .b1 b' => incr (doubleBin (normalize b')))\n\ntheorem normalize_z : normalize .z = .z := by\n  sorry\n\ntheorem normalize_b0 (m : Bin) : normalize (.b0 m) = doubleBin (normalize m) := by\n  sorry\n\ntheorem normalize_b1 (m : Bin) : normalize (.b1 m) = incr (doubleBin (normalize m)) := by\n  sorry\n\nattribute [irreducible] normalize doubleBin natToBin incr binToNat\n\ntheorem incr_doubleBin (b : Bin) :\n    incr (doubleBin b) = .b1 b := by\n  sorry\n\ntheorem natToBin_two_mul n :\n    natToBin (mul n two) = doubleBin (natToBin n) := by\n  sorry\n\ntheorem bin_nat_bin (b : Bin) :\n    natToBin (binToNat b) = normalize b := by\n  sorry\n\nend NatToBin\n\nend NatPlayground.Nat\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "succ_eq_add_one",
@@ -223,7 +220,6 @@
     {
       "module": "LF.UsingLean",
       "skeleton": "section OldNats\n\nopen NatPlayground.Nat\n\nend OldNats\n\ntheorem mul_three (n : Nat) :\n    3 * n = n + n + n := by\n  sorry\n\ntheorem mul_three_beq (n : Nat) :\n    (3 * n == n + n + n) = true := by\n  sorry\n\ntheorem succ_mul_succ (n m : Nat) :\n    (n + 1) * (m + 1) = n * m + n + m + 1 := by\n  sorry\n\ntheorem succ_mul_succ' (n m : Nat) :\n    (n + 1) * (m + 1) = n * m + n + m + 1 := by\n  sorry\n\ndef addTwice (n : Nat) : Nat := n + n\n\ndef addThrice (n : Nat) : Nat := n + n + n\n\ntheorem rwUnfold (n m : Nat) (h : m = n) : addThrice m = n + (n + n) := by\n  sorry\n\ndef square (n : Nat) : Nat := n * n\n\ndef Nat.even (n : Nat) :=\n  match n with\n  | 0     => true\n  | 1     => false\n  | n + 2 => even n\n\ndef Nat.odd (n : Nat) := !(even n)\n\ntheorem Nat.odd_def (n : Nat) : n.odd = !(n.even) := by\n  sorry\n\ndef Nat.minusTwo (n : Nat) : Nat :=\n  match n with\n  | 0      => 0\n  | 1      => 0\n  | n' + 2 => n'\n\ndef Nat.double (n : Nat) : Nat :=\n  match n with\n  | 0      => 0\n  | n' + 1 => double n' + 2\n\ntheorem Nat.even_add_three (n : Nat) : even (n + 3) = even (n + 1) := by\n  sorry\n\nset_option pp.fieldNotation false\n\nset_option pp.fieldNotation true\n\ntheorem Nat.even_succ (n : Nat) :\n    (n + 1).even = !(n.even) := by\n  sorry\n\ntheorem Nat.even_zero : even 0 = true := by\n  sorry\n\ntheorem Nat.double_zero : double 0 = 0 := by\n  sorry\n\ntheorem Nat.double_succ (n : Nat) : (n + 1).double = n.double + 2 := by\n  sorry\n\ntheorem Nat.double_add (n : Nat) : n.double = n + n := by\n  sorry\n\ntheorem Nat.double_mul (n : Nat) : n.double = 2 * n := by\n  sorry\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "mul_three_beq",
@@ -260,7 +256,6 @@
     {
       "module": "LF.Poly",
       "skeleton": "inductive BoolList : Type where\n  | nil\n  | cons (b : Bool) (l : BoolList)\n\ninductive MyList (α : Type) : Type where\n  | nil : MyList α\n  | cons (x : α) (l : MyList α) : MyList α\n\ndef replicate (α : Type) (x : α) (count : Nat) : MyList α :=\n  match count with\n  | 0 => .nil\n  | count' + 1 => .cons x (replicate α x count')\n\ntheorem replicate_zero (α : Type) (a : α) :\n    replicate α a 0 = MyList.nil := by\n  sorry\n\ntheorem replicate_succ (α : Type) (a : α) (count : Nat) :\n    replicate α a (count + 1) = MyList.cons a (replicate α a count) := by\n  sorry\n\ndef replicate' (α : Type) (x : α) (count : Nat) : List α :=\n  match count with\n  | 0 => []\n  | count' + 1 => x :: replicate' _ x count'\n\ndef replicate'' {α : Type} (x : α) (count : Nat) : List α :=\n  match count with\n  | 0 => []\n  | count' + 1 => x :: replicate'' x count'\n\ndef myNil' := @List.nil Nat\n\ninductive Mumble : Type where\n  | a : Mumble\n  | b (x : Mumble) (y : Nat) : Mumble\n  | c : Mumble\n\ninductive Grumble (α : Type) : Type where\n  | d (m : Mumble) : Grumble α\n  | e (x : α) : Grumble α\n\ndef List.rev {α : Type} (l : List α) : List α :=\n  match l with\n  | .nil => .nil\n  | .cons h t => rev t ++ (.cons h .nil)\n\ntheorem rev_nil {α : Type} : ([] : List α).rev = [] := by\n  sorry\n\ntheorem rev_cons {α : Type} {x : α} {l : List α} :\n    (x :: l).rev = l.rev ++ [x] := by\n  sorry\n\ntheorem append_nil {α : Type} {l : List α} :\n    l ++ [] = l := by\n  sorry\n\ntheorem append_assoc {α : Type} {l₁ l₂ l₃ : List α} :\n    l₁ ++ l₂ ++ l₃ = l₁ ++ (l₂ ++ l₃) := by\n  sorry\n\ntheorem append_length {α : Type} {l₁ l₂ : List α} :\n    (l₁ ++ l₂).length = l₁.length + l₂.length := by\n  sorry\n\ntheorem reverse_append {α : Type} {l₁ l₂ : List α} :\n    (l₁ ++ l₂).rev = l₂.rev ++ l₁.rev := by\n  sorry\n\ntheorem reverse_reverse {α : Type} (l : List α) :\n    l.rev.rev = l := by\n  sorry\n\nstructure MyProd (α β : Type) where\n  fst : α\n  snd : β\n\ndef zip {α β : Type} (l₁ : List α) (l₂ : List β) : List (α × β) :=\n  match l₁, l₂ with\n  | [], [] => []\n  | _ :: _, [] => []\n  | [], _ :: _ => []\n  | x :: l₁', y :: l₂' => (x, y) :: zip l₁' l₂'\n\ntheorem zip_nil_left {α β : Type} (l₁ : List α) : zip l₁ [] = ([] : List (α × β)) := by\n  sorry\n\ntheorem zip_nil_right {α β : Type} (l₂ : List β) : zip [] l₂ = ([] : List (α × β)) := by\n  sorry\n\ntheorem zip_cons_cons {α β : Type} {x : α} {y : β} {l₁ : List α} {l₂ : List β} :\n   zip (x :: l₁) (y :: l₂) = (x, y) :: zip l₁ l₂ := by\n  sorry\n\ndef unzip {α : Type} {β : Type} (l : List (α × β)) : List α × List β := (\n  match l with\n  | [] => ([], [])\n  | (x, y) :: l' =>\n    let (l₁, l₂) := unzip l'\n    (x :: l₁, y :: l₂))\n\ntheorem unzip_nil {α β : Type} : unzip [] = (([], []) : List α × List β) := by\n  sorry\n\ntheorem unzip_nil' {α β : Type} : unzip ([] : List (α × β)) = ([], []) := by\n  sorry\n\ntheorem unzip_cons {α β : Type} {x : α} {y : β} {l : List (α × β)} :\n    (unzip ((x, y) :: l)) = (x :: (unzip l).fst, y :: (unzip l).snd) := by\n  sorry\n\ntheorem unzip_cons_fst {α β : Type} {x : α} {y : β} {l : List (α × β)} :\n    (unzip ((x, y) :: l)).fst = x :: (unzip l).fst := by\n  sorry\n\ntheorem unzip_cons_snd {α β : Type} {x : α} {y : β} {l : List (α × β)} :\n    (unzip ((x, y) :: l)).snd = y :: (unzip l).snd := by\n  sorry\n\ntheorem unzip_test1 : unzip [(1, false), (2, true)] = ([1, 2], [false, true]) := by\n  sorry\n\ntheorem unzip_test_fst : (unzip [(1, false), (2, true)]).fst = [1, 2] := by\n  sorry\n\ntheorem unzip_test_snd : (unzip [(1, false), (2, true)]).snd = [false, true] := by\n  sorry\n\ntheorem unzip_test_fst' : (unzip [(1, false), (2, true)]).fst = [1, 2] := by\n  sorry\n\ntheorem unzip_test_snd' : (unzip [(1, false), (2, true)]).snd = [false, true] := by\n  sorry\n\nnamespace OptionPlayground\n\ninductive Option (α : Type) : Type where\n  | none : Option α\n  | some (x : α) : Option α\n\nend OptionPlayground\n\ndef nth? {α : Type} (l : List α) (n : Nat) : Option α :=\n  match l with\n  | [] => none\n  | x :: l' => match n with\n    | 0 => some x\n    | n' + 1 => nth? l' n'\n\ntheorem nth?_nil {α : Type} {n : Nat} :\n  nth? ([] : List α) n = none := by\n  sorry\n\ntheorem nth?_cons_zero {α : Type} {x : α} {l' : List α} :\n  nth? (x :: l') 0 = some x := by\n  sorry\n\ntheorem nth?_cons_succ {α : Type} {x : α} {l' : List α} {n : Nat} :\n  nth? (x :: l') (n + 1) = nth? l' n := by\n  sorry\n\ndef head? {α : Type} (l : List α) : Option α := (\n  match l with\n  | [] => none\n  | x :: _ => some x)\n\ntheorem head?_nil {α : Type} : head? ([] : List α) = none := by\n  sorry\n\ntheorem head?_cons {α : Type} {head : α} {tail : List α} : head? (head :: tail) = some head := by\n  sorry\n\ntheorem test_head?1 : head? [1, 2] = some 1 := by\n  sorry\n\ntheorem test_head?2 : head? [[1], [2]] = some [1] := by\n  sorry\n\ndef doIt3Times {α : Type} (f : α → α) (x : α) : α :=\n  f (f (f x))\n\ndef filter {α : Type} (test : α → Bool) (l : List α) : List α :=\n  match l with\n  | [] => []\n  | x :: l' =>\n    bif test x then x :: filter test l'\n    else filter test l'\n\ndef isLength1 {α : Type} (l : List α) : Bool :=\n  l.length == 1\n\ntheorem filter_nil {α : Type} {test : α → Bool} :\n  filter test [] = [] := by\n  sorry\n\ntheorem filter_cons_of_pos {α : Type} {test : α → Bool} {x : α}\n    {l : List α} (h : test x = true) :\n    filter test (x :: l) = x :: filter test l := by\n  sorry\n\ntheorem filter_cons_of_neg {α : Type} {test : α → Bool} {x : α}\n    {l : List α} (h : test x = false) :\n    filter test (x :: l) = filter test l := by\n  sorry\n\ndef countOddMembers (l : List Nat) : Nat := (filter Nat.odd l).length\n\ndef filterEvenGt7 (l : List Nat) : List Nat := (\n  filter (fun n => n.even && n > 7) l)\n\ntheorem test_filterEvenGt7_1 : filterEvenGt7 [1, 2, 6, 9, 10, 3, 12, 8] = [10, 12, 8] := by\n  sorry\n\ntheorem test_filterEvenGt7_2 : filterEvenGt7 [5, 2, 6, 19, 129] = [] := by\n  sorry\n\ndef partition {α : Type} (test : α → Bool) (l : List α) : List α × List α := (\n  (filter test l, filter (!test ·) l))\n\ntheorem test_partition1 : partition (· % 2 != 0) [1, 2, 3, 4, 5] = ([1, 3, 5], [2, 4]) := by\n  sorry\n\ntheorem test_partition2 : partition (fun _ => false) [5, 9, 0] = ([], [5, 9, 0]) := by\n  sorry\n\ndef map {α β : Type} (f : α → β) (l : List α) : List β :=\n  match l with\n  | [] => []\n  | head :: tail => f head :: map f tail\n\ntheorem map_nil {α : Type} {β : Type} {f : α → β} : map f [] = [] := by\n  sorry\n\ntheorem map_cons {α : Type} {β : Type} {f : α → β} {x : α} {l : List α} :\n    map f (x :: l) = f x :: map f l := by\n  sorry\n\ntheorem map_append {α β : Type} {f : α → β} {l l' : List α} :\n    map f (l ++ l') = map f l ++ map f l' := by\n  sorry\n\ntheorem map_rev {α : Type} {β : Type} {f : α → β} {l : List α} :\n    map f l.rev = (map f l).rev := by\n  sorry\n\ndef flatMap {α β : Type} (f : α → List β) (l : List α) : List β := (\n  match l with\n  | [] => []\n  | h :: t => f h ++ flatMap f t)\n\ntheorem test_flatMap : flatMap (fun n => [n, n, n]) [1, 5, 4]\n  = [1, 1, 1, 5, 5, 5, 4, 4, 4] := by\n  sorry\n\ntheorem flatMap_nil {α : Type} {β : Type} (f : α → List β) : flatMap f [] = [] := by\n  sorry\n\ntheorem flatMap_cons {α : Type} {β : Type} (f : α → List β) h t :\n   flatMap f (h :: t) = f h ++ flatMap f t := by\n  sorry\n\ndef optionMap {α : Type} {β : Type} (f : α → β) (x? : Option α) : Option β :=\n  match x? with\n  | none => none\n  | some x => some (f x)\n\ndef fold {α : Type} {β : Type} (f : α → β → β) (l : List α) (b : β) : β :=\n  match l with\n  | [] => b\n  | a :: l => f a (fold f l b)\n\ntheorem fold_nil {α β : Type} {f : α → β → β} {b : β} :\n  fold f [] b = b := by\n  sorry\n\ntheorem fold_cons {α β : Type} {f : α → β → β} {a : α} {l : List α} {b : β} :\n  fold f (a :: l) b = f a (fold f l b) := by\n  sorry\n\ndef constFun {α : Type} (x : α) : Nat → α :=\n  fun _ => x\n\ndef fTrue := constFun true\n\ndef plus3 := Nat.add 3\n\ndef fold_plus : List Nat → Nat → Nat :=\n  fold (· + ·)\n\ndef foldLength {α : Type} (l : List α) : Nat :=\n  fold (fun _ n => n + 1) l 0\n\ntheorem fold_length_correct {α : Type} {l : List α} :\n    foldLength l = l.length := by\n  sorry\n\ndef foldMap {α β : Type} (f : α → β) (l : List α) : List β := (\n  fold (fun x l' => f x :: l') l [])\n\ntheorem fold_map_correct {α : Type} {β : Type} {f : α → β} {l : List α} :\n    foldMap f l = map f l := by\n  sorry\n\ndef prodCurry {α β γ : Type} (f : α × β → γ) (x : α) (y : β) : γ := f (x, y)\n\ndef prodUncurry {α β γ : Type} (f : α → β → γ) (p : α × β) : γ := (\n  f p.fst p.snd)\n\ntheorem uncurry_curry {α β γ : Type} {x : α} {y : β} {f : α → β → γ} :\n    prodCurry (prodUncurry f) x y = f x y := by\n  sorry\n\ntheorem curry_uncurry {α β γ : Type} {p : α × β} {f : α × β → γ} :\n    prodUncurry (prodCurry f) p = f p := by\n  sorry\n\nnamespace Church\n\ndef CNat := ∀ (α : Type), (α → α) → α → α\n\ndef one : CNat :=\n  fun (α : Type) (f : α → α) (x : α) => f x\n\ndef two : CNat :=\n  fun (α : Type) (f : α → α) (x : α) => f (f x)\n\ndef zero : CNat :=\n  fun (α : Type) (_ : α → α) (x : α) => x\n\ndef three : CNat := @doIt3Times\n\ndef zero' : CNat :=\n  fun (α : Type) (_ : α → α) (zero : α) => zero\n\ndef one' : CNat :=\n  fun (α : Type) (succ : α → α) (zero : α) => succ zero\n\ndef two' : CNat :=\n  fun (α : Type) (succ : α → α) (zero : α) => succ (succ zero)\n\ndef scc (n : CNat) : CNat := (\n  fun (α : Type) (f : α → α) (x : α) => f (n α f x))\n\ntheorem scc_2 : scc one = two := by\n  sorry\n\ntheorem scc_3 : scc two = three := by\n  sorry\n\ndef plus (n m : CNat) : CNat := (\n  fun (α : Type) (f : α → α) (x : α) => n α f (m α f x))\n\ntheorem plus_1 : plus zero one = one := by\n  sorry\n\ntheorem plus_2 : plus two three = plus three two := by\n  sorry\n\ntheorem plus_3 : plus (plus two two) three = plus one (plus three three) := by\n  sorry\n\ndef mult (n m : CNat) : CNat := (\n  fun (α : Type) (f : α → α) (x : α) => n α (m α f) x)\n\ntheorem mult_1 : mult one one = one := by\n  sorry\n\ntheorem mult_2 : mult zero (plus three three) = zero := by\n  sorry\n\ntheorem mult_3 : mult two three = plus three three := by\n  sorry\n\ndef exp (n m : CNat) : CNat := (\n  fun (α : Type) (f : α → α) (x : α) => m (α → α) (n α) f x)\n\ntheorem exp_1 : exp two two = plus two two := by\n  sorry\n\ntheorem exp_2 : exp three zero = one := by\n  sorry\n\ntheorem exp_3 : exp three two = plus (mult two (mult two two)) one := by\n  sorry\n\nend Church\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "mumble_grumble",
@@ -367,13 +362,11 @@
     {
       "module": "LF.CustomTactics",
       "skeleton": "meta section\n\nnamespace Lean.Parser\n\nopen Tactic\n\n/--\n  `inversion h` behaves like `cases h` except that where `cases` would fail with\n  > \"Dependent elimination failed: Failed to solve equation ...\",\n\n  `inversion` instead leaves behind those unsolveable equations in the context.\n  These equations arise from generalizing the indices of `h`'s type.\n  In such cases, `h` itself is generalized with a heterogenenous equality `heq`\n  to the corresponding constructor in each branch.\n\n  For instance, given a hypothesis `h : f n ≤ 0`,\n  `inversion h` will produce one goal for the case `Nat.le.refl {n} : n ≤ n`\n  with the equations `eq : f n = 0` and `heq : h ≍ Nat.le.refl`,\n  rather than failing to solve `f n = 0`.\n\n  * If `inversion +clear h` is set, then `heq` will be `clear`ed from the context if present,\n    along with `h` if there are no dependencies on it.\n    This is the usual behavior of `cases`.\n  * The form `inversion t with (tac ...) | tag₁ x ... => tac ... | ... | tagₙ z ... => tac ...`\n    is supported, similar to that of `cases` and `induction`.\n-/\nsyntax (name := inversion)\n  \"inversion \" optConfig ident (\" with \" (tacticSeq)? (colGe inductionAlt)*)? : tactic\n\nend Lean.Parser\n\nnamespace Lean.Meta\n\n/-- Get the user-facing name for the given metavariable. -/\ndef _root_.Lean.MVarId.getUserName (mvarId : MVarId) : MetaM Name := do\n  let decl ← mvarId.getDecl\n  return decl.userName\n\n/-- Get the string suffix of a name as a name -/\ndef _root_.Lean.Name.getSuffix : Name → Name\n| .anonymous => .anonymous\n| .str _ s => .str .anonymous s\n| .num n _ => n.getSuffix\n\n/--\n  This function is similar to `forallMetaTelescopeReducing`: Given `e` of the\n  form `forall ..xs, A`, this combinator will create a new metavariable for\n  each `x` in `xs` until it reaches an `x` whose type is defeq to `t`,\n  and instantiate `A` with these, while also reducing `A` if needed.\n  It uses `forallMetaTelescopeReducing`.\n\n  This function returns a triple `(mvs, bis, out)` where\n  - `mvs` is an array containing the new metavariables.\n  - `bis` is an array containing the binder infos for the `mvs`.\n  - `out` is `e` but instantiated with the `mvs`.\n\n  Lifted from [https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Lean/Meta/Basic.lean#L41].\n-/\ndef forallMetaTelescopeReducingUntilDefEq\n    (e t : Expr) (kind : MetavarKind := MetavarKind.natural) :\n    MetaM (Array Expr × Array BinderInfo × Expr) := do\n  let (ms, bs, tp) ← forallMetaTelescopeReducing e (some 1) kind\n  unless ms.size == 1 do\n    if ms.size == 0 then throwError m!\"Failed: {← ppExpr e} is not the type of a function.\"\n    else throwError m!\"Failed\"\n  let mut mvs := ms\n  let mut bis := bs\n  let mut out : Expr := tp\n  while !(← isDefEq (← inferType mvs.toList.getLast!) t) do\n    let (ms, bs, tp) ← forallMetaTelescopeReducing out (some 1) kind\n    unless ms.size == 1 do\n      throwError m!\"Failed to find {← ppExpr t} as the type of a parameter of {← ppExpr e}.\"\n    mvs := mvs ++ ms\n    bis := bis ++ bs\n    out := tp\n  return (mvs, bis, out)\n\n/-- Given equations `eqs` in the local context of `mvarId`,\n  unify them using [Lean.Meta.unifyEq?],\n  but if unification fails, leave the equation in the context.\n  This means we should never get a \"Dependent elimination failed\" error.\n  While marked partial, this _should_ always terminate,\n  decreasing on the sum of the sizes of the terms of each equation.\n\n  Lifted from [Lean.Meta.Cases.unifyEqs]. -/\npartial def unifyEqs (eqs : List FVarId) (mvarId : MVarId) (subst : FVarSubst) (caseName? : Option Name) : MetaM (MVarId × FVarSubst) := withIncRecDepth do\n  match eqs with\n  | [] => return (mvarId, subst)\n  | eq :: eqs =>\n    let some { mvarId, subst, numNewEqs } ← Option.join <$> (observing? $ unifyEq? mvarId eq subst MVarId.acyclic caseName?)\n      | unifyEqs eqs mvarId subst caseName?\n    let (newEqs, mvarId) ← mvarId.introN numNewEqs\n    let eqs := eqs.map (Expr.fvarId! ∘ subst.get)\n    unifyEqs (newEqs.toList ++ eqs) mvarId subst caseName?\n\n/-- Lifted from [Lean.Meta.Cases.unifyCasesEqs]. -/\ndef unifyCasesEqs (eqs : List FVarId) (subgoals : Array CasesSubgoal) : MetaM (Array CasesSubgoal) :=\n  subgoals.filterMapM fun s => do\n    let eqs := eqs.filterMap (Expr.fvarId? ∘ s.subst.get)\n    let (mvarId, subst) ← unifyEqs eqs s.mvarId s.subst s.ctorName\n    if (← mvarId.isAssignedOrDelayedAssigned) then return none\n    else return some { s with\n      mvarId := mvarId,\n      subst  := subst,\n      fields := s.fields.map (subst.apply ·)\n    }\n\n/-- Try to clear the given fvars from the local context of each subgoal,\n  using the subgoals' substitution mappings to find the fvars.\n\n  As with [MVarId.tryClearMany], the fvars must be in the order they appear in the context.  -/\ndef casesClearMany (subgoals : Array CasesSubgoal) (fvarIds : Array FVarId) : MetaM (Array CasesSubgoal) :=\n  subgoals.mapM fun s => do\n    let fvarIds := fvarIds.filterMap (Expr.fvarId? ∘ s.subst.get)\n    let mvarId ← s.mvarId.tryClearMany fvarIds\n    return { s with mvarId }\n\nnamespace Cases\n\n/-- Lifted from [Lean.Meta.Cases.mkCasesContext?]. -/\nprivate def mkCasesContext? (majorFVarId : FVarId) : MetaM (Option Context) := do\n  let env ← getEnv\n  if !env.contains `Eq || !env.contains `HEq then\n    pure none\n  else\n    let majorDecl ← majorFVarId.getDecl\n    let majorType ← whnf majorDecl.type\n    majorType.withApp fun f args => matchConstInduct f (fun _ => pure none) fun ival _ =>\n      if args.size != ival.numIndices + ival.numParams then pure none\n      else if !env.contains (Name.mkStr ival.name \"casesOn\") then pure none\n      else return some {\n        inductiveVal  := ival,\n        majorDecl     := majorDecl,\n        majorTypeFn   := f,\n        majorTypeArgs := args\n      }\n\n/-- Lifted from [Lean.Meta.Cases.hasIndepIndices]. -/\nprivate def hasIndepIndices (ctx : Context) : MetaM Bool := do\n  if ctx.majorTypeIndices.isEmpty then\n    return true\n  else if ctx.majorTypeIndices.any fun idx => !idx.isFVar then\n    return false\n  else if ctx.majorTypeIndices.size.any fun i _ => i.any fun j _ => ctx.majorTypeIndices[i] == ctx.majorTypeIndices[j] then\n    return false\n  else\n    (← getLCtx).allM fun decl =>\n      pure (decl.fvarId == ctx.majorDecl.fvarId) <||>\n      pure (ctx.majorTypeIndices.any (fun index => decl.fvarId == index.fvarId!)) <||>\n      findLocalDeclDependsOn decl (fun fvarId => ctx.majorTypeIndices.all fun idx => idx.fvarId! != fvarId)\n\n/-- Lifted from [Lean.Meta.Cases.elimAuxIndices]. -/\nprivate def elimAuxIndices (s₁ : GeneralizeIndicesSubgoal) (s₂ : Array CasesSubgoal) : MetaM (Array CasesSubgoal) :=\n  let indicesFVarIds := s₁.indicesFVarIds\n  s₂.mapM fun s => do\n    indicesFVarIds.foldlM (init := s) fun s indexFVarId =>\n      match s.subst.get indexFVarId with\n      | Expr.fvar indexFVarId' =>\n        (do let mvarId ← s.mvarId.clear indexFVarId'; pure { s with mvarId := mvarId, subst := s.subst.erase indexFVarId })\n        <|>\n        (pure s)\n      | _ => pure s\n\n/-- Lifted from [Lean.Meta.Cases.toCasesSubgoals]. -/\nprivate def toCasesSubgoals (s : Array InductionSubgoal) (ctorNames : Array Name) (majorFVarId : FVarId) (us : List Level) (params : Array Expr)\n    : Array CasesSubgoal :=\n  s.mapIdx fun i s =>\n    if _ : i < ctorNames.size then\n      let ctorName := ctorNames[i]\n      let ctorApp  := mkAppN (mkAppN (mkConst ctorName us) params) s.fields\n      let subst := s.subst.erase majorFVarId |>.insert majorFVarId ctorApp\n      { s with ctorName := ctorName, subst}\n    else\n      { s with ctorName := none }\n\n/-- Lifted from [Lean.Meta.Cases.inductionCasesOn]. -/\nprivate def inductionCasesOn (mvarId : MVarId) (majorFVarId : FVarId) (givenNames : Array AltVarNames) (ctx : Context)\n    (useNatCasesAuxOn : Bool := false) (interestingCtors? : Option (Array Name) := none) :\n    MetaM (Array CasesSubgoal) := mvarId.withContext do\n  let majorType ← inferType (mkFVar majorFVarId)\n  let (us, params) ← getInductiveUniverseAndParams majorType\n  if let some interestingCtors := interestingCtors? then\n    let hasNE := (← getEnv).contains ``Nat.hasNotBit\n    let hasCtorIdx := (← getEnv).contains (mkCtorIdxName ctx.inductiveVal.name)\n    if hasNE && hasCtorIdx && !interestingCtors.isEmpty &&\n      interestingCtors.size < ctx.inductiveVal.ctors.length then\n      let casesOn ← Lean.Meta.mkSparseCasesOn ctx.inductiveVal.name interestingCtors\n      let s ← mvarId.induction majorFVarId casesOn givenNames\n      return toCasesSubgoals s interestingCtors majorFVarId us params\n  let casesOn :=\n    if useNatCasesAuxOn && ctx.inductiveVal.name == ``Nat && (← getEnv).contains ``Nat.casesAuxOn then\n      ``Nat.casesAuxOn\n    else\n      mkCasesOnName ctx.inductiveVal.name\n  let ctors   := ctx.inductiveVal.ctors.toArray\n  let s ← mvarId.induction majorFVarId casesOn givenNames\n  return toCasesSubgoals s ctors majorFVarId us params\n\nend Cases\n\nend Lean.Meta\n\nnamespace Lean.Elab.Tactic\n\nopen Lean.Parser.Tactic (inductionAlt)\n\nopen Meta Term\n\n/-- Synonym for `theorem`. -/\nmacro \"lemma \" thm:declId sig:declSig val:declVal : command => `(theorem $thm $sig $val)\n\n/--\n  `apply t at i` uses forward reasoning with `t` at the hypothesis `i`.\n  Explicitly, if `t : α₁ → ⋯ → αᵢ → ⋯ → αₙ` and `i` has type `αᵢ`, then this tactic adds\n  metavariables/goals for any terms of `αⱼ` for `j = 1, …, i-1`,\n  then replaces the type of `i` with `αᵢ₊₁ → ⋯ → αₙ` by applying those metavariables and the\n  original `i`.\n\n  Lifted from [https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/ApplyAt.lean].\n-/\nelab \"apply \" t:term \" at \" i:ident : tactic => withSynthesize <| withMainContext do\n  let f ← elabTermForApply t\n  let some ldecl := (← getLCtx).findFromUserName? i.getId\n    | throwErrorAt i m!\"Identifier {i} not found\"\n  let (mvs, bis, _) ← forallMetaTelescopeReducingUntilDefEq (← inferType f) ldecl.type\n  for (m, b) in mvs.zip bis do\n    if b.isInstImplicit && !(← m.mvarId!.isAssigned) then\n      try m.mvarId!.inferInstance\n      catch _ => continue\n  let (_, mainGoal) ← (← getMainGoal).note ldecl.userName\n    (← mkAppOptM' f (mvs.pop.push ldecl.toExpr |>.map some))\n  let mainGoal ← mainGoal.tryClear ldecl.fvarId\n  replaceMainGoal <| [mainGoal] ++ mvs.pop.toList.map (·.mvarId!)\n\nstructure InversionConfig where\n  clear : Bool := false\n\ndeclare_config_elab elabInversionConfig InversionConfig\n\nopen Cases in\n\n/-- Perform inversion on the given variable in the context of the given goal.\n  Behaves like [Lean.Meta.Cases.cases] and generalizes indices if they aren't independent,\n  except instead of calling [Lean.Meta.Cases.unifyEqs], which may fail\n  if the generalizing equations can't all be destructed and substituted away,\n  it calls our [unifyCasesEqs] above, which keeps unsolvable equations in the context. -/\ndef _root_.Lean.MVarId.inversion (goal : MVarId) (h : FVarId) (config : InversionConfig)\n    (givenNames : Array AltVarNames := #[]) (interestingCtors? : Option (Array Name) := none) :\n    TacticM (Array CasesSubgoal) := goal.withContext do\n  let some ctx ← mkCasesContext? h\n  | throwTacticEx `inversion goal \"Target {Expr.fvar h} does not belong to an inductive type\"\n  -- If the target's type isn't a predicate with indices, behave like `cases`\n  if ← hasIndepIndices ctx then\n    let subgoals ← inductionCasesOn goal h givenNames ctx (interestingCtors? := interestingCtors?)\n    let subgoals ← if config.clear\n      then casesClearMany subgoals #[h]\n      else pure subgoals\n    return subgoals\n  -- Otherwise, use custom [unifyEqs] to not fail on unifying HEqs\n  else\n    let gis@⟨newGoal, _, newTarget, numEqs⟩ ← generalizeIndices goal h\n    let (newEqs, newGoal) ← newGoal.introN numEqs\n    let some targetEq := newEqs.back?\n    | throwTacticEx `inversion newGoal \"Failed to generalize target\"\n    let subgoals ← inductionCasesOn newGoal newTarget givenNames ctx (interestingCtors? := interestingCtors?)\n    let subgoals ← elimAuxIndices gis subgoals\n    let subgoals ← unifyCasesEqs newEqs.toList subgoals\n    let subgoals ← if config.clear\n      then casesClearMany subgoals #[h, targetEq]\n      else pure subgoals\n    return subgoals\n\n/-- Given an inversion alternative and a list of goals,\n  solve the tagged goal with the provided tactics,\n  throwing an error if the goal cannot be found or solved. -/\ndef evalInvAlt (goals : List MVarId) (alt : TSyntax ``inductionAlt) : TacticM (List MVarId) :=\n  match alt with\n  | `(inductionAlt| | $tag:ident $vars* => $tactics:tacticSeq) => do\n    if let some goal ← goals.findM? (matchTag tag.getId <$> ·.getUserName) then\n      return [← trySolveGoal alt vars tactics goal]\n    else throwError m!\"Invalid alternative name `{tag.getId}`: {← errorMsg}\"\n  | `(inductionAlt| | _ $vars* => $tactics:tacticSeq) => do\n    if !goals.isEmpty then\n      goals.mapM (trySolveGoal alt vars tactics)\n    else throwErrorAt alt m!\"Invalid wildcard alternative: {← errorMsg}\"\n  | _ => throwErrorAt alt \"Could not parse inversion alternative\"\nwhere\n  matchTag tag name : Bool :=\n    tag == name || tag.isPrefixOf name || tag.isSuffixOf name\n  trySolveGoal alt vars tactics goal : TacticM MVarId := do\n    let vars := vars.map fun var => ⟨mkNode ``binderIdent #[var.raw]⟩\n    let renamedGoal ← withRef alt.raw[1][0] $ renameInaccessibles goal vars\n    let savedGoals ← getGoals\n    try\n      setGoals [renamedGoal]\n      -- Use the same branch information as `cases` for SubVerso's proof states.\n      withTacticInfoContext (mkNullNode #[alt.raw[0], alt.raw[1][0]]) do\n        evalTactic tactics\n        let goals ← getUnsolvedGoals\n        unless goals.isEmpty do\n          reportUnsolvedGoals goals\n      return goal\n    finally\n      setGoals savedGoals\n  errorMsg : TacticM MessageData := do\n    let goalMsgs ← goals.mapM (.ofName <$> ·.getUserName)\n    return if goals.isEmpty\n      then m!\"There are no unhandled alternatives\"\n      else m!\"Expected {.orList goalMsgs}\"\n\n@[tactic Lean.Parser.inversion, inherit_doc Lean.Parser.inversion]\npublic meta def evalInversion : Tactic\n  | `(tactic| inversion $config $h:ident $[with $[$tactics?:tacticSeq]? $[$alts?:inductionAlt]*]?) => do\n    let casesSubgoals ← (← getMainGoal).inversion (← getFVarId h) (← elabInversionConfig config)\n    let mut goals ← casesSubgoals.toList.mapM setUserName\n    if let some tactics := tactics?.join then\n      let subgoals ← goals.mapM (evalTacticAt tactics)\n      goals ← subgoals.flatten.filterM (not <$> ·.isAssignedOrDelayedAssigned)\n    if let some alts := alts? then\n      let expandedAlts ← Array.flatten <$> alts.mapM expandInvAlts\n      for alt in expandedAlts do\n        let solvedGoals ← evalInvAlt goals alt\n        goals := goals.removeAll solvedGoals\n      unless goals.isEmpty do\n        reportUnsolvedGoals goals\n    replaceMainGoal goals\n  | stx => throwErrorAt stx \"Could not parse inversion tactic\"\nwhere\n  setUserName subgoal : TacticM MVarId := do\n    if let some name := subgoal.ctorName then\n      subgoal.mvarId.setUserName name.getSuffix\n    return subgoal.mvarId\n  expandInvAlts (alt : TSyntax ``inductionAlt) : TacticM (Array (TSyntax ``inductionAlt)) :=\n    match alt with\n    | alt@`(inductionAlt| $lhs* => $_:tacticSeq) =>\n      -- Keep the original source nodes when splitting grouped alternatives.\n      pure <| lhs.map fun lhs => ⟨alt.raw.setArg 0 (mkNullNode #[lhs.raw])⟩\n    | stx => throwErrorAt stx \"Could not parse inversion alternatives\"\n\nend Lean.Elab.Tactic\n\nend -- meta section\n\nnamespace Tests\n\nopen Nat\n\nset_option autoImplicit false\n\nset_option pp.proofs true\n\nset_option pp.fieldNotation false\n\nset_option trace.debug false\n\ninductive The : ∀ {α}, α → Prop where\n  | mk : The zero\n\ninductive NoStutter {α : Type} : List α → Prop where\n  | nostutter0: NoStutter []\n  | nostutter1 {n} : NoStutter (n :: [])\n  | nostutter2 {x y l} (hneq : x ≠ y) (h : NoStutter (y :: l)) : NoStutter (x :: y :: l)\n\ninductive Vec α : Nat → Type where\n  | nil : Vec α 0\n  | cons {n} : α → Vec α n → Vec α (n + 1)\n\ninductive Wec α : Nat → Type where\n  | nil : Wec α 0\n  | cons {n} (f : Nat → Nat) : α → Wec α n → Wec α (f n)\n\ninductive EmptyRelation : Nat → Nat → Prop where\n\n/-- With `inductive.autoPromoteIndices` true (the default),\n  this is also a nonindexed `Prop`... -/\ninductive silly : Nat → Prop where\n| silly1 n (h : n > 1) : silly n\n| silly2 n (h : exists m, m * 2 = n) : silly n\n| silly3 n (h : exists m, n = m + 2) : silly n\n\nlemma doubleNegation : ∀ P, P → ¬ ¬ P := by\n  sorry\n\nend Tests\n\n",
-      "isModule": true,
       "exercises": []
     },
     {
       "module": "LF.Tactics",
       "skeleton": "theorem injection_ex3 {α : Type} (x y z : α) (l j : List α)\n    (h₁ : x :: y :: l = z :: j)\n    (h₂ : j = z :: l) :\n    x = y := by\n  sorry\n\ntheorem disjoint_ex3 {α : Type} (x y z : α) (l : List α)\n    (h : x :: y :: l = []) :\n    x = z := by\n  sorry\n\ndef chooseIf {α : Type} (test : α → Bool) (x y : α) : α :=\n  bif test x then x else y\n\ntheorem chooseIf_self {α : Type} (test : α → Bool) (x : α) :\n    chooseIf test x x = x := by\n  sorry\n\ndef unzip' {α β : Type} (l : List (α × β)) : List α × List β := (\n  match l with\n  | [] => ([], [])\n  | (x, y) :: t =>\n    let (lx, ly) := unzip' t\n    (x :: lx, y :: ly))\n\ntheorem zip_unzip' {α β : Type} (l : List (α × β))\n    (l₁ : List α) (l₂ : List β)\n    (h : unzip' l = (l₁, l₂)) :\n    zip l₁ l₂ = l := by\n  sorry\n\ndef keepIf {α : Type} (test : α → Bool) (x : α) : Option α :=\n  bif test x then some x else none\n\ntheorem keepIf_some {α : Type} (test : α → Bool) (x y : α)\n    (h : keepIf test x = some y) :\n    x = y := by\n  sorry\n\ntheorem bool_fn_iterate_three_eq_one (f : Bool → Bool) (b : Bool) :\n    f (f (f b)) = f b := by\n  sorry\n\ntheorem apply_exercise (m : Nat)\n    (h₁ : ∀ (n : Nat), n.even = true → (n + 1).even = false)\n    (h₂ : ∀ (n : Nat), n.even = false → n.odd = true)\n    (hEven : m.even = true) :\n    (m + 1).odd = true := by\n  sorry\n\ntheorem rev_exercise1 {α : Type} (l l' : List α) (h : l = l'.rev) :\n    l' = l.rev := by\n  sorry\n\ntheorem trans_eq {α : Type} (a b c : α) :\n    a = b → b = c → a = c := by\n  sorry\n\ntheorem trans_eq_exercise (n m o p : Nat)\n    (h₁ : m = o.minusTwo)\n    (h₂ : (n + p) = m) :\n    (n + p) = o.minusTwo := by\n  sorry\n\ntheorem nth?_always_none {l : List α} (h : ∀ i, nth? l i = none) :\n    l = [] := by\n  sorry\n\ntheorem double_injective (n m : Nat) (h : n.double = m.double) : n = m := by\n  sorry\n\ntheorem add_self_injective (n m : Nat)\n    (h : n + n = m + m) :\n    n = m := by\n  sorry\n\ntheorem nth?_after_last {α : Type}\n    {n : Nat} {l : List α} (h : l.length = n) :\n    nth? l n = none := by\n  sorry\n\ntheorem length_append_cons {α : Type} {l₁ l₂ : List α} {x : α} {n : Nat}\n    (h : (l₁ ++ (x :: l₂)).length = n) :\n    ((l₁ ++ l₂).length) + 1 = n := by\n  sorry\n\ntheorem length_append_self {α : Type} {n : Nat} {l : List α}\n    (h : l.length = n) :\n    (l ++ l).length = n + n := by\n  sorry\n\ntheorem list_ext {l₁ l₂ : List α} (h : ∀ n, nth? l₁ n = nth? l₂ n) : l₁ = l₂ := by\n  sorry\n\ntheorem diagonal_induction (p : Nat → Nat → Prop)\n    (hzz : p 0 0)\n    (hsz : ∀ m, p m 0 → p (m + 1) 0)\n    (hzs : ∀ n, p 0 n → p 0 (n + 1))\n    (hss : ∀ m n, p m n → p (m + 1) (n + 1)) :\n    ∀ m n, p m n := by\n  sorry\n\ntheorem append_left_cancel {α : Type} (l₁ l₂ l₃ : List α)\n    (h : l₁ ++ l₂ = l₁ ++ l₃) :\n    l₂ = l₃ := by\n  sorry\n\ntheorem map_injective_of_injective {α β : Type}\n    (f : α → β)\n    (hf : ∀ x y, f x = f y → x = y)\n    (l₁ l₂ : List α)\n    (h : map f l₁ = map f l₂) :\n    l₁ = l₂ := by\n  sorry\n\ntheorem unzip'_zip {α β : Type}\n    {l₁ : List α} {l₂ : List β}\n    (h : l₁.length = l₂.length) :\n    unzip' (zip l₁ l₂) = (l₁, l₂) := by\n  sorry\n\ntheorem unzip'_zip' {α β : Type}\n    {l₁ : List α} {l₂ : List β}\n    {l : List (α × β)} (h : (l₁, l₂) = unzip' l) :\n    unzip' (zip l₁ l₂) = (l₁, l₂) := by\n  sorry\n\ntheorem test_pos_of_filter_cons {α : Type}\n    (test : α → Bool) (x : α) (l l' : List α)\n    (h : filter test l = x :: l') :\n    test x = true := by\n  sorry\n\ndef allTrue {α : Type} (test : α → Bool) (l : List α) : Bool := (\n  match l with\n  | [] => true\n  | x :: xs => (test x) && (allTrue test xs))\n\ndef anyTrue {α : Type} (test : α → Bool) (l : List α) : Bool := (\n  match l with\n  | [] => false\n  | x :: xs => (test x) || (anyTrue test xs))\n\ndef anyTrue' {α : Type} (test : α → Bool) (l : List α) : Bool := (\n  !(allTrue (fun x => !(test x)) l))\n\ntheorem anyTrue_eq_anyTrue (α : Type) (test : α → Bool) (l : List α) :\n    anyTrue test l = anyTrue' test l := by\n  sorry\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "injection_ex3",
@@ -485,7 +478,6 @@
     {
       "module": "LF.Logic",
       "skeleton": "theorem plus_2_2_is_4 : 2 + 2 = 4 := by\n  sorry\n\ndef PlusClaim : Prop := 2 + 2 = 4\n\ntheorem plusClaim_is_true : PlusClaim := by\n  sorry\n\ndef Nat.IsThree (n : Nat) : Prop := n = 3\n\ndef Injective {α β : Type} (f : α → β) : Prop :=\n  ∀ x y : α, f x = f y → x = y\n\ntheorem succ_inj' : Injective Nat.succ := by\n  sorry\n\ntheorem Nat.add_is_zero (n m : Nat) : n + m = 0 → n = 0 ∧ m = 0 := by\n  sorry\n\ntheorem right (a b : Prop) (h : a ∧ b) : b := by\n  sorry\n\ntheorem and_commute (a b : Prop) (h : a ∧ b) : b ∧ a := by\n  sorry\n\ntheorem and_commute' (a b : Prop) (h : a ∧ b) : b ∧ a := by\n  sorry\n\ntheorem and_associate (a b c : Prop) (h : a ∧ (b ∧ c)) : (a ∧ b) ∧ c := by\n  sorry\n\ntheorem Nat.factor_is_zero (n m : Nat)\n  (h : n = 0 ∨ m = 0) : n * m = 0 := by\n  sorry\n\ntheorem and_is_false (b1 b2 : Bool) (h : (b1 = false) ∨ (b2 = false)) :\n    (b1 && b2) = false := by\n  sorry\n\ntheorem or_intro_l (a b : Prop) (h : a) : a ∨ b := by\n  sorry\n\ntheorem Nat.zero_or_succ (n : Nat) : n = 0 ∨ n = (n - 1).succ := by\n  sorry\n\ntheorem Nat.mul_is_zero (n m : Nat) (h : n * m = 0) : n = 0 ∨ m = 0 := by\n  sorry\n\ntheorem or_commute (a b : Prop) (h : a ∨ b) : b ∨ a := by\n  sorry\n\ntheorem ex_falso_quodlibet (a : Prop) (h : False) : a := by\n  sorry\n\ntheorem not_implies_other_not (a : Prop) (h : ¬ a) :\n    (∀ c : Prop, a → c) := by\n  sorry\n\ntheorem zero_not_one : 0 ≠ 1 := by\n  sorry\n\ntheorem not_False : ¬ False := by\n  sorry\n\ntheorem contradiction_implies_anything (a b : Prop) (h : a ∧ ¬ a) : b := by\n  sorry\n\ntheorem double_neg (a : Prop) (ha : a) : ¬ ¬ a := by\n  sorry\n\ntheorem contrapositive (a b : Prop) (h : a → b) : (¬ b → ¬ a) := by\n  sorry\n\ntheorem de_morgan_not_or {a b : Prop} (h : ¬ (a ∨ b)) : ¬ a ∧ ¬ b := by\n  sorry\n\ntheorem not_succ_pred_n : ¬ (∀ n : Nat, n.pred + 1 = n) := by\n  sorry\n\ntheorem not_true_is_false (b : Bool) (h : b ≠ true) : b = false := by\n  sorry\n\ntheorem not_true_is_false' (b : Bool) (h : b ≠ true) : b = false := by\n  sorry\n\ndef DiscrFun (n : Nat) : Prop :=\n  match n with\n  | 0 => True\n  | _ + 1 => False\n\ntheorem discrFun_zero : DiscrFun 0 := by\n  sorry\n\ntheorem discrFun_succ (n : Nat) : ¬ DiscrFun (n + 1) := by\n  sorry\n\ntheorem discr_example (n : Nat) : ¬ (0 = n + 1) := by\n  sorry\n\ndef List.IsNil {α : Type} (l : List α) : Prop :=\n  match l with\n  | [] => True\n  | _ => False\n\ntheorem isNil_nil {α : Type} : List.IsNil ([] : List α) := by\n  sorry\n\ntheorem isNil_cons {α} (x : α) (l : List α) : ¬ List.IsNil (x :: l) := by\n  sorry\n\ntheorem nil_is_not_cons {α : Type} (x : α) (xs : List α) :\n    ¬ ([] = x :: xs) := by\n  sorry\n\ntheorem iff_sym (a b : Prop) (h : a ↔ b) : b ↔ a := by\n  sorry\n\ntheorem not_true_iff_false (b : Bool) : b ≠ true ↔ b = false := by\n  sorry\n\ntheorem iff_refl (a : Prop) : a ↔ a := by\n  sorry\n\ntheorem iff_trans (a b c : Prop) (h₁ : a ↔ b) (h₂ : b ↔ c) : a ↔ c := by\n  sorry\n\ntheorem or_associate (a b c : Prop) : a ∨ (b ∨ c) ↔ (a ∨ b) ∨ c := by\n  sorry\n\ntheorem mul_eq_0 (n m : Nat) :\n    n * m = 0 ↔ n = 0 ∨ m = 0 := by\n  sorry\n\ntheorem or_distributes_over_and (a b c : Prop) :\n    a ∨ (b ∧ c) ↔ (a ∨ b) ∧ (a ∨ c) := by\n  sorry\n\ndef Nat.Even x := ∃ n : Nat, x = Nat.double n\n\nopen Nat in\n\ntheorem dist_not_exists (α : Type) (p : α → Prop) (h : ∀ x, p x) :\n    ¬ (∃ x, ¬ p x) := by\n  sorry\n\ntheorem dist_exists_or (α : Type) (p q : α → Prop) :\n    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by\n  sorry\n\ndef List.In {α : Type} (x : α) (xs : List α) : Prop :=\n  match xs with\n  | [] => False\n  | x' :: xs' => x = x' ∨ In x xs'\n\ntheorem List.In_nil {α : Type} {x : α} : ¬ (List.In x []) := by\n  sorry\n\ntheorem List.In_cons {α : Type} {x x' : α} {xs : List α} :\n  List.In x (x' :: xs) = (x = x' ∨ List.In x xs) := by\n  sorry\n\ntheorem List.In_map {α β : Type} {f : α → β} {xs : List α} {x : α}\n  (h : In x xs) : In (f x) (map f xs) := by\n  sorry\n\ntheorem List.In_map_iff {α β : Type} {f : α → β} {xs : List α} {y : β} :\n    In y (map f xs) ↔ ∃ x, f x = y ∧ In x xs := by\n  sorry\n\ndef List.All {α : Type} (p : α → Prop) (l : List α) : Prop := (\n  match l with\n  | [] => True\n  | x :: l' => p x ∧ List.All p l')\n\ntheorem List.All_nil {α : Type} {a : α → Prop} : List.All a [] := by\n  sorry\n\ntheorem List.All_cons {α : Type} {p : α → Prop} {x : α} {l : List α} :\n    List.All p (x :: l) = (p x ∧ All p l) := by\n  sorry\n\ntheorem List.All_In {α : Type} {p : α → Prop} {l : List α} :\n    (∀ x : α, In x l → p x) ↔ All p l := by\n  sorry\n\ndef CombineOddEven (Odd Even : Nat → Prop) : Nat → Prop := (\n  fun n => bif Nat.odd n then Odd n else Even n)\n\ntheorem combineOddEven_intro (Odd Even : Nat → Prop)\n    (n : Nat)\n    (hOdd : Nat.odd n = true → Odd n)\n    (hEven : Nat.odd n = false → Even n) :\n    CombineOddEven Odd Even n := by\n  sorry\n\ntheorem combineOddEven_elim_odd\n    (Odd Even : Nat → Prop)\n    (n : Nat)\n    (h : CombineOddEven Odd Even n)\n    (hOdd : Nat.odd n = true) : Odd n := by\n  sorry\n\ntheorem combineOddEven_elim_even\n    (Odd Even : Nat → Prop)\n    (n : Nat)\n    (h : CombineOddEven Odd Even n)\n    (hOdd : Nat.odd n = false) : Even n := by\n  sorry\n\ntheorem identity {a : Prop} : a → a := by\n  sorry\n\ntheorem even_double (k : Nat) :\n    Nat.even (Nat.double k) = true := by\n  sorry\n\ntheorem even_double_conv (n : Nat) : ∃ k : Nat,\n    n = bif Nat.even n then Nat.double k else Nat.double k + 1 := by\n  sorry\n\ntheorem Nat.even_bool_prop (n : Nat) : Nat.even n = true ↔ Even n := by\n  sorry\n\ntheorem beq_eq_true (n m : Nat) :\n    (n == m) = true ↔ n = m := by\n  sorry\n\ndef is_even_prime (n : Nat) : Bool :=\n  bif n == 2 then true else false\n\ntheorem add_beq_true (n m p : Nat) (h : (n == m) = true) :\n    (n + p == m + p) = true := by\n  sorry\n\ntheorem andb_true_iff (b1 b2 : Bool) :\n    (b1 && b2) = true ↔ b1 = true ∧ b2 = true := by\n  sorry\n\ntheorem orb_true_iff (b1 b2 : Bool) :\n    (b1 || b2) = true ↔ b1 = true ∨ b2 = true := by\n  sorry\n\ndef beqList {α : Type} (beq : α → α → Bool) (xs ys : List α) : Bool := (\n  match xs, ys with\n  | [], [] => true\n  | x :: xs, y :: ys => beq x y && beqList beq xs ys\n  | _, _ => false)\n\ntheorem beqList_nil_nil {α : Type} {beq : α → α → Bool} :\n    beqList beq [] [] = true := by\n  sorry\n\ntheorem beqList_cons_cons {α : Type} {beq : α → α → Bool}\n    {x y : α} {xs ys : List α} :\n    beqList beq (x :: xs) (y :: ys) = (beq x y && beqList beq xs ys) := by\n  sorry\n\ntheorem beqList_nil_cons {α : Type} {beq : α → α → Bool}\n    {x : α} {xs : List α} : beqList beq [] (x :: xs) = false := by\n  sorry\n\ntheorem beqList_cons_nil {α : Type} {beq : α → α → Bool}\n    {x : α} {xs : List α} : beqList beq (x :: xs) [] = false := by\n  sorry\n\ntheorem beqList_true_iff α (beq : α → α → Bool)\n    (h : ∀ (x y : α), beq x y = true ↔ x = y) :\n    ∀ {xs ys : List α}, beqList beq xs ys = true ↔ xs = ys := by\n  sorry\n\ndef List.allb {α : Type} (test : α → Bool) (l : List α) : Bool := (\n  match l with\n  | [] => true\n  | x :: xs' => test x && allb test xs')\n\ntheorem List.allb_nil {α : Type} {test : α → Bool} : allb test [] = true := by\n  sorry\n\ntheorem List.allb_cons {α : Type} {test : α → Bool} {x : α} {l : List α} :\n    allb test (x :: l) = (test x && allb test l) := by\n  sorry\n\ntheorem List.allb_true_iff α {test : α → Bool} {l : List α} :\n    allb test l = true ↔ All (fun x => test x = true) l := by\n  sorry\n\ntheorem prop_true (a : Prop) (h : a) : a = True := by\n  sorry\n\ntheorem and_comm_eq (a b : Prop) : (a ∧ b) = (b ∧ a) := by\n  sorry\n\ntheorem and_assoc_eq (a b c : Prop) : ((a ∧ b) ∧ c) = (a ∧ (b ∧ c)) := by\n  sorry\n\ntheorem and_comm_flip (a b c : Prop) : (a ∧ b ∧ c) ↔ (c ∧ b ∧ a) := by\n  sorry\n\ntheorem and_comm_flip' (a b c : Prop) : (a ∧ b ∧ c) ↔ (c ∧ b ∧ a) := by\n  sorry\n\ntheorem mul_eq_0_ternary (n m p : Nat) :\n    n * m * p = 0 ↔ n = 0 ∨ m = 0 ∨ p = 0 := by\n  sorry\n\ntheorem In_append_iff (α : Type) (l l' : List α) (x : α) :\n    List.In x (l ++ l') ↔ List.In x l ∨ List.In x l' := by\n  sorry\n\ntheorem beq_neq_false (n m : Nat) : (n == m) = false ↔ n ≠ m := by\n  sorry\n\ntheorem add_comm_fun :\n  (fun (n m : Nat) => n + m) = (fun (n m : Nat) => m + n) := by\n  sorry\n\ntheorem add_comm_fun' :\n  (fun (n m : Nat) => n + m) = (fun (n m : Nat) => m + n) := by\n  sorry\n\ntheorem prod_ext_example {m : Nat} {p : Nat × Nat}\n  (hp_snd : p.snd = 4) (hp_fst : p.fst = m) :\n    ((p.fst + 1, 2), (p.fst, 4)) = ((m + 1, p.snd - 2), p) := by\n  sorry\n\ndef revAppend {α} (xs ys : List α) : List α :=\n  match xs with\n  | [] => ys\n  | x :: xs => revAppend xs (x :: ys)\n\ntheorem revAppend_nil {α : Type} {xs : List α} : revAppend [] xs = xs := by\n  sorry\n\ntheorem revAppend_cons {α : Type} {x : α} {xs ys : List α} :\n    revAppend (x :: xs) ys = revAppend xs (x :: ys) := by\n  sorry\n\ndef trRev {α} (xs : List α) : List α := revAppend xs []\n\ntheorem revAppend_rev {α : Type} {xs ys : List α} :\n    revAppend xs ys = xs.rev ++ ys := by\n  sorry\n\ntheorem trRev_correct {α : Type} : @trRev α = @List.rev α := by\n  sorry\n\ndef ExcludedMiddle := ∀ a : Prop, a ∨ ¬ a\n\ntheorem restricted_excluded_middle (a : Prop) (b : Bool) (h : a ↔ b = true) :\n    a ∨ ¬ a := by\n  sorry\n\ntheorem excluded_middle_nat_eq (n m : Nat) : n = m ∨ n ≠ m := by\n  sorry\n\ntheorem em : ∀ a, a ∨ ¬ a := by\n  sorry\n\ntheorem excluded_middle_irrefutable (a : Prop) : ¬ ¬ (a ∨ ¬ a) := by\n  sorry\n\ntheorem not_exists_dist (α : Type) (p : α → Prop) :\n    (¬ ∃ x : α, ¬ p x) → (∀ x : α, p x) := by\n  sorry\n\ndef Peirce := ∀ a b : Prop, ((a → b) → a) → a\n\ndef NotNot := ∀ a : Prop, ¬ ¬ a → a\n\ndef DeMorganNotAndNot := ∀ a b : Prop, ¬ (¬ a ∧ ¬ b) → a ∨ b\n\ndef ImpOr := ∀ a b : Prop, (a → b) → (¬ a ∨ b)\n\ndef ConsequentiaMirabilis := ∀ a : Prop, (¬ a → a) → a\n\ntheorem ImpOr_em : ImpOr → ExcludedMiddle := by\n  sorry\n\ntheorem em_ImpOr : ExcludedMiddle → ImpOr := by\n  sorry\n\ntheorem em_demorgan : ExcludedMiddle → DeMorganNotAndNot := by\n  sorry\n\ntheorem demorgan_em : DeMorganNotAndNot → ExcludedMiddle := by\n  sorry\n\ntheorem em_not_not : ExcludedMiddle → NotNot := by\n  sorry\n\ntheorem not_not_em' : NotNot → ExcludedMiddle := by\n  sorry\n\ntheorem em_cm : ExcludedMiddle → ConsequentiaMirabilis := by\n  sorry\n\ntheorem cm_em : ConsequentiaMirabilis → ExcludedMiddle := by\n  sorry\n\ntheorem cm_not_not : ConsequentiaMirabilis → NotNot := by\n  sorry\n\ntheorem not_not_cm : NotNot → ConsequentiaMirabilis := by\n  sorry\n\ntheorem cm_peirce : ConsequentiaMirabilis → Peirce := by\n  sorry\n\ntheorem peirce_cm : Peirce → ConsequentiaMirabilis := by\n  sorry\n\n",
-      "isModule": false,
       "exercises": [
         {
           "name": "add_is_zero",
@@ -1044,10 +1036,519 @@
       ],
       "context": 12382,
       "contextEnd": 13315,
-      "code": "--  The *pigeonhole principle* states a basic fact about counting: if we\n--  distribute more than `n` items into `n` pigeonholes, some pigeonhole\n--  must contain at least two items. As often happens, this apparently\n--  trivial fact about numbers requires nontrivial machinery to prove, but\n--  we now have enough...\n--\n--  First prove an easy and useful lemma.\n\ntheorem List.mem_split {α : Type} {x : α} {l : List α} (hin : x ∈ l) :\n    ∃ l₁ l₂, l = l₁ ++ x :: l₂ := by\n  induction l generalizing x with\n  | nil => rw [List.mem_nil_iff] at hin; contradiction\n  | cons x' xs' ih =>\n    rw [List.mem_cons] at hin\n    cases hin with\n    | inl hin =>\n      subst hin\n      exists []\n      exists xs'\n    | inr hin =>\n      have ⟨l₁', ⟨l₂', ih⟩⟩ := ih hin\n      subst ih\n      exists x' :: l₁'\n      exists l₂'\n\n--  Now define a property `Repeats` such that `Repeats l` asserts that `l`\n--  contains at least one repeated element.\n\ninductive Repeats {α : Type} : List α → Prop where\n  | head {x : α} {l : List α} (h : x ∈ l)     : Repeats (x :: l)\n  | tail {x : α} {l : List α} (h : Repeats l) : Repeats (x :: l)\n\n--  Now, here's a way to formalize the pigeonhole principle. Suppose list\n--  `l₂` represents a list of pigeonhole labels, and list `l₁` represents\n--  the labels assigned to a list of items. If there are more items than\n--  labels, at least two items must have the same label — i.e., list `l₁`\n--  must contain repeats.\n--\n--  This proof is much easier if you use the excluded middle to show that\n--  `∈` is decidable, i.e., `∀ x l, (x ∈ l) ∨ ¬ (x ∈ l)`. Remember the\n--  `by_cases` tactic from Logic!\n\n--  Note to developers:\n--      HIDE: APT21: Apparently, this is really quite hard; even the\n--      strongest students couldn't do it this year.\n\n--  Note to developers (Yipeng Liu @berberman):\n--      I reworked the proof and felt the list membership reasoning is too\n--      distracting. Maybe move to the Automation chapter for `simp`.\n\nopen LePlayground in\ntheorem pigeonhole_principle {α : Type} {l₁ l₂ : List α}\n    (hin : ∀ x, x ∈ l₁ → x ∈ l₂)\n    (hlen : l₂.length < l₁.length) :\n    Repeats l₁ := by\n  induction l₁ generalizing l₂ with\n  | nil =>\n    rw [List.length_nil] at hlen\n    apply lt_not_lt_zero at hlen\n    contradiction\n  | cons x xs ih =>\n    by_cases h : x ∈ xs\n    · exact Repeats.head h\n    · apply Repeats.tail\n      have h₂ : x ∈ l₂ := by\n        apply hin; rw [List.mem_cons]; left; rfl\n      obtain ⟨l₂a, l₂b, rfl⟩ := List.mem_split h₂\n      have hin₂ : ∀ y, y ∈ xs → y ∈ l₂a ++ l₂b := by\n        intro y hy\n        have hy₂ : y ∈ l₂a ++ x :: l₂b := by\n          apply hin\n          rw [List.mem_cons]\n          right\n          exact hy\n        rw [List.mem_append] at hy₂\n        obtain hya | hy₂ := hy₂\n        · rw [List.mem_append]\n          left\n          exact hya\n        · rw [List.mem_cons] at hy₂\n          obtain rfl | hyb := hy₂\n          · contradiction\n          · rw [List.mem_append]\n            right\n            exact hyb\n      have hlen₂ : (l₂a ++ l₂b).length < xs.length := by\n        rw [List.length_append, List.length_cons,\n            List.length_cons, ← Nat.add_assoc] at hlen\n        rw [List.length_append]\n        apply le_of_succ_le_succ\n        exact hlen\n      apply ih hin₂ hlen₂\n\n--  Here is a different way to prove the pigeonhole principle, adapted from\n--  proofs by Daniel Schepler and N. Raghavendra. Unlike the proof above,\n--  it never needs to decide whether an element belongs to a list, so it\n--  does not rely on the law of excluded middle.\n\n-- Claude-generated solution\ntheorem repeats_insert {α : Type} (l₁ l₂ : List α) (x : α)\n    (h : x ∈ l₁ ++ l₂) : Repeats (l₁ ++ x :: l₂) := by\n  induction l₁ generalizing l₂ with\n  | nil => exact Repeats.head h\n  | cons y ys ih =>\n    simp only [List.cons_append, List.mem_cons] at h ⊢\n    obtain rfl | h := h\n    · exact Repeats.head (List.mem_append.mpr (Or.inr List.mem_cons_self))\n    · exact Repeats.tail (ih l₂ h)\n\ntheorem pigeonhole_aux {α : Type} (l₁ : List α) :\n    ∀ (u l₂ : List α),\n      (∀ x, x ∈ l₁ → x ∈ u ++ l₂) →\n      l₂.length < l₁.length →\n      Repeats (u ++ l₁) := by\n  induction l₁ with\n  | nil => intro u l₂ _ hlen; simp at hlen\n  | cons x t ih =>\n    intro u l₂ hin hlen\n    have hx : x ∈ u ++ l₂ := hin x List.mem_cons_self\n    rcases List.mem_append.mp hx with hxu | hxl₂\n    · exact repeats_insert u t x (List.mem_append.mpr (Or.inl hxu))\n    · obtain ⟨l₂a, l₂b, rfl⟩ := List.mem_split hxl₂\n      have heq : u ++ x :: t = (u ++ [x]) ++ t := by rw [List.append_assoc]; rfl\n      rw [heq]\n      apply ih (u ++ [x]) (l₂a ++ l₂b)\n      · intro y hy\n        have hy' : y ∈ u ++ (l₂a ++ x :: l₂b) := hin y (List.mem_cons_of_mem x hy)\n        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hy' ⊢\n        rcases hy' with hyu | hyl | hyx | hyb\n        · exact Or.inl (Or.inl hyu)\n        · exact Or.inr (Or.inl hyl)\n        · exact Or.inl (Or.inr hyx)\n        · exact Or.inr (Or.inr hyb)\n      · simp only [List.length_append, List.length_cons] at hlen ⊢\n        omega\n\ntheorem pigeonhole_principle' {α : Type} {l₁ l₂ : List α}\n    (hin : ∀ x, x ∈ l₁ → x ∈ l₂) (hlen : l₂.length < l₁.length) :\n    Repeats l₁ :=\n  pigeonhole_aux l₁ [] l₂ hin hlen\n\n-- Source revision: 27fb2eb, committed 2026-12-28 00:26 UTC\n",
+      "code": "--  The *pigeonhole principle* states a basic fact about counting: if we\n--  distribute more than `n` items into `n` pigeonholes, some pigeonhole\n--  must contain at least two items. As often happens, this apparently\n--  trivial fact about numbers requires nontrivial machinery to prove, but\n--  we now have enough...\n--\n--  First prove an easy and useful lemma.\n\ntheorem List.mem_split {α : Type} {x : α} {l : List α} (hin : x ∈ l) :\n    ∃ l₁ l₂, l = l₁ ++ x :: l₂ := by\n  induction l generalizing x with\n  | nil => rw [List.mem_nil_iff] at hin; contradiction\n  | cons x' xs' ih =>\n    rw [List.mem_cons] at hin\n    cases hin with\n    | inl hin =>\n      subst hin\n      exists []\n      exists xs'\n    | inr hin =>\n      have ⟨l₁', ⟨l₂', ih⟩⟩ := ih hin\n      subst ih\n      exists x' :: l₁'\n      exists l₂'\n\n--  Now define a property `Repeats` such that `Repeats l` asserts that `l`\n--  contains at least one repeated element.\n\ninductive Repeats {α : Type} : List α → Prop where\n  | head {x : α} {l : List α} (h : x ∈ l)     : Repeats (x :: l)\n  | tail {x : α} {l : List α} (h : Repeats l) : Repeats (x :: l)\n\n--  Now, here's a way to formalize the pigeonhole principle. Suppose list\n--  `l₂` represents a list of pigeonhole labels, and list `l₁` represents\n--  the labels assigned to a list of items. If there are more items than\n--  labels, at least two items must have the same label — i.e., list `l₁`\n--  must contain repeats.\n--\n--  This proof is much easier if you use the excluded middle to show that\n--  `∈` is decidable, i.e., `∀ x l, (x ∈ l) ∨ ¬ (x ∈ l)`. Remember the\n--  `by_cases` tactic from Logic!\n\n--  Note to developers:\n--      HIDE: APT21: Apparently, this is really quite hard; even the\n--      strongest students couldn't do it this year.\n\n--  Note to developers (Yipeng Liu @berberman):\n--      I reworked the proof and felt the list membership reasoning is too\n--      distracting. Maybe move to the Automation chapter for `simp`.\n\nopen LePlayground in\ntheorem pigeonhole_principle {α : Type} {l₁ l₂ : List α}\n    (hin : ∀ x, x ∈ l₁ → x ∈ l₂)\n    (hlen : l₂.length < l₁.length) :\n    Repeats l₁ := by\n  induction l₁ generalizing l₂ with\n  | nil =>\n    rw [List.length_nil] at hlen\n    apply lt_not_lt_zero at hlen\n    contradiction\n  | cons x xs ih =>\n    by_cases h : x ∈ xs\n    · exact Repeats.head h\n    · apply Repeats.tail\n      have h₂ : x ∈ l₂ := by\n        apply hin; rw [List.mem_cons]; left; rfl\n      obtain ⟨l₂a, l₂b, rfl⟩ := List.mem_split h₂\n      have hin₂ : ∀ y, y ∈ xs → y ∈ l₂a ++ l₂b := by\n        intro y hy\n        have hy₂ : y ∈ l₂a ++ x :: l₂b := by\n          apply hin\n          rw [List.mem_cons]\n          right\n          exact hy\n        rw [List.mem_append] at hy₂\n        obtain hya | hy₂ := hy₂\n        · rw [List.mem_append]\n          left\n          exact hya\n        · rw [List.mem_cons] at hy₂\n          obtain rfl | hyb := hy₂\n          · contradiction\n          · rw [List.mem_append]\n            right\n            exact hyb\n      have hlen₂ : (l₂a ++ l₂b).length < xs.length := by\n        rw [List.length_append, List.length_cons,\n            List.length_cons, ← Nat.add_assoc] at hlen\n        rw [List.length_append]\n        apply le_of_succ_le_succ\n        exact hlen\n      apply ih hin₂ hlen₂\n\n--  Here is a different way to prove the pigeonhole principle, adapted from\n--  proofs by Daniel Schepler and N. Raghavendra. Unlike the proof above,\n--  it never needs to decide whether an element belongs to a list, so it\n--  does not rely on the law of excluded middle.\n\n-- Claude-generated solution\ntheorem repeats_insert {α : Type} (l₁ l₂ : List α) (x : α)\n    (h : x ∈ l₁ ++ l₂) : Repeats (l₁ ++ x :: l₂) := by\n  induction l₁ generalizing l₂ with\n  | nil => exact Repeats.head h\n  | cons y ys ih =>\n    simp only [List.cons_append, List.mem_cons] at h ⊢\n    obtain rfl | h := h\n    · exact Repeats.head (List.mem_append.mpr (Or.inr List.mem_cons_self))\n    · exact Repeats.tail (ih l₂ h)\n\ntheorem pigeonhole_aux {α : Type} (l₁ : List α) :\n    ∀ (u l₂ : List α),\n      (∀ x, x ∈ l₁ → x ∈ u ++ l₂) →\n      l₂.length < l₁.length →\n      Repeats (u ++ l₁) := by\n  induction l₁ with\n  | nil => intro u l₂ _ hlen; simp at hlen\n  | cons x t ih =>\n    intro u l₂ hin hlen\n    have hx : x ∈ u ++ l₂ := hin x List.mem_cons_self\n    rcases List.mem_append.mp hx with hxu | hxl₂\n    · exact repeats_insert u t x (List.mem_append.mpr (Or.inl hxu))\n    · obtain ⟨l₂a, l₂b, rfl⟩ := List.mem_split hxl₂\n      have heq : u ++ x :: t = (u ++ [x]) ++ t := by rw [List.append_assoc]; rfl\n      rw [heq]\n      apply ih (u ++ [x]) (l₂a ++ l₂b)\n      · intro y hy\n        have hy' : y ∈ u ++ (l₂a ++ x :: l₂b) := hin y (List.mem_cons_of_mem x hy)\n        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hy' ⊢\n        rcases hy' with hyu | hyl | hyx | hyb\n        · exact Or.inl (Or.inl hyu)\n        · exact Or.inr (Or.inl hyl)\n        · exact Or.inl (Or.inr hyx)\n        · exact Or.inr (Or.inr hyb)\n      · simp only [List.length_append, List.length_cons] at hlen ⊢\n        omega\n\ntheorem pigeonhole_principle' {α : Type} {l₁ l₂ : List α}\n    (hin : ∀ x, x ∈ l₁ → x ∈ l₂) (hlen : l₂.length < l₁.length) :\n    Repeats l₁ :=\n  pigeonhole_aux l₁ [] l₂ hin hlen\n\n-- Source revision: <normalized for golden comparison>\n",
       "studentLine": 2256,
       "sourcePath": "LF/IndProp.lean",
       "sourceLine": 3090
+    }
+  ],
+  "blocks": [
+    {
+      "index": 0,
+      "name": "div2",
+      "code": "def div2 (n : Nat) : Nat :=\n  match n with\n  | 0      => 0\n  | 1      => 0\n  | n' + 2 => div2 n' + 1\n\ndef collatzStep (n : Nat) : Nat :=\n  bif n.even then div2 n\n  else (3 * n) + 1\n",
+      "context": 0,
+      "contextEnd": 182,
+      "studentLine": 47,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 74
+    },
+    {
+      "index": 1,
+      "name": "reaches1In",
+      "code": "def reaches1In (n : Nat) : Nat :=\n  bif n == 1 then 0\n  else 1 + reaches1In (collatzStep n)\n",
+      "context": 182,
+      "contextEnd": 182,
+      "studentLine": 79,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 109,
+      "standalone": true
+    },
+    {
+      "index": 2,
+      "name": "CollatzHoldsFor",
+      "code": "def CollatzHoldsFor (n : Nat) : Prop :=\n  match n with\n  | 0 => False\n  | 1 => True\n  | _ => bif n.even then CollatzHoldsFor (div2 n)\n                   else CollatzHoldsFor ((3 * n) + 1)\n",
+      "context": 182,
+      "contextEnd": 182,
+      "studentLine": 115,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 151,
+      "standalone": true
+    },
+    {
+      "index": 3,
+      "name": "CollatzHoldsFor",
+      "code": "inductive CollatzHoldsFor : Nat → Prop where\n  | one  : CollatzHoldsFor 1\n  | even {n : Nat} (h₁ : n.even = true)\n    (h₂ : CollatzHoldsFor (div2 n)) : CollatzHoldsFor n\n  | odd  {n : Nat} (h₁ : n.even = false)\n    (h₂ : CollatzHoldsFor ((3 * n) + 1)) : CollatzHoldsFor n\n",
+      "context": 182,
+      "contextEnd": 455,
+      "studentLine": 190,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 242
+    },
+    {
+      "index": 4,
+      "name": "example",
+      "code": "example : CollatzHoldsFor 12 := by\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.odd;   rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.odd;   rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  apply CollatzHoldsFor.even;  rfl\n  exact CollatzHoldsFor.one\n",
+      "context": 455,
+      "contextEnd": 455,
+      "studentLine": 211,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 273
+    },
+    {
+      "index": 5,
+      "name": "Collatz",
+      "code": "def Collatz := ∀ n : Nat, n ≠ 0 → CollatzHoldsFor n\n",
+      "context": 455,
+      "contextEnd": 508,
+      "studentLine": 226,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 293
+    },
+    {
+      "index": 7,
+      "name": "namespace",
+      "code": "namespace LePlayground\n\ninductive Le : Nat → Nat → Prop where\n  | refl {n : Nat}                : Le n n\n  | step {n m : Nat} (h : Le n m) : Le n (m + 1)\n\nscoped infix:50 (priority := high) \" ≤ \" => Le\n",
+      "context": 508,
+      "contextEnd": 711,
+      "studentLine": 269,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 349
+    },
+    {
+      "index": 8,
+      "name": "example",
+      "code": "example : 3 ≤ 5 := by\n  apply Le.step; apply Le.step; exact Le.refl\n\nend LePlayground\n",
+      "context": 711,
+      "contextEnd": 729,
+      "studentLine": 281,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 366
+    },
+    {
+      "index": 9,
+      "name": "TransGen",
+      "code": "inductive TransGen {α : Type} (r : α → α → Prop) : α → α → Prop where\n  | step {x y : α} (h : r x y) : TransGen r x y\n  | trans {x y z : α}\n    (h₁ : TransGen r x y)\n    (h₂ : TransGen r y z) :\n    TransGen r x z\n",
+      "context": 729,
+      "contextEnd": 943,
+      "studentLine": 302,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 391
+    },
+    {
+      "index": 10,
+      "name": "Person",
+      "code": "inductive Person : Type where\n  | sage\n  | cleo\n  | ridley\n  | moss\n\ninductive ParentOf : Person → Person → Prop where\n  | sage_cleo : ParentOf .sage .cleo\n  | sage_ridley : ParentOf .sage .ridley\n  | cleo_moss : ParentOf .cleo .moss\n",
+      "context": 943,
+      "contextEnd": 1178,
+      "studentLine": 315,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 409
+    },
+    {
+      "index": 11,
+      "name": "AncestorOf",
+      "code": "def AncestorOf : Person → Person → Prop := TransGen ParentOf\n",
+      "context": 1178,
+      "contextEnd": 1240,
+      "studentLine": 332,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 436
+    },
+    {
+      "index": 12,
+      "name": "example",
+      "code": "example : AncestorOf .sage .moss := by\n  apply TransGen.trans\n  · apply TransGen.step; apply ParentOf.sage_cleo\n  · apply TransGen.step; apply ParentOf.cleo_moss\n",
+      "context": 1240,
+      "contextEnd": 1240,
+      "studentLine": 343,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 451
+    },
+    {
+      "index": 13,
+      "name": "ReflTransGen",
+      "code": "inductive ReflTransGen {α : Type} (r : α → α → Prop) : α → α → Prop where\n  | step {x y : α} (h : r x y) : ReflTransGen r x y\n  | refl {x : α} : ReflTransGen r x x\n  | trans {x y z : α}\n    (h₁ : ReflTransGen r x y)\n    (h₂ : ReflTransGen r y z) :\n    ReflTransGen r x z\n",
+      "context": 1240,
+      "contextEnd": 1512,
+      "studentLine": 381,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 497
+    },
+    {
+      "index": 14,
+      "name": "CollatzStep",
+      "code": "def CollatzStep (n m : Nat) : Prop := collatzStep n = m\n",
+      "context": 1512,
+      "contextEnd": 1569,
+      "studentLine": 393,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 514
+    },
+    {
+      "index": 15,
+      "name": "CollatzStepMulti",
+      "code": "def CollatzStepMulti (n m : Nat) : Prop := ReflTransGen CollatzStep n m\ndef Collatz' : Prop := ∀ (n : Nat), n ≠ 0 → CollatzStepMulti n 1\n",
+      "context": 1569,
+      "contextEnd": 1708,
+      "studentLine": 400,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 523
+    },
+    {
+      "index": 17,
+      "name": "Perm3",
+      "code": "inductive Perm3 {α : Type} : List α → List α → Prop where\n  | swap12 {x y z : α} : Perm3 [x, y, z] [y, x, z]\n  | swap23 {x y z : α} : Perm3 [x, y, z] [x, z, y]\n  | trans {l₁ l₂ l₃ : List α}\n    (h₁₂ : Perm3 l₁ l₂)\n    (h₂₃ : Perm3 l₂ l₃) :\n    Perm3 l₁ l₃\n",
+      "context": 2004,
+      "contextEnd": 2261,
+      "studentLine": 471,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 617
+    },
+    {
+      "index": 18,
+      "name": "Even",
+      "code": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | succ_succ {n : Nat} (h : Even n) : Even (n + 2)\n",
+      "context": 2261,
+      "contextEnd": 2366,
+      "studentLine": 534,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 702
+    },
+    {
+      "index": 19,
+      "name": "List",
+      "code": "inductive List (α : Type) : Type where\n  | nil\n  | cons (x : α) (l : List α)\n",
+      "context": 2366,
+      "contextEnd": 2366,
+      "studentLine": 554,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 742,
+      "standalone": true
+    },
+    {
+      "index": 20,
+      "name": "List",
+      "code": "inductive List (α : Type) : Type where\n  | nil                       : List α\n  | cons (x : α) (l : List α) : List α\n",
+      "context": 2366,
+      "contextEnd": 2366,
+      "studentLine": 561,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 750,
+      "standalone": true
+    },
+    {
+      "index": 21,
+      "name": "WrongEven",
+      "code": "inductive WrongEven (n : Nat) : Prop where\n  | zero : WrongEven 0\n  | succ_succ (h : WrongEven n) : WrongEven (.succ (.succ n))\n",
+      "context": 2366,
+      "contextEnd": 2366,
+      "studentLine": 571,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 762,
+      "standalone": true
+    },
+    {
+      "index": 22,
+      "name": "#check",
+      "code": "#check (Even)\n#check Even.zero\n#check Even.succ_succ\n",
+      "context": 2366,
+      "contextEnd": 2366,
+      "studentLine": 597,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 795
+    },
+    {
+      "index": 23,
+      "name": "namespace",
+      "code": "namespace Even\n\nexample : Even 4 := by\n  apply succ_succ; apply succ_succ; exact zero\n",
+      "context": 2366,
+      "contextEnd": 2382,
+      "studentLine": 616,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 822
+    },
+    {
+      "index": 24,
+      "name": "example",
+      "code": "example : Even 4 := by\n  exact succ_succ (succ_succ zero)\n",
+      "context": 2382,
+      "contextEnd": 2382,
+      "studentLine": 624,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 832
+    },
+    {
+      "index": 25,
+      "name": "example",
+      "code": "example : Even 4 := by\n  constructor; constructor; constructor\n",
+      "context": 2382,
+      "contextEnd": 2382,
+      "studentLine": 630,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 840
+    },
+    {
+      "index": 26,
+      "name": "plus4",
+      "code": "theorem plus4 (n : Nat) (h : Even n) : Even (4 + n) := by\n  rw [Nat.add_comm]\n  exact (succ_succ (succ_succ h))\n",
+      "context": 2382,
+      "contextEnd": 2449,
+      "studentLine": 636,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 848
+    },
+    {
+      "index": 28,
+      "name": "end",
+      "code": "end Even\n",
+      "context": 2505,
+      "contextEnd": 2515,
+      "studentLine": 651,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 872
+    },
+    {
+      "index": 29,
+      "name": "namespace",
+      "code": "namespace Perm3\n\ntheorem rev : Perm3 [1, 2, 3] [3, 2, 1] := by\n  apply trans (l₂ := [2, 3, 1])\n  · apply trans (l₂ := [2, 1, 3])\n    · apply swap12\n    · apply swap23\n  · apply swap12\n",
+      "context": 2515,
+      "contextEnd": 2587,
+      "studentLine": 658,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 881
+    },
+    {
+      "index": 30,
+      "name": "rev'",
+      "code": "theorem rev' : Perm3 [1, 2, 3] [3, 2, 1] := by\n  exact (trans (trans swap12 swap23) swap12)\n",
+      "context": 2587,
+      "contextEnd": 2643,
+      "studentLine": 672,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 900
+    },
+    {
+      "index": 32,
+      "name": "end",
+      "code": "end Perm3\n",
+      "context": 2777,
+      "contextEnd": 2788,
+      "studentLine": 695,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 933
+    },
+    {
+      "index": 33,
+      "name": "Even.inversion",
+      "code": "theorem Even.inversion (n : Nat) (h : Even n) :\n    (n = 0) ∨ ∃ n', n = n' + 2 ∧ Even n' := by\n  cases h with\n  | zero => left; rfl\n  | @succ_succ n h => right; exists n\n",
+      "context": 2788,
+      "contextEnd": 2892,
+      "studentLine": 735,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 994
+    },
+    {
+      "index": 35,
+      "name": "end",
+      "code": "end LePlayground\n",
+      "context": 3020,
+      "contextEnd": 3038,
+      "studentLine": 759,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1025
+    },
+    {
+      "index": 37,
+      "name": "Even.of_succ_succ",
+      "code": "theorem Even.of_succ_succ (n : Nat) (h : Even (n + 2)) : Even n := by\n  apply inversion at h\n  obtain ⟨⟨⟩⟩ | ⟨n', ⟨h₁, h₂⟩⟩ := h\n  injections h₁ heq\n  subst heq\n  exact h₂\n",
+      "context": 3038,
+      "contextEnd": 3117,
+      "studentLine": 777,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1055
+    },
+    {
+      "index": 38,
+      "name": "example",
+      "code": "example (n : Nat) (h : Even (n + 2)) : Even n := by\n  inversion h; assumption\n",
+      "context": 3117,
+      "contextEnd": 3117,
+      "studentLine": 805,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1099
+    },
+    {
+      "index": 39,
+      "name": "example",
+      "code": "example : ¬ Even 1 := by\n  intro h; apply Even.inversion at h\n  obtain ⟨⟨⟩⟩ | ⟨n', ⟨h₁, h₂⟩⟩ := h\n  injections\n\nexample : ¬ Even 1 := by\n  intro h; inversion h\n",
+      "context": 3117,
+      "contextEnd": 3117,
+      "studentLine": 813,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1110
+    },
+    {
+      "index": 42,
+      "name": "example",
+      "code": "example (n m o : Nat) (h : [n, m] = [o, o]) : [n] = [m] := by\n  inversion h; rfl\n\nexample (n : Nat) (h : n + 1 = 0) : 2 + 2 = 5 := by\n  inversion h\n",
+      "context": 3263,
+      "contextEnd": 3263,
+      "studentLine": 850,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1165
+    },
+    {
+      "index": 43,
+      "name": "example",
+      "code": "example (n : Nat) (h : Even (n * n)) :\n  n * n = 0 ∨ ∃ m, n * n = m + 2 := by\n  cases h\n",
+      "context": 3263,
+      "contextEnd": 3263,
+      "studentLine": 866,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1182,
+      "standalone": true
+    },
+    {
+      "index": 44,
+      "name": "example",
+      "code": "example (n : Nat) (h : Even (n * n)) :\n  n * n = 0 ∨ ∃ m, n * n = m + 2 := by\n  inversion h with\n  | zero => left; assumption\n  | succ_succ m' _ _ _ => right; exists m'\n",
+      "context": 3263,
+      "contextEnd": 3263,
+      "studentLine": 877,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1196
+    },
+    {
+      "index": 46,
+      "name": "example",
+      "code": "example (n : Nat) (h : Even n) : Nat.Even n := by\n  inversion h with\n  | zero => exists 0 -- The first case can be solved trivially.\n  | succ_succ n' h' =>\n",
+      "context": 3263,
+      "contextEnd": 3263,
+      "studentLine": 920,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1260,
+      "standalone": true
+    },
+    {
+      "index": 47,
+      "name": "Even.nat_even",
+      "code": "theorem Even.nat_even (n : Nat) (h : Even n) : Nat.Even n := by\n  induction h with\n  | zero => exists 0 -- (`0 = double 0` is closed by `exists`'s final `rfl`)\n  | succ_succ h' ih =>\n    let ⟨k, hk⟩ := ih\n    exists k + 1; rw [Nat.double_succ, hk]\n",
+      "context": 3263,
+      "contextEnd": 3336,
+      "studentLine": 954,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1299
+    },
+    {
+      "index": 48,
+      "name": "Even.iff_nat_even",
+      "code": "theorem Even.iff_nat_even (n : Nat) : Even n ↔ Nat.Even n := by\n  apply Iff.intro\n  · intro h; exact nat_even _ h\n  · intro ⟨k, hk⟩; rw [hk]; exact double k\n",
+      "context": 3336,
+      "contextEnd": 3409,
+      "studentLine": 969,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1319
+    },
+    {
+      "index": 53,
+      "name": "List.In'",
+      "code": "inductive List.In' {α : Type} (x : α) : List α → Prop\n  | head {l : List α} : In' x (x :: l)\n  | tail {y : α} {l : List α} (h : In' x l) : In' x (y :: l)\n",
+      "context": 3717,
+      "contextEnd": 3872,
+      "studentLine": 1037,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1411
+    },
+    {
+      "index": 56,
+      "name": "Diagonal",
+      "code": "def Diagonal {α : Type} (r : α → α → Prop) := ∀ {x y}, r x y → x = y\n",
+      "context": 3958,
+      "contextEnd": 4028,
+      "studentLine": 1091,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1479
+    },
+    {
+      "index": 57,
+      "name": "closure_of_diagonal_is_diagonal",
+      "code": "theorem closure_of_diagonal_is_diagonal {α : Type} (r : α → α → Prop)\n    (hDiag : Diagonal r) :\n    Diagonal (ReflTransGen r) := by\n  intro x y h\n  induction h with\n  | step hr => rw [hDiag hr]\n  | refl => rfl\n  | trans _ _ ihxy ihyz => rw [ihxy, ihyz]\n",
+      "context": 4028,
+      "contextEnd": 4170,
+      "studentLine": 1095,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1485
+    },
+    {
+      "index": 61,
+      "name": "namespace",
+      "code": "namespace Perm3\n\ntheorem symm {α} (l₁ l₂ : List α)\n    (h : Perm3 l₁ l₂) : Perm3 l₂ l₁ := by\n  induction h with\n  | swap12 => constructor\n  | swap23 => constructor\n  | trans _ _ ih₁₂ ih₂₃ =>\n    exact trans ih₂₃ ih₁₂\n",
+      "context": 4368,
+      "contextEnd": 4470,
+      "studentLine": 1160,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1568
+    },
+    {
+      "index": 62,
+      "name": "example",
+      "code": "example (n m : Nat) (h : n + 0 = m) : n = m + 0 := by\n  rw [Nat.add_zero] at h ⊢\n  assumption\n",
+      "context": 4470,
+      "contextEnd": 4470,
+      "studentLine": 1175,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1584
+    },
+    {
+      "index": 63,
+      "name": "example",
+      "code": "example (hIn : x ∈ [1, 2, 3]) : x ∈ [2, 1, 3] := by\n  rw [List.mem_cons, List.mem_cons] at *\n  exact or_left_comm.mp hIn\n",
+      "context": 4470,
+      "contextEnd": 4470,
+      "studentLine": 1183,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1594
+    },
+    {
+      "index": 68,
+      "name": "namespace",
+      "code": "namespace LePlayground\n",
+      "context": 4751,
+      "contextEnd": 4775,
+      "studentLine": 1243,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1687
+    },
+    {
+      "index": 80,
+      "name": "Lt",
+      "code": "def Lt (n m : Nat) : Prop := Le (n + 1) m\n\nscoped infix:50 (priority := high) \" < \" => Lt\n",
+      "context": 5627,
+      "contextEnd": 5718,
+      "studentLine": 1361,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1886
+    },
+    {
+      "index": 81,
+      "name": "Ge",
+      "code": "def Ge (m n : Nat) : Prop := Le n m\n\nscoped infix:50 (priority := high) \" ≥ \" => Ge\n\nexample (m n : Nat) (h : m ≥ n) : n ≤ m := by\n  rw [Ge] at h\n  assumption\n",
+      "context": 5718,
+      "contextEnd": 5803,
+      "studentLine": 1368,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 1895
+    },
+    {
+      "index": 90,
+      "name": "end",
+      "code": "end LePlayground\n",
+      "context": 6437,
+      "contextEnd": 6455,
+      "studentLine": 1468,
+      "sourcePath": "LF/IndProp.lean",
+      "sourceLine": 2031
     }
   ]
 }

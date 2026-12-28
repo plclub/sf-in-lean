@@ -28,6 +28,7 @@ Usage:
 
 import difflib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -41,9 +42,20 @@ GOLDEN_CHAPTERS = [
     ("lf", "solutions", "IndProp"),
 ]
 
+# SFLMeta/BuildStamp.lean embeds the current commit's short hash and commit
+# date into every generated chapter, so this reliably differs between any two
+# commits -- including the one that commits a fresh golden snapshot and every
+# commit after it. It says nothing about whether web_exercises.py's output is
+# right, so it is normalized out before comparing or saving a snapshot.
+_BUILD_STAMP_RE = re.compile(
+    r"Source revision: [0-9a-f]+, committed \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC"
+)
+_BUILD_STAMP_PLACEHOLDER = "Source revision: <normalized for golden comparison>"
+
 
 def pretty(data: dict) -> str:
-    return json.dumps(data, indent=2, ensure_ascii=False, sort_keys=False) + "\n"
+    text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=False) + "\n"
+    return _BUILD_STAMP_RE.sub(_BUILD_STAMP_PLACEHOLDER, text)
 
 
 def main() -> None:
