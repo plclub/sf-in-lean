@@ -1,5 +1,9 @@
 {
   "_comment": "Per-volume chapter allow-list for scripts/package_release.py. A volume listed here is trimmed to exactly these chapters (in the volume's own file order); an omitted volume builds every chapter currently in <VOL>.lean. Chapter names are the bare identifiers after 'LF.'/'HL.'/'TS.' in that file's import/include lines.",
+  "_web_lean": {
+    "_comment": "Controls the in-browser exercise editor in the release, shared by every volume (one Lean WebAssembly runtime, baked into the HTML as SFL_LEAN_RUNTIME/SFL_LEAN_VERSION). 'runtime' is the URL path the released site will serve the runtime (lean.js, lean.wasm, the packed library) at, resolved client-side against the book's own page -- so it must be reachable from the deployed site, not a local filesystem path; deploy the runtime files there separately (see scripts/README.md). Set this key to null, or drop it, to release without the in-browser editor (SFL_WEB_LEAN=0) rather than shipping 'Try it here' buttons with nowhere to fetch Lean from.",
+    "runtime": "/~cis5000/current/lean/"
+  },
   "lf": ["Preface", "Basics", "Induction", "UsingLean", "Lists", "Poly", "Tactics", "Logic", "IndProp", "ProofObjects", "Automation", "Typeclasses", "Postscript"],
   "hl": ["Preface", "Slang", "Imp", "Equiv", "Hoare", "Hoare2" ],
   "ts": ["Preface", "Slang", "Smallstep", "Types", "Stlc", "StlcProp", "MoreStlc", "Sub", "References" ]
