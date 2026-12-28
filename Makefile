@@ -136,6 +136,34 @@ serve: all
 serve-web:
 	python3 scripts/serve_web.py _out/$(VARIANT)/html $(LEAN_RUNTIME)
 
+# Headless end-to-end smoke test of the in-browser exercise editor, in a
+# real (headless) Chromium with a real Lean WebAssembly runtime: see
+# scripts/web-smoke-test/smoke.mjs and scripts/README.md for what it checks
+# and why it is not run in CI. Needs Node.js and the same kind of local Lean
+# WebAssembly runtime directory as serve-web above (LEAN_RUNTIME).
+#
+#   make web-smoke-test-install                             # once: Node
+#                                                            # deps + Chromium
+#   make web-smoke-test LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
+#   make web-smoke-test VOL=hl CHAPTER=Imp EXERCISE=some_exercise \
+#        LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
+VOL ?= lf
+CHAPTER ?= Basics
+EXERCISE ?= nand
+PORT ?= 8765
+
+web-smoke-test-install:
+	cd scripts/web-smoke-test && npm install && npx playwright install chromium
+
+web-smoke-test: $(VOL)-student $(VOL)-solutions
+	@test -n "$(LEAN_RUNTIME)" || { echo "usage: make web-smoke-test LEAN_RUNTIME=<dir> [VOL=... CHAPTER=... EXERCISE=...]" >&2; exit 1; }
+	python3 scripts/serve_web.py _out/$(VOL)/student/html $(LEAN_RUNTIME) $(PORT) & \
+	server=$$!; \
+	trap 'kill $$server 2>/dev/null' EXIT; \
+	sleep 1; \
+	node scripts/web-smoke-test/smoke.mjs http://127.0.0.1:$(PORT) $(CHAPTER) $(EXERCISE) \
+	  _out/$(VOL)/solutions/html/sfl-lean/data/$(CHAPTER).json
+
 # Package a local release (student html/ + lean/ per volume) for the course
 # webpage. scripts/release_chapters.json controls everything: which volumes
 # get released (an omitted volume is skipped) and, per volume, which chapters

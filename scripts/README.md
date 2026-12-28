@@ -1,1 +1,52 @@
 The scripts in this directory are largely AI-generated.
+
+## Testing the in-browser exercise editor
+
+`web_exercises.py` writes the data (`_out/<vol>/<variant>/html/sfl-lean/data/*.json`)
+that drives the in-browser exercise editor (`web/sfl-lean/`): for each
+exercise, the context it builds on and the student's or solution's own code,
+split out of each chapter's generated Lean source. Getting that splitting
+wrong is easy to miss just by reading the code — a boundary one line off can
+still produce something that happens to compile — so three complementary
+checks cover it from different angles:
+
+* **`check_web_exercises.py`** reconstructs, in Python, exactly the file the
+  in-browser editor's own `compose()`/`playgroundFile()`
+  (`web/sfl-lean/sfl-lean.js`) build from that data, and checks it with the
+  real, native Lean toolchain (`lake env lean`) instead of the browser's
+  WebAssembly one. For every exercise, it checks that the real solution
+  (from a `solutions` build) elaborates with no error, and that the
+  `sorry`-stubbed starting point (from a `student` build) elaborates with no
+  error *other than* the `sorry` itself. Run `make <vol>-student` and `make
+  <vol>-solutions` first, then `python3 scripts/check_web_exercises.py
+  <vol>`.
+
+* **`check_web_exercises_golden.py`** catches a kind of mistake the check
+  above cannot: two different exercise/context boundaries can both
+  independently type-check, while one of them is wrong (an extra chapter's
+  proof included, a block silently dropped, …). It diffs the exact JSON
+  `web_exercises.py` writes for a handful of representative chapters
+  (`GOLDEN_CHAPTERS` in the script) against a snapshot committed under
+  `scripts/golden/`, so any change shows up as an ordinary reviewable diff.
+  If a change is intended, rerun with `--update` and commit the new
+  snapshot(s).
+
+  Both of the above run in CI on every build (`.github/workflows/ci.yml`),
+  right after `make all`, which already builds the data they need.
+
+* **`web-smoke-test/smoke.mjs`** is the one check that actually exercises
+  `web/sfl-lean/{sfl-lean,lean-worker}.js` and the WebAssembly runtime
+  itself, via a real (headless) Chromium: it opens an exercise, types the
+  real solution, and confirms Lean accepts it; then types a deliberately
+  wrong answer and confirms it's rejected. This is **not** wired into CI —
+  it needs a real Lean WebAssembly runtime (100+ MB) and a Chromium
+  download (also sizable), neither of which belongs in every CI run — so run
+  it by hand after a change to `web/sfl-lean/` or `scripts/serve_web.py`.
+
+  Dependencies: Node.js, the `playwright` npm package, and the Chromium
+  binary `playwright install` downloads (a separate step from `npm
+  install`). `make web-smoke-test-install` does both, once; then `make
+  web-smoke-test LEAN_RUNTIME=<a Lean WebAssembly runtime dir>` builds the
+  book, serves it, and runs the check (see the `web-smoke-test` targets in
+  the Makefile, and `smoke.mjs`'s own header comment, for how to get a
+  runtime directory and for the `VOL`/`CHAPTER`/`EXERCISE` overrides).

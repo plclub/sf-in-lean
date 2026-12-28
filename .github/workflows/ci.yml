@@ -57,6 +57,15 @@ jobs:
       # any variant turns the executable's exit code (and so this step) red.
       - run: make all
 
+      # `make all` already builds LF's student and solutions variants, which
+      # is all scripts/web_exercises.py's data these two checks need (see
+      # scripts/README.md for what each one catches).
+      - name: Check LF's web exercises against native Lean
+        run: python3 scripts/check_web_exercises.py lf
+
+      - name: Check LF's web-exercise data against golden snapshots
+        run: python3 scripts/check_web_exercises_golden.py
+
       - name: Save generated project dependencies
         if: ${{ success() && steps.generated-packages.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
