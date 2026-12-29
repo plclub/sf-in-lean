@@ -56,7 +56,12 @@ jobs:
       # one. The `make` targets run the `lf_*` executables, which write the
       # extracted Lean sources and then `lake build` them; a compile failure in
       # any variant turns the executable's exit code (and so this step) red.
+      # SFL_WEB_LEAN=1 so this also generates the in-browser exercise editor's
+      # per-chapter data (off by default otherwise) for the web-exercises job
+      # below to check.
       - run: make all
+        env:
+          SFL_WEB_LEAN: "1"
 
       - name: Save generated project dependencies
         if: ${{ success() && steps.generated-packages.outputs.cache-hit != 'true' }}

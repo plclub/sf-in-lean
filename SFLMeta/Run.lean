@@ -16,10 +16,11 @@ read from the environment at build time so one book build can point at any
 host.  Each value becomes a `data-` attribute of the editor's script tag; an
 unset value is left out and the script's default applies. -/
 structure WebLeanSettings where
-  /-- Whether to include the editor at all.  Defaults to `true`; set
-  `SFL_WEB_LEAN` to `0`/`false`/`off` for a plain build with no in-browser
-  proof-checking UI, e.g. a deployment with nowhere to host Lean's runtime
-  files (see `web/cloudflare/README.md`). -/
+  /-- Whether to include the editor at all.  Defaults to `false`, a plain
+  build with no in-browser proof-checking UI and nothing extra to set up; set
+  `SFL_WEB_LEAN` to `1`/`true`/`on` to include it (see `web/README.md` for
+  what that needs: a Lean WebAssembly runtime, hosted somewhere, and the two
+  cross-origin-isolation response headers it requires). -/
   enabled : Bool
   /-- Base URL of `lean.js`, `lean.wasm`, `lean-lib-files.json` and `lean-lib/`;
   by default `sfl-lean/runtime/`, next to the script. -/
@@ -31,11 +32,11 @@ structure WebLeanSettings where
 
 def WebLeanSettings.fromEnv : IO WebLeanSettings := do
   let get name := return (← IO.getEnv name).filter (!·.isEmpty)
-  let disabled := match ← get "SFL_WEB_LEAN" with
-    | some v => ["0", "false", "off"].contains v.toLower
+  let enabled := match ← get "SFL_WEB_LEAN" with
+    | some v => ["1", "true", "on"].contains v.toLower
     | none => false
   return {
-    enabled := !disabled
+    enabled
     runtime := ← get "SFL_LEAN_RUNTIME"
     version := ← get "SFL_LEAN_VERSION"
     source := (← get "SFL_SOURCE_URL").getD "https://github.com/plclub/sf-in-lean/blob/main/"

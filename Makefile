@@ -56,12 +56,12 @@ define copy-devcontainer
 	cp -r .devcontainer $(1)/.devcontainer
 endef
 
-# Skip generating the in-browser exercise editor's per-chapter data when
-# SFL_WEB_LEAN is 0/false/off — the same switch SFLMeta.Run's
-# WebLeanSettings.fromEnv reads to leave the editor's script tags and assets
-# out of the HTML itself, for a plain build with no in-browser proof-checking.
+# Generate the in-browser exercise editor's per-chapter data only when
+# SFL_WEB_LEAN is 1/true/on — the same switch SFLMeta.Run's
+# WebLeanSettings.fromEnv reads to include the editor's script tags and assets
+# in the HTML itself. A plain build (the default) skips this entirely.
 define web-exercises
-	case "$$(printf '%s' "$$SFL_WEB_LEAN" | tr 'A-Z' 'a-z')" in 0|false|off) ;; *) python3 scripts/web_exercises.py $(1) $(2) ;; esac
+	case "$$(printf '%s' "$$SFL_WEB_LEAN" | tr 'A-Z' 'a-z')" in 1|true|on) python3 scripts/web_exercises.py $(1) $(2) ;; esac
 endef
 
 # ── Volume definitions ────────────────────────────────────────────────────────
@@ -131,7 +131,9 @@ serve: all
 
 # Serve one built variant with the headers in-browser Lean needs, and with a
 # local Lean WebAssembly runtime mounted at sfl-lean/runtime/ (see
-# scripts/serve_web.py), e.g.
+# scripts/serve_web.py). The variant must itself have been built with
+# SFL_WEB_LEAN=1 (the editor is left out of a plain build), e.g.
+#   SFL_WEB_LEAN=1 make lf-student
 #   make serve-web VARIANT=lf/student LEAN_RUNTIME=~/lean4-wasm/public/lean-wasm
 serve-web:
 	python3 scripts/serve_web.py _out/$(VARIANT)/html $(LEAN_RUNTIME)
@@ -155,6 +157,10 @@ PORT ?= 8765
 web-smoke-test-install:
 	cd scripts/web-smoke-test && npm install && npx playwright install chromium
 
+# Forces the editor on for this target's own build, regardless of the
+# ambient SFL_WEB_LEAN, since testing it is the whole point; a target-specific
+# export also covers the prerequisite builds below.
+web-smoke-test: export SFL_WEB_LEAN := 1
 web-smoke-test: $(VOL)-student $(VOL)-solutions
 	@test -n "$(LEAN_RUNTIME)" || { echo "usage: make web-smoke-test LEAN_RUNTIME=<dir> [VOL=... CHAPTER=... EXERCISE=...]" >&2; exit 1; }
 	python3 scripts/serve_web.py _out/$(VOL)/student/html $(LEAN_RUNTIME) $(PORT) & \
