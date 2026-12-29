@@ -18,7 +18,15 @@ For each requested volume (lf / hl / ts):
      one-line "under construction" placeholder. The original chapter files are
      always restored afterward, however the build turns out.
   2. Build the student variant (`lake exe sfl-<vol> student`), which emits
-     _out/<vol>/student/{html,lean}.
+     _out/<vol>/student/{html,lean}. The in-browser exercise editor is baked
+     into that html/ (SFL_LEAN_RUNTIME/SFL_LEAN_VERSION, and the
+     scripts/web_exercises.py data files it reads) per the "_web_lean" entry
+     of the same config file — "runtime" must be a URL path the released
+     site will itself serve the Lean WebAssembly runtime at (the runtime
+     files are not part of this release; deploy them there separately, see
+     scripts/README.md). No "_web_lean.runtime" releases without the editor
+     (SFL_WEB_LEAN=0), the same as a release built before this config key
+     existed.
   3. Delete the placeholder chapters' generated `.lean` files (and their
      `import` lines from the generated project's own <VOL>.lean) from that
      output — an excluded chapter gets an "under construction" page in html/,
@@ -46,6 +54,7 @@ Usage:
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -135,10 +144,41 @@ def git_path_is_clean(path):
     return True
 
 
-def build_student(vol):
+def web_lean_env(config):
+    """Env vars controlling the in-browser exercise editor for this release,
+    from release_chapters.json's "_web_lean" config (see SFLMeta/Run.lean's
+    WebLeanSettings.fromEnv for what each one does). With no "runtime"
+    configured, the editor is left out of the release (SFL_WEB_LEAN=0) rather
+    than shipping "Try it here" buttons with nowhere to fetch Lean from."""
+    web_lean = config.get("_web_lean") or {}
+    runtime = web_lean.get("runtime")
+    if not runtime:
+        return {"SFL_WEB_LEAN": "0"}
+    if not runtime.endswith("/"):
+        # lean-worker.js builds every runtime URL by string concatenation
+        # (runtimeBase + 'lean.wasm' + ...), not relative URL resolution, so a
+        # missing trailing slash silently produces a wrong, concatenated path
+        # instead of a 404 you'd notice.
+        raise SystemExit(f'_web_lean.runtime {runtime!r} must end with "/"')
+    env = {"SFL_WEB_LEAN": "1", "SFL_LEAN_RUNTIME": runtime}
+    if web_lean.get("version"):
+        env["SFL_LEAN_VERSION"] = web_lean["version"]
+    return env
+
+
+def web_lean_enabled(env):
+    """Mirrors the Makefile's `web-exercises` macro's own case statement, so
+    scripts/web_exercises.py is skipped here exactly when it would be there."""
+    return env.get("SFL_WEB_LEAN", "").strip().lower() in ("1", "true", "on")
+
+
+def build_student(vol, env_extra):
     subprocess.run(["scripts/relocate-lake-build.sh"], cwd=REPO_ROOT, check=True)
     subprocess.run(["lake", "build", f"sfl-{vol}"], cwd=REPO_ROOT, check=True)
-    subprocess.run(["lake", "exe", f"sfl-{vol}", "student"], cwd=REPO_ROOT, check=True)
+    env = {**os.environ, **env_extra}
+    subprocess.run(["lake", "exe", f"sfl-{vol}", "student"], cwd=REPO_ROOT, check=True, env=env)
+    if web_lean_enabled(env_extra):
+        subprocess.run(["python3", "scripts/web_exercises.py", vol, "student"], cwd=REPO_ROOT, check=True, env=env)
     copy_devcontainer(REPO_ROOT / f"_out/{vol}/student/lean")
 
 
@@ -223,8 +263,10 @@ def copy_release(vol, out_dir, keep_lake):
 
 
 def load_config(config_path):
-    data = json.loads(config_path.read_text())
-    return {k: v for k, v in data.items() if k in ALL_VOLUMES}
+    """The full parsed release_chapters.json: per-volume chapter allow-lists
+    plus the "_web_lean" runtime config (see web_lean_env); callers needing
+    just the allow-lists filter to ALL_VOLUMES themselves."""
+    return json.loads(config_path.read_text())
 
 
 def main():
@@ -248,6 +290,12 @@ def main():
     volumes = [v for v in ALL_VOLUMES if v in config]
     if not volumes:
         raise SystemExit(f"no volumes listed in {args.config}; nothing to release")
+
+    env_extra = web_lean_env(config)
+    if web_lean_enabled(env_extra):
+        print(f"in-browser exercise editor: runtime = {env_extra['SFL_LEAN_RUNTIME']}")
+    else:
+        print(f"no _web_lean.runtime in {args.config}: releasing without the in-browser exercise editor")
 
     out_dir = REPO_ROOT / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -292,7 +340,7 @@ def main():
             if excluded:
                 print(f"placeholder'd {len(excluded)} excluded chapter(s): {excluded}")
 
-            build_student(vol)
+            build_student(vol, env_extra)
             strip_excluded_from_lean_output(vol, excluded)
             strip_unneeded_crossvol(vol, excluded)
 
