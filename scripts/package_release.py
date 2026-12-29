@@ -160,7 +160,7 @@ def web_lean_env(config):
         # missing trailing slash silently produces a wrong, concatenated path
         # instead of a 404 you'd notice.
         raise SystemExit(f'_web_lean.runtime {runtime!r} must end with "/"')
-    env = {"SFL_LEAN_RUNTIME": runtime}
+    env = {"SFL_WEB_LEAN": "1", "SFL_LEAN_RUNTIME": runtime}
     if web_lean.get("version"):
         env["SFL_LEAN_VERSION"] = web_lean["version"]
     return env
@@ -169,7 +169,7 @@ def web_lean_env(config):
 def web_lean_enabled(env):
     """Mirrors the Makefile's `web-exercises` macro's own case statement, so
     scripts/web_exercises.py is skipped here exactly when it would be there."""
-    return env.get("SFL_WEB_LEAN", "").strip().lower() not in ("0", "false", "off")
+    return env.get("SFL_WEB_LEAN", "").strip().lower() in ("1", "true", "on")
 
 
 def build_student(vol, env_extra):
@@ -292,10 +292,10 @@ def main():
         raise SystemExit(f"no volumes listed in {args.config}; nothing to release")
 
     env_extra = web_lean_env(config)
-    if "SFL_WEB_LEAN" in env_extra:
-        print(f"no _web_lean.runtime in {args.config}: releasing without the in-browser exercise editor")
-    else:
+    if web_lean_enabled(env_extra):
         print(f"in-browser exercise editor: runtime = {env_extra['SFL_LEAN_RUNTIME']}")
+    else:
+        print(f"no _web_lean.runtime in {args.config}: releasing without the in-browser exercise editor")
 
     out_dir = REPO_ROOT / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
