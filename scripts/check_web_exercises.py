@@ -31,13 +31,21 @@ Run `make <vol>-solutions` and `make <vol>-student` first, so
 `_out/<vol>/{solutions,student}/html/sfl-lean/data/` both hold each chapter's
 data.
 
-Usage: python3 scripts/check_web_exercises.py <vol> [<chapter>...]
+Usage: python3 scripts/check_web_exercises.py <vol> [<chapter>...] [--workers N]
   <vol>        lf, hl, or ts
   <chapter>    only check these chapters (bare names, e.g. `Basics`); default
                is every chapter with a data file in both variants.
+  --workers N  how many `lake env lean` checks to run at once (default: the
+               machine's CPU count). Each exercise's solution and student
+               stub are independent, read-only checks, so this is safe to
+               raise; it mainly helps because each one is its own process
+               (most of the wall-clock cost here is one process per check,
+               not CPU-bound work this machine is short on).
 """
 
+import concurrent.futures
 import json
+import os
 import re
 import subprocess
 import sys
@@ -151,11 +159,28 @@ def check_student_stub(chapter: str, data: dict, exercise: dict) -> list[str]:
     return []
 
 
+def parse_args(argv: list[str]) -> tuple[list[str], int]:
+    """Pull an optional `--workers N` (any position) out of argv, returning the
+    remaining positional args and the worker count (CPU count if unset)."""
+    workers = os.cpu_count() or 4
+    rest = []
+    it = iter(argv)
+    for a in it:
+        if a == "--workers":
+            workers = int(next(it))
+        elif a.startswith("--workers="):
+            workers = int(a.split("=", 1)[1])
+        else:
+            rest.append(a)
+    return rest, workers
+
+
 def main() -> None:
-    if len(sys.argv) < 2:
+    args, workers = parse_args(sys.argv[1:])
+    if not args:
         sys.exit(__doc__)
-    vol = sys.argv[1].lower()
-    only = set(sys.argv[2:])
+    vol = args[0].lower()
+    only = set(args[1:])
     sol_dir = ROOT / "_out" / vol / "solutions" / "html" / "sfl-lean" / "data"
     stu_dir = ROOT / "_out" / vol / "student" / "html" / "sfl-lean" / "data"
     for d, variant in [(sol_dir, "solutions"), (stu_dir, "student")]:
@@ -163,7 +188,11 @@ def main() -> None:
             sys.exit(f"{d} does not exist; run `make {vol}-{variant}` first.")
 
     problems = []
-    n_exercises = 0
+    # Each tuple is one independent `lake env lean` check to run; solution and
+    # student-stub checks for the same exercise are two separate jobs, so a
+    # slow chapter's checks can run alongside other chapters' instead of
+    # gating them.
+    jobs: list[tuple[str, str, object, dict]] = []
     for sol_path in sorted(sol_dir.glob("*.json")):
         chapter = sol_path.stem
         if only and chapter not in only:
@@ -177,13 +206,28 @@ def main() -> None:
         stu_by_name = {e["name"]: e for e in stu_data["exercises"]}
         print(f"{chapter}: {len(sol_data['exercises'])} exercises", file=sys.stderr)
         for exercise in sol_data["exercises"]:
-            n_exercises += 1
-            problems += check_solution(chapter, sol_data, exercise)
+            jobs.append(("solution", chapter, sol_data, exercise))
             stu_exercise = stu_by_name.get(exercise["name"])
             if stu_exercise is None:
                 problems.append(f"{chapter}/{exercise['name']}: no matching exercise in the student data")
                 continue
-            problems += check_student_stub(chapter, stu_data, stu_exercise)
+            jobs.append(("student", chapter, stu_data, stu_exercise))
+
+    n_exercises = sum(1 for kind, *_ in jobs if kind == "solution")
+
+    def run_job(job: tuple[str, str, object, dict]) -> list[str]:
+        kind, chapter, data, exercise = job
+        if kind == "solution":
+            return check_solution(chapter, data, exercise)
+        return check_student_stub(chapter, data, exercise)
+
+    print(f"running {len(jobs)} checks ({n_exercises} exercises) across {workers} worker(s)...",
+          file=sys.stderr)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        # map() preserves job order in the results, regardless of completion
+        # order, so output stays deterministic run to run.
+        for result in pool.map(run_job, jobs):
+            problems += result
 
     if problems:
         print(f"{len(problems)} problem(s) found checking {n_exercises} exercises:")
