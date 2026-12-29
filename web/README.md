@@ -9,12 +9,9 @@ setup used for the project's own public demo.
 
 ## Not hosting it at all
 
-If you'd rather ship a plain book with no in-browser proof-checking (e.g. you
-have nowhere to host Lean's ~280 MB WebAssembly runtime), build with
-`SFL_WEB_LEAN=0` (also accepts `false`/`off`, any case) and the editor's
-script tags, CSS, asset files, and per-chapter exercise data are all left out
-entirely. This is the default `make`/CI build's only requirement-free option;
-everything below is for projects that do want the feature.
+A plain book with no in-browser proof-checking is the default. To add
+the feature, build with `SFL_WEB_LEAN=1` (also accepts `true`/`on`, any case)
+instead — everything below is for projects that do want it.
 
 ## What hosting it needs
 
@@ -48,9 +45,10 @@ for production use.
 
 1. Get a Lean WebAssembly runtime directory (see `cloudflare/README.md` for
    where the project's own copy comes from).
-2. Build with the runtime's eventual URL and version baked in:
+2. Build with the editor turned on and the runtime's eventual URL and
+   version baked in:
    ```
-   SFL_LEAN_RUNTIME=/lean/ SFL_LEAN_VERSION=<build id> make <vol>-student
+   SFL_WEB_LEAN=1 SFL_LEAN_RUNTIME=/lean/ SFL_LEAN_VERSION=<build id> make <vol>-student
    ```
 3. Upload the built HTML (`_out/<vol>/student/html/`) plus the runtime
    directory under that same path (e.g. `/lean/`), and serve every page with

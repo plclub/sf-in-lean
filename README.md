@@ -1,12 +1,17 @@
 # Software Foundations in Lean
 
-This repository contains the sources for the _Software Foundations in Lean_ textbook series. Browsable, HTML-rendered versions of this series are hosted at [Penn's CIS 5000 course](https://www.engineering.upenn.edu/~cis5000/current/textbooks.html).
+This repository contains the sources for the _Software Foundations in Lean_ textbook series. 
+Browsable, HTML-rendered versions of this series are hosted at 
+[Penn's CIS 5000 course](https://www.engineering.upenn.edu/~cis5000/current/textbooks.html).
 
 ## Status and how to contribute
 
-SF-in-Lean now comprises two complete volumes, _Logical Foundations_ and _Hoare Logic_. These are ready for use. The third volume, _Type Systems_, is drafted and should be tidied up by the end of 2026.
+SF-in-Lean now comprises three complete volumes, _Logical Foundations_, _Hoare Logic_, and
+_Type Systems_.
 
-Translations of further volumes of the [original _Software Foundations_](https://softwarefoundations.cis.upenn.edu/) from Rocq to Lean will follow in due course.
+Translations of further volumes of the 
+[original _Software Foundations_](https://softwarefoundations.cis.upenn.edu/) 
+from Rocq to Lean will follow in due course.
 
 If you would like to help: Please send PRs or suggestions for improvement! 
 Or, if you have time and interest to make a bigger commitment to the
@@ -35,6 +40,21 @@ per-chapter build target: a whole volume is the smallest unit.)
 
 The first build compiles the whole Lean toolchain's dependencies and
 takes a while; later builds are incremental.
+
+## The in-browser exercise editor
+
+You can build a version of the web-hosted volumes that lets readers
+complete the exercises and make other changes in their browser. These are checked
+using a fork of Lean that runs locally as WebAssembly,
+[cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0). In-browser
+exercises are disabled by default; enabling them is a separate build step:
+
+    SFL_WEB_LEAN=1 make lf-student
+    make serve-web VARIANT=lf/student LEAN_RUNTIME=<path to a Lean WebAssembly runtime>
+
+See [scripts/README.md](scripts/README.md) and [web/README.md](web/README.md)
+for how to obtain or build a runtime directory, and for every other related
+`make` target.
 
 ## Repository organization
 
