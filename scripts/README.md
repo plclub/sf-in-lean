@@ -56,7 +56,16 @@ checks cover it from different angles:
 `package_release.py` reads a `"_web_lean"` entry from its config
 (`scripts/release_chapters.json`) to decide whether the release it packages
 includes the in-browser exercise editor, and if so where its built HTML
-should expect to find the Lean WebAssembly runtime:
+should expect to find the Lean WebAssembly runtime. By default there's no
+active `"runtime"` key, so a release is packaged without the editor — the
+same opt-in posture as the book's own build. The real course-site path is
+kept on hand as a disabled default:
+
+```json
+"_web_lean": { "_runtime_default": "/~cis5000/current/lean/" }
+```
+
+To release with the editor, rename `_runtime_default` to `runtime`:
 
 ```json
 "_web_lean": { "runtime": "/~cis5000/current/lean/" }
@@ -69,9 +78,6 @@ which the packager does not build or copy; deploy them there separately.
 **Keep the trailing slash**: `lean-worker.js` builds every runtime URL by
 plain string concatenation (`runtimeBase + 'lean.wasm' + …`), not relative
 URL resolution, so a missing trailing slash silently produces a wrong,
-concatenated path (`…leanlean.wasm`) instead of a 404 you'd notice.
-(see "Hosting Lean's files yourself" in PR #503's description, or
-`web/cloudflare/` for the Cloudflare-specific build-and-upload setup). Drop
-the key, or set it to `null`, to package a release without the editor at
-all (`SFL_WEB_LEAN=0`) rather than shipping "Try it here" buttons with
-nowhere to fetch Lean from.
+concatenated path (`…leanlean.wasm`) instead of a 404 you'd notice. (See
+"Hosting Lean's files yourself" in PR #503's description, or
+`web/cloudflare/` for the Cloudflare-specific build-and-upload setup.)
