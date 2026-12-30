@@ -41,21 +41,6 @@ per-chapter build target: a whole volume is the smallest unit.)
 The first build compiles the whole Lean toolchain's dependencies and
 takes a while; later builds are incremental.
 
-## The in-browser exercise editor
-
-You can build a version of the web-hosted volumes that lets readers
-complete the exercises and make other changes in their browser. These are checked
-using a fork of Lean that runs locally as WebAssembly,
-[cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0). In-browser
-exercises are disabled by default; enabling them is a separate build step:
-
-    SFL_WEB_LEAN=1 make lf-student
-    make serve-web VARIANT=lf/student LEAN_RUNTIME=<path to a Lean WebAssembly runtime>
-
-See [scripts/README.md](scripts/README.md) and [web/README.md](web/README.md)
-for how to obtain or build a runtime directory, and for every other related
-`make` target.
-
 ## Repository organization
 
 Each volume has its own top-level directory - `LF`, `HL`, and `TS` - each
@@ -85,6 +70,21 @@ homework exercises done by students. We do not keep the solutions
 private because GenAI makes this pointless: Anyone can now generate
 solutions to any exercise. The solutions aim to show well engineered
 proofs.
+
+## The in-browser exercise editor (EXPERIMENTAL)
+
+You can build a version of the web-hosted volumes that lets readers
+complete the exercises and make other changes in their browser. These are checked
+using a fork of Lean that runs locally as WebAssembly,
+[cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0). In-browser
+exercises are disabled by default; enabling them is a separate build step:
+
+    SFL_WEB_LEAN=1 make lf-student
+    make serve-web VARIANT=lf/student LEAN_RUNTIME=<path to a Lean WebAssembly runtime>
+
+See [scripts/README.md](scripts/README.md) and [web/README.md](web/README.md)
+for how to obtain or build a runtime directory, a list of related `make` targets,
+and any known issues.
 
 ## Contributing
 

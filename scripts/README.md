@@ -48,8 +48,9 @@ checks cover it from different angles:
   install`). `make web-smoke-test-install` does both, once; then `make
   web-smoke-test LEAN_RUNTIME=<a Lean WebAssembly runtime dir>` builds the
   book, serves it, and runs the check (see the `web-smoke-test` targets in
-  the Makefile, and `smoke.mjs`'s own header comment, for how to get a
-  runtime directory and for the `VOL`/`CHAPTER`/`EXERCISE` overrides).
+  the Makefile for the `VOL`/`CHAPTER`/`EXERCISE` overrides, and
+  `../web/README.md`'s "Getting the Lean WebAssembly runtime" for how to
+  build or obtain a runtime directory).
 
 ## Releasing with the in-browser exercise editor
 
@@ -58,7 +59,9 @@ checks cover it from different angles:
 includes the in-browser exercise editor, and if so where its built HTML
 should expect to find the Lean WebAssembly runtime. By default there's no
 active `"runtime"` key, so a release is packaged without the editor — the
-same opt-in posture as the book's own build. The real course-site path is
+same opt-in posture as the book's own build. **The editor is experimental**
+— see `web/README.md`'s "Known issues" section for a known bug before
+releasing with it enabled. The real course-site path is
 kept on hand as a disabled default:
 
 ```json
@@ -74,10 +77,12 @@ To release with the editor, rename `_runtime_default` to `runtime`:
 `runtime` is a URL path (resolved client-side against the book's own page),
 not a local filesystem path — it must be where the *deployed* site will
 itself serve `lean.js`, `lean.wasm`, `lean-lib-files.json` and `lean-lib/`,
-which the packager does not build or copy; deploy them there separately.
-**Keep the trailing slash**: `lean-worker.js` builds every runtime URL by
-plain string concatenation (`runtimeBase + 'lean.wasm' + …`), not relative
-URL resolution, so a missing trailing slash silently produces a wrong,
-concatenated path (`…leanlean.wasm`) instead of a 404 you'd notice. (See
-"Hosting Lean's files yourself" in PR #503's description, or
-`web/cloudflare/` for the Cloudflare-specific build-and-upload setup.)
+which the packager does not build or copy; deploy them there separately —
+see `../web/README.md`'s "Getting the Lean WebAssembly runtime" for how to
+build or obtain that runtime directory, and "Putting a copy on your own
+server" for deploying it. **Keep the trailing slash**: `lean-worker.js`
+builds every runtime URL by plain string concatenation (`runtimeBase +
+'lean.wasm' + …`), not relative URL resolution, so a missing trailing slash
+silently produces a wrong, concatenated path (`…leanlean.wasm`) instead of a
+404 you'd notice. (`web/cloudflare/` has the Cloudflare-specific
+build-and-upload setup on top of that.)
