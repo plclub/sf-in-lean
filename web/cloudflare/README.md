@@ -5,6 +5,8 @@ This directory is **only** for deploying the browser-runnable book to
 Cloudflare Pages + R2, the way the public demo (https://sf-lean.pages.dev/) is
 hosted. It is not needed to self-host the book anywhere else — see
 `../README.md` for that — and nothing outside `web/cloudflare/` depends on it.
+**The in-browser editor this deploys is experimental** — see `../README.md`'s
+"Known issues" section for a known bug.
 
 - `build-pages-dist.sh` — assembles `dist/` (the Pages build output) from a
   built HTML variant and a Lean WebAssembly runtime directory.
@@ -17,8 +19,7 @@ hosted. It is not needed to self-host the book anywhere else — see
 - `functions/lean/[[path]].js` — a Pages Function that serves `lean.wasm`
   from R2, since it can't be a static Pages asset.
 
-To build the Lean WebAssembly runtime this deployment packs and serves, the
-fork is https://github.com/cauli/lean4/tree/wasm-v4.35.0; an unpacked copy
-(`lean.js`, `lean-lib-files.json`, `lean-lib/`, the layout of
-`public/lean-wasm/` in https://github.com/cauli/lean4-wasm-in-browser) is
-`build-pages-dist.sh`'s and `pack_library.py`'s input.
+To build the Lean WebAssembly runtime this deployment packs and serves, see
+"Getting the Lean WebAssembly runtime" in `../README.md`: its output
+(`lean.js`, `lean-lib-files.json`, `lean-lib/`) is `build-pages-dist.sh`'s and
+`pack_library.py`'s input.

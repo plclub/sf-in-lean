@@ -7,11 +7,22 @@ example deployment of it (`cloudflare/`). This file covers hosting it
 yourself, anywhere; `cloudflare/README.md` covers the Cloudflare-specific
 setup used for the project's own public demo.
 
+This feature is _experimental_, and at present there is at least one known
+issue, described below.
+
 ## Not hosting it at all
 
 A plain book with no in-browser proof-checking is the default. To add
 the feature, build with `SFL_WEB_LEAN=1` (also accepts `true`/`on`, any case)
 instead — everything below is for projects that do want it.
+
+## Known issues
+
+A bug in the WASM fork this feature depends on
+([cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0)) can make
+some chapters' later exercises fail in the editor with a spurious "Unknown
+constant `_private.0...`" error. Root cause and a proposed fix are at
+[cauli/lean4#7](https://github.com/cauli/lean4/pull/7#issuecomment-8201883603).
 
 ## What hosting it needs
 
@@ -39,12 +50,118 @@ either `lean-lib-files.json` + `lean-lib/` (the `public/lean-wasm/` layout of
 https://github.com/cauli/lean4-wasm-in-browser) or `library-packs.json` +
 `library/` (the packed layout `cloudflare/pack_library.py` produces — see
 below). It's a local dev convenience only: it binds to `127.0.0.1`, not meant
-for production use.
+for production use. See "Getting the Lean WebAssembly runtime" below for how
+to build or obtain a runtime directory in the first place.
+
+## Getting the Lean WebAssembly runtime
+
+This is the one piece the project doesn't build for you: a directory of
+`lean.js`, `lean.wasm`, and Lean's compiled library. It must be built from
+**the same Lean version this project's `lean-toolchain` pins** (currently
+v4.35.0) — a runtime built for a different version will fail to load SFL's
+own compiled `.olean` files.
+
+The runtime comes from a community fork of Lean 4 with WebAssembly support,
+not from upstream Lean: https://github.com/cauli/lean4, on the branch named
+after the matching release (e.g. `wasm-v4.35.0`). **That branch is a moving
+target, under active and sometimes-broken development** — a push can fail CI
+outright, and even a commit whose build succeeds is not guaranteed to behave
+correctly (its own functional `Test` CI step is skipped for the WASM target,
+so "the build succeeded" only means "it compiled"). Always validate whatever
+you pull against a few different chapters with `make web-smoke-test` (step 4
+below) before trusting it: a bad build tends to fail silently, by reporting
+phantom errors on otherwise-correct student code, rather than refusing to
+start.
+
+### 1. Get a built archive
+
+Building the fork from source (its own `docker-wasm/` directory) takes
+30-60+ minutes and ~10GB of disk — only do this if no usable build already
+exists (its `docker-wasm/README.md` covers the Docker-based build, including
+running it under Rosetta on Apple Silicon). Quicker: the fork's own CI builds
+this archive on every push, so pull one of those builds directly with the
+`gh` CLI instead:
+
+```
+git clone https://github.com/cauli/lean4.git    # the plain repo URL, NOT
+cd lean4 && git checkout wasm-v4.35.0           # the /tree/<branch> web URL
+
+# find a run whose "Web Assembly" job succeeded (gh run view <id> lists jobs;
+# a run's overall conclusion can say "failure" from an unrelated step — e.g. a
+# Zulip-notification job — even when the Lean build itself succeeded)
+gh run list --repo cauli/lean4 --branch wasm-v4.35.0
+
+gh run download <run-id> --repo cauli/lean4 \
+  --name "build-Web Assembly" --dir <some directory>
+```
+
+This downloads (and `gh` auto-unzips) a `lean-<version>-linux_wasm32.tar.zst`
+archive — a real build, not a GitHub web page.
+
+### 2. Extract it
+
+```
+zstd -d lean-<version>-linux_wasm32.tar.zst
+tar -xf lean-<version>-linux_wasm32.tar
+```
+
+This gives a `lean-<version>-linux_wasm32/` tree with `bin/{lean.js,lean.wasm}`
+and `lib/lean/` (Lean's compiled library: one `.olean` per module, plus
+several sibling files per module — most of which the browser never asks for;
+see the next step).
+
+### 3. Assemble the runtime directory
+
+`web/sfl-lean/lean-worker.js` only ever fetches, for modules under the `Init`,
+`Std` and `Lean` namespaces: `.olean` (required), `.olean.server` (docstrings,
+for hover), and `.ir`/`.ir.sig` (needed for `#eval` of some library
+functions). Everything else in the raw archive — `.olean.private`, `.ilean`,
+native `.a`/`.so` files, and the `Lake`/`LeanExport` namespaces — is never
+requested by the browser and should **not** be copied into the deployed
+runtime: in one measured build, copying everything came to ~2.1 GB, versus
+~620 MB (including `lean.js`/`lean.wasm` themselves) for only what's actually
+served.
+
+```
+SRC="$(pwd)/lean-<version>-linux_wasm32/lib/lean"
+DST="$(pwd)/runtime"
+mkdir -p "$DST/lean-lib"
+cp "$(pwd)/lean-<version>-linux_wasm32/bin/lean.js" \
+   "$(pwd)/lean-<version>-linux_wasm32/bin/lean.wasm" "$DST/"
+
+(cd "$SRC" && find Init Std Lean \
+    \( -name '*.olean' -o -name '*.olean.server' -o -name '*.ir' -o -name '*.ir.sig' \) \
+    -type f) | while read -r f; do
+  mkdir -p "$DST/lean-lib/$(dirname "$f")"
+  cp "$SRC/$f" "$DST/lean-lib/$f"
+done
+
+find "$DST/lean-lib" -name '*.olean' | sed "s|$DST/lean-lib/||" | sort | \
+  python3 -c "import json,sys; json.dump([l.strip() for l in sys.stdin], open('$DST/lean-lib-files.json','w'), indent=2)"
+```
+
+The result, `runtime/`, is in the layout `make serve-web`,
+`scripts/serve_web.py` and `package_release.py` all expect: `lean.js`,
+`lean.wasm`, `lean-lib-files.json`, `lean-lib/`.
+
+### 4. Validate it
+
+```
+make web-smoke-test-install                               # once
+make web-smoke-test VOL=lf LEAN_RUNTIME=<path to runtime>  # a default exercise
+make web-smoke-test VOL=lf CHAPTER=<Chapter> EXERCISE=<name> LEAN_RUNTIME=<path to runtime>
+```
+
+Try more than one exercise, from more than one chapter, before trusting a
+build for real students — see the warning above about this fork's branch,
+and "Known issues" above for a specific, currently-open bug of exactly this
+kind (correct, previously-working student code falsely reported as having
+"errors").
 
 ## Putting a copy on your own server
 
-1. Get a Lean WebAssembly runtime directory (see `cloudflare/README.md` for
-   where the project's own copy comes from).
+1. Get a Lean WebAssembly runtime directory — see "Getting the Lean
+   WebAssembly runtime" above.
 2. Build with the editor turned on and the runtime's eventual URL and
    version baked in:
    ```

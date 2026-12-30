@@ -261,16 +261,16 @@ Example usage:
 python3 scripts/to_verso.py old/orig-plf-files/Hoare.v HL/Hoare.lean
 ```
 
-### The in-browser exercise editor
+### The in-browser exercise editor (EXPERIMENTAL)
 
 The web-hosted volumes can optionally let readers complete exercises right on
 the page (`SFL_WEB_LEAN=1`; off by default — see the top-level README.md).
 This depends on a fork of Lean compiled to WebAssembly,
 [cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0), maintained
 outside this repo specifically for this purpose — not the Lean toolchain
-`lean-toolchain` pins for everything else. See `web/README.md` for hosting
-it yourself, and `scripts/README.md` for the checks that keep
-`scripts/web_exercises.py`'s output (what the editor actually runs) honest.
+`lean-toolchain` pins for everything else. See `web/README.md` for how to host
+it yourself, and any known issues, and `scripts/README.md` for how the feature 
+is tested.
 
 ## Volumes and Versions
 
