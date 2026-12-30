@@ -3,62 +3,62 @@
   "chapter": "Basics",
   "imports": [],
   "library": [],
-  "skeleton": "inductive Day : Type where\n  | monday\n  | tuesday\n  | wednesday\n  | thursday\n  | friday\n  | saturday\n  | sunday\n\ndef nextWorkingDay (d : Day) : Day :=\n  match d with\n  | Day.monday    => Day.tuesday\n  | Day.tuesday   => Day.wednesday\n  | Day.wednesday => Day.thursday\n  | Day.thursday  => Day.friday\n  | Day.friday    => Day.monday\n  | Day.saturday  => Day.monday\n  | Day.sunday    => Day.monday\n\ninductive MyBool : Type where\n  | true\n  | false\n\nvariable (b : MyBool) (n m : Nat)\n\nset_option pp.fieldNotation false\n\nnamespace MyBool\n\ndef not (b : MyBool) : MyBool :=\n  match b with\n  | MyBool.true => MyBool.false\n  | MyBool.false => MyBool.true\n\ndef and (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => b2\n  | MyBool.false => MyBool.false\n\ndef or (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => MyBool.true\n  | MyBool.false => b2\n\nlocal prefix:40 (priority := high) \"!\" => not\n\nlocal infixl:35 (priority := high) \" && \" => and\n\nlocal infixl:30 (priority := high) \" || \" => or\n\ndef nand (b1 : MyBool) (b2 : MyBool) : MyBool\n  := sorry\n\ntheorem nand_test1 : nand MyBool.true  MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test2 : nand MyBool.false MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test3 : nand MyBool.false MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem nand_test4 : nand MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ndef and3 (b1 : MyBool) (b2 : MyBool) (b3 : MyBool) : MyBool\n  := sorry\n\ntheorem and3_test1 : and3 MyBool.true  MyBool.true  MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem and3_test2 : and3 MyBool.false MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test3 : and3 MyBool.true  MyBool.false MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test4 : and3 MyBool.true  MyBool.true  MyBool.false = MyBool.false := by\n  sorry\n\ntheorem true_and : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and_explained : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and' : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem false_or : ∀ (b : MyBool), (MyBool.false || b) = b := by\n  sorry\n\nend MyBool\n\ninductive RGB : Type where\n  | red\n  | green\n  | blue\n\ninductive Color : Type where\n  | black\n  | white\n  | primary (p : RGB)\n\ndef monochrome (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary p => Bool.false\n\ndef monochrome' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary RGB.red => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary r =>\n    match r with\n    | RGB.red => Bool.true\n    | _ => Bool.false\n\ndef is_weekend (d : Day) : Bool\n  := sorry\n\ntheorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := by\n  sorry\n\ntheorem is_weekend_test2 : is_weekend Day.friday = Bool.false := by\n  sorry\n\ndef isInversion (c1 c2 : Color) : Bool\n  := sorry\n\ntheorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := by\n  sorry\n\ntheorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := by\n  sorry\n\ntheorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true := by\n  sorry\n\ntheorem isInversion_test4 : isInversion (Color.primary RGB.green) (Color.primary RGB.red) = Bool.false := by\n  sorry\n\ndef myFoo : Bool := Bool.true\n\nnamespace Playground\n\ndef myFoo : RGB := RGB.blue\n\nend Playground\n\nnamespace Playground\n\ndef myBar : RGB := myFoo\n\nend Playground\n\nnamespace RGB\n\ndef myBlue : RGB := blue\n\nend RGB\n\ndef RGB.myOtherBlue : RGB := myBlue\n\ndef Day.nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | monday    => tuesday\n  | tuesday   => wednesday\n  | wednesday => thursday\n  | thursday  => friday\n  | friday    => monday\n  | saturday  => monday\n  | sunday    => monday\n\nnamespace MyNamespace\n\ndef myDef : Bool := Bool.true\n\nend MyNamespace\n\nopen MyNamespace\n\nnamespace MyOtherNamespace\n\ndef myHiddenDef : Bool := Bool.true\n\ndef myVisibleDef : Bool := Bool.false\n\nend MyOtherNamespace\n\nopen MyOtherNamespace (myVisibleDef)\n\ndef nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | .monday    => .tuesday\n  | .tuesday   => .wednesday\n  | .wednesday => .thursday\n  | .thursday  => .friday\n  | .friday    => .monday\n  | .saturday  => .monday\n  | .sunday    => .monday\n\nnamespace Playground\n\ninductive Bit : Type where\n  | b1\n  | b0\n\ninductive Nibble : Type where\n  | bits (x0 x1 x2 x3 : Bit)\n\ndef allZero (nb : Nibble) : Bool :=\n  match nb with\n  | .bits .b0 .b0 .b0 .b0 => true\n  | .bits _   _   _   _   => false\n\nend Playground\n\nstructure NibbleStruct : Type where\n  x0 : Playground.Bit\n  x1 : Playground.Bit\n  x2 : Playground.Bit\n  x3 : Playground.Bit\n\ndef zeroNibble : NibbleStruct := {\n    x0 := .b0\n    x1 := .b0\n    x2 := .b0\n    x3 := .b0\n  }\n\ndef setFirstTwoBits (old : NibbleStruct)\n    (newX0 : Playground.Bit)\n    (newX1 : Playground.Bit) : NibbleStruct :=\n  { old with x0 := newX0, x1 := newX1 }\n\ndef makeNibbleStruct (x0 x1 x2 x3 : Playground.Bit) : NibbleStruct :=\n  { x0, x1, x2, x3 }\n\nnamespace NatPlayground\n\ninductive Nat : Type where\n  | zero\n  | succ (n : Nat)\n\ndef ofNat : _root_.Nat → Nat\n  | .zero => .zero\n  | .succ n => .succ (ofNat n)\n\ninstance (n : _root_.Nat) : OfNat Nat n := ⟨ofNat n⟩\n\nattribute [pp_nodot] Nat.succ\n\nnamespace Nat\n\ndef one   : Nat := succ zero\n\ndef two   : Nat := succ one\n\ndef three : Nat := succ two\n\ndef four  : Nat := succ three\n\ndef pred (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ n' => n'\n\ndef minusTwo (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ (zero) => zero\n  | succ (succ n') => n'\n\ndef even (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even n'\n\ndef odd (n : Nat) : Bool :=\n  not (even n)\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\nscoped infixl:65 \" + \" => add\n\ntheorem add_zero : ∀ n : Nat, n + zero = n := by\n  sorry\n\ntheorem add_zero_zero : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_explained : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_zero : ∀ n : Nat, n + zero + zero + zero = n := by\n  sorry\n\ntheorem add_succ : ∀ n m : Nat, n + (succ m) = succ (n + m) := by\n  sorry\n\ntheorem add_one (n : Nat) : n + (succ zero) = succ n + zero := by\n  sorry\n\nattribute [irreducible] add\n\nnamespace AddPlayground\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\ntheorem add_zero : ∀ (n : Nat), add n zero = n := by\n  sorry\n\ntheorem add_succ : ∀ (n m : Nat), add n (succ m) = succ (add n m) := by\n  sorry\n\nend AddPlayground\n\ntheorem pred_zero : pred zero = zero := by\n  sorry\n\ntheorem pred_succ (n : Nat) : pred (succ n) = n := by\n  sorry\n\nattribute [irreducible] pred\n\ntheorem even_zero : even zero = true := by\n  sorry\n\ntheorem even_one : even (succ zero) = false := by\n  sorry\n\ntheorem even_succ_succ (n : Nat) : even (succ (succ n)) = even n := by\n  sorry\n\nattribute [irreducible] even odd\n\ntheorem one_eq_succ_zero : one = succ zero := by\n  sorry\n\ntheorem two_eq_succ_one : two = succ one := by\n  sorry\n\ntheorem three_eq_succ_two : three = succ two := by\n  sorry\n\ntheorem four_eq_succ_three : four = succ three := by\n  sorry\n\ntheorem one_plus_one_eq_two : one + one = two := by\n  sorry\n\ntheorem two_plus_two_eq_four : two + two = four := by\n  sorry\n\ndef mul (n m : Nat) : Nat :=\n  match m with\n  | zero => zero\n  | succ m' => (mul n m') + n\n\nscoped infixl:70 \" * \" => mul\n\ntheorem mul_zero : ∀ n : Nat, n * zero = zero := by\n  sorry\n\ntheorem mul_succ : ∀ n m : Nat, n * (succ m) = (n * m) + n := by\n  sorry\n\nattribute [irreducible] mul\n\ntheorem zero_add_one : (zero + one : Nat) = one := by\n  sorry\n\ntheorem one_add_one : (one + one : Nat) = two := by\n  sorry\n\ntheorem zero_mul_two : (zero * two : Nat) = zero := by\n  sorry\n\ntheorem one_mul_two : (one * two : Nat) = two := by\n  sorry\n\ntheorem two_mul_two : (two * two : Nat) = four := by\n  sorry\n\ndef beq (n m : Nat) : Bool :=\n  match n with\n  | zero => match m with\n            | zero => true\n            | succ _ => false\n  | succ n' => match m with\n               | zero => false\n               | succ m' => beq n' m'\n\ndef beq' (n m : Nat) : Bool :=\n  match n, m with\n  | zero, zero => true\n  | zero, succ _ => false\n  | succ _, zero => false\n  | succ n', succ m' => beq n' m'\n\ndef ble (n m : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ n' =>\n      match m with\n      | zero => false\n      | succ m' => ble n' m'\n\ntheorem zero_ble (n : Nat) : ble zero n = true := by\n  sorry\n\ntheorem succ_ble_zero (n : Nat) : ble (succ n) zero = false := by\n  sorry\n\ntheorem succ_ble_succ (n m : Nat) : ble (succ n) (succ m) = ble n m := by\n  sorry\n\ndef blt (n m : Nat) : Bool := sorry\n\ntheorem blt_test1 : blt two two = false := by\n  sorry\n\ntheorem blt_test2 : blt two four = true := by\n  sorry\n\ntheorem blt_test3 : blt four two = false := by\n  sorry\n\nattribute [irreducible] blt ble\n\nscoped infixl:30 \" == \" => beq\n\ntheorem zero_beq_zero : (zero == zero) = true := by\n  sorry\n\ntheorem zero_beq_succ (n : Nat) : (zero == (succ n)) = false := by\n  sorry\n\ntheorem succ_beq_zero (n : Nat) : ((succ n) == zero) = false := by\n  sorry\n\ntheorem succ_beq_succ (n m : Nat) : ((succ n) == (succ m)) = (n == m) := by\n  sorry\n\nattribute [irreducible] beq\n\ntheorem add_id_example : ∀ n m : Nat,\n    n = m → n + n = m + m := by\n  sorry\n\ntheorem add_id_exercise : ∀ n m o : Nat,\n    n = m → m = o → n + m = m + o := by\n  sorry\n\ntheorem add_one_neb_zero (n : Nat) : (succ zero + n == zero) = false := by\n  sorry\n\ntheorem not_involutive (b : Bool) : (!!b) = b := by\n  sorry\n\ntheorem and_commutative (b c : Bool) :\n    (b && c) = (c && b) := by\n  sorry\n\ntheorem and3_exchange (b c d : Bool) :\n    ((b && c) && d) = ((b && d) && c) := by\n  sorry\n\ntheorem or_false_true (b : Bool) (h : (b || false) = true) :\n  b = true := by\n  sorry\n\ntheorem zero_neb_add_one (n : Nat) :\n  (zero == (succ zero + n)) = false := by\n  sorry\n\ndef even' (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even' n'\n\ninductive Bin : Type where\n  | z\n  | b0 (n : Bin)\n  | b1 (n : Bin)\n\nattribute [pp_nodot] Bin.b1 Bin.b0\n\ndef incr (m : Bin) : Bin\n  := sorry\n\ndef binToNat (m : Bin) : Nat\n  := sorry\n\ntheorem incr_test1 : incr (.b1 .z) = .b0 (.b1 .z) := by\n  sorry\n\ntheorem incr_test2 : incr (.b0 (.b1 .z)) = .b1 (.b1 .z) := by\n  sorry\n\ntheorem incr_test3 : incr (.b1 (.b1 .z)) = .b0 (.b0 (.b1 .z)) := by\n  sorry\n\ntheorem incr_z : incr .z = .b1 .z := by\n  sorry\n\ntheorem incr_b0 (m : Bin) : incr (.b0 m) = .b1 m := by\n  sorry\n\ntheorem incr_b1 (m : Bin) : incr (.b1 m) = .b0 (incr m) := by\n  sorry\n\ntheorem binToNat_z : binToNat .z = zero := by\n  sorry\n\ntheorem binToNat_b0 (m : Bin) : binToNat (.b0 m) = binToNat m * two := by\n  sorry\n\ntheorem binToNat_b1 (m : Bin) : binToNat (.b1 m) = binToNat m * two + one := by\n  sorry\n\ntheorem binToNat_test1 : binToNat (incr (.b1 .z)) = add one (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test2 : binToNat (incr (incr (.b1 .z))) = add two (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test3 : binToNat (.b0 (.b0 (.b1 .z))) = four := by\n  sorry\n\nattribute [irreducible] incr binToNat\n\nend Nat\n\ntheorem identity_fn_applied_twice (f : Bool → Bool) :\n    (∀ x : Bool, f x = x) →\n    ∀ b : Bool, f (f b) = b := by\n  sorry\n\ntheorem and_eq_or (b c : Bool) : (b && c) = (b || c) → b = c := by\n  sorry\n\nnamespace Airport\n\ninductive BagContent : Type where\n  | prohibited\n  | ordinary\n\ninductive ScreeningStatus : Type where\n  | notScreened\n  | cleared\n  | blocked\n\ninductive Traveler : Type where\n  | noTicket  (bagContent : BagContent)\n  | ticketed  (bagContent : BagContent)\n  | checkedIn (bagContent : BagContent) (screeningStatus : ScreeningStatus)\n\ndef buyTicket (t : Traveler) : Traveler := sorry\n\ntheorem buyTicket_test1 : buyTicket (.noTicket .ordinary) = .ticketed .ordinary := by\n  sorry\n\ntheorem buyTicket_test2 : buyTicket (.checkedIn .prohibited .blocked) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem buyTicket_noTicket (bagContent : BagContent) :\n    buyTicket (.noTicket bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_ticketed (bagContent : BagContent) :\n    buyTicket (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    buyTicket (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] buyTicket\n\ntheorem buyTicket_idempotent (t : Traveler) :\n    buyTicket (buyTicket t) = buyTicket t := by\n  sorry\n\ndef checkIn (t : Traveler) : Traveler := sorry\n\ntheorem checkIn_test1 : checkIn (.noTicket .ordinary) = .noTicket .ordinary := by\n  sorry\n\ntheorem checkIn_test2 : checkIn (.ticketed .prohibited) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem checkIn_test3 : checkIn (.checkedIn .ordinary .cleared) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem checkIn_noTicket (bagContent : BagContent) :\n    checkIn (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem checkIn_ticketed (bagContent : BagContent) :\n    checkIn (.ticketed bagContent) = .checkedIn bagContent .notScreened := by\n  sorry\n\ntheorem checkIn_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    checkIn (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] checkIn\n\ntheorem buyTicket_then_checkIn (bagContent : BagContent) :\n    checkIn (buyTicket (.noTicket bagContent)) = .checkedIn bagContent .notScreened := by\n  sorry\n\ndef inspectBag (t : Traveler) : Traveler := sorry\n\ntheorem inspectBag_test1 : inspectBag (.ticketed .prohibited) = .ticketed .prohibited := by\n  sorry\n\ntheorem inspectBag_test2 : inspectBag (.checkedIn .ordinary .notScreened) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_test3 : inspectBag (.checkedIn .prohibited .notScreened) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem inspectBag_noTicket (bagContent : BagContent) :\n    inspectBag (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem inspectBag_ticketed (bagContent : BagContent) :\n    inspectBag (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem inspectBag_ordinary (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .ordinary screeningStatus) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_prohibited (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .prohibited screeningStatus) = .checkedIn .prohibited .blocked := by\n  sorry\n\nattribute [irreducible] inspectBag\n\ntheorem inspectBag_idempotent (t : Traveler) : inspectBag (inspectBag t) = inspectBag t := by\n  sorry\n\ndef changeBag (newContent : BagContent) (t : Traveler) : Traveler := sorry\n\ntheorem changeBag_test1 : changeBag .prohibited (.ticketed .ordinary) = .ticketed .prohibited := by\n  sorry\n\ntheorem changeBag_test2 : changeBag .prohibited (.checkedIn .ordinary .cleared) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem changeBag_noTicket (newContent oldContent : BagContent) :\n    changeBag newContent (.noTicket oldContent) = .noTicket newContent := by\n  sorry\n\ntheorem changeBag_ticketed (newContent oldContent : BagContent) :\n    changeBag newContent (.ticketed oldContent) = .ticketed newContent := by\n  sorry\n\ntheorem changeBag_checkedIn (newContent oldContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    changeBag newContent (.checkedIn oldContent screeningStatus) =\n    .checkedIn newContent .notScreened := by\n  sorry\n\nattribute [irreducible] changeBag\n\ntheorem inspectBag_changeBag_comm_noTicket\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.noTicket oldContent)) =\n    changeBag newContent (inspectBag (.noTicket oldContent)) := by\n  sorry\n\ntheorem inspectBag_changeBag_comm_ticketed\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.ticketed oldContent)) =\n    changeBag newContent (inspectBag (.ticketed oldContent)) := by\n  sorry\n\nend Airport\n\nend NatPlayground\n\n",
+  "skeleton": "inductive Day : Type where\n  | monday\n  | tuesday\n  | wednesday\n  | thursday\n  | friday\n  | saturday\n  | sunday\n\ndef nextWorkingDay (d : Day) : Day :=\n  match d with\n  | Day.monday    => Day.tuesday\n  | Day.tuesday   => Day.wednesday\n  | Day.wednesday => Day.thursday\n  | Day.thursday  => Day.friday\n  | Day.friday    => Day.monday\n  | Day.saturday  => Day.monday\n  | Day.sunday    => Day.monday\n\ninductive MyBool : Type where\n  | true\n  | false\n\nset_option pp.fieldNotation false\n\nnamespace MyBool\n\ndef not (b : MyBool) : MyBool :=\n  match b with\n  | MyBool.true => MyBool.false\n  | MyBool.false => MyBool.true\n\ndef and (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => b2\n  | MyBool.false => MyBool.false\n\ndef or (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => MyBool.true\n  | MyBool.false => b2\n\nlocal prefix:40 (priority := high) \"!\" => not\n\nlocal infixl:35 (priority := high) \" && \" => and\n\nlocal infixl:30 (priority := high) \" || \" => or\n\ndef nand (b1 : MyBool) (b2 : MyBool) : MyBool\n  := sorry\n\ntheorem nand_test1 : nand MyBool.true  MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test2 : nand MyBool.false MyBool.false = MyBool.true := by\n  sorry\n\ntheorem nand_test3 : nand MyBool.false MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem nand_test4 : nand MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ndef and3 (b1 : MyBool) (b2 : MyBool) (b3 : MyBool) : MyBool\n  := sorry\n\ntheorem and3_test1 : and3 MyBool.true  MyBool.true  MyBool.true  = MyBool.true := by\n  sorry\n\ntheorem and3_test2 : and3 MyBool.false MyBool.true  MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test3 : and3 MyBool.true  MyBool.false MyBool.true  = MyBool.false := by\n  sorry\n\ntheorem and3_test4 : and3 MyBool.true  MyBool.true  MyBool.false = MyBool.false := by\n  sorry\n\ntheorem true_and : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and_explained : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem true_and' : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  sorry\n\ntheorem false_or : ∀ (b : MyBool), (MyBool.false || b) = b := by\n  sorry\n\nend MyBool\n\ninductive RGB : Type where\n  | red\n  | green\n  | blue\n\ninductive Color : Type where\n  | black\n  | white\n  | primary (p : RGB)\n\ndef monochrome (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary p => Bool.false\n\ndef monochrome' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary RGB.red => Bool.true\n  | Color.primary _ => Bool.false\n\ndef isRed' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary r =>\n    match r with\n    | RGB.red => Bool.true\n    | _ => Bool.false\n\ndef is_weekend (d : Day) : Bool\n  := sorry\n\ntheorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := by\n  sorry\n\ntheorem is_weekend_test2 : is_weekend Day.friday = Bool.false := by\n  sorry\n\ndef isInversion (c1 c2 : Color) : Bool\n  := sorry\n\ntheorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := by\n  sorry\n\ntheorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := by\n  sorry\n\ntheorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true := by\n  sorry\n\ntheorem isInversion_test4 : isInversion (Color.primary RGB.green) (Color.primary RGB.red) = Bool.false := by\n  sorry\n\ndef myFoo : Bool := Bool.true\n\nnamespace Playground\n\ndef myFoo : RGB := RGB.blue\n\nend Playground\n\nnamespace Playground\n\ndef myBar : RGB := myFoo\n\nend Playground\n\nnamespace RGB\n\ndef myBlue : RGB := blue\n\nend RGB\n\ndef RGB.myOtherBlue : RGB := myBlue\n\ndef Day.nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | monday    => tuesday\n  | tuesday   => wednesday\n  | wednesday => thursday\n  | thursday  => friday\n  | friday    => monday\n  | saturday  => monday\n  | sunday    => monday\n\nnamespace MyNamespace\n\ndef myDef : Bool := Bool.true\n\nend MyNamespace\n\nopen MyNamespace\n\nnamespace MyOtherNamespace\n\ndef myHiddenDef : Bool := Bool.true\n\ndef myVisibleDef : Bool := Bool.false\n\nend MyOtherNamespace\n\nopen MyOtherNamespace (myVisibleDef)\n\ndef nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | .monday    => .tuesday\n  | .tuesday   => .wednesday\n  | .wednesday => .thursday\n  | .thursday  => .friday\n  | .friday    => .monday\n  | .saturday  => .monday\n  | .sunday    => .monday\n\nnamespace Playground\n\ninductive Bit : Type where\n  | b1\n  | b0\n\ninductive Nibble : Type where\n  | bits (x0 x1 x2 x3 : Bit)\n\ndef allZero (nb : Nibble) : Bool :=\n  match nb with\n  | .bits .b0 .b0 .b0 .b0 => true\n  | .bits _   _   _   _   => false\n\nend Playground\n\nstructure NibbleStruct : Type where\n  x0 : Playground.Bit\n  x1 : Playground.Bit\n  x2 : Playground.Bit\n  x3 : Playground.Bit\n\ndef zeroNibble : NibbleStruct := {\n    x0 := .b0\n    x1 := .b0\n    x2 := .b0\n    x3 := .b0\n  }\n\ndef setFirstTwoBits (old : NibbleStruct)\n    (newX0 : Playground.Bit)\n    (newX1 : Playground.Bit) : NibbleStruct :=\n  { old with x0 := newX0, x1 := newX1 }\n\ndef makeNibbleStruct (x0 x1 x2 x3 : Playground.Bit) : NibbleStruct :=\n  { x0, x1, x2, x3 }\n\nnamespace NatPlayground\n\ninductive Nat : Type where\n  | zero\n  | succ (n : Nat)\n\ndef ofNat : _root_.Nat → Nat\n  | .zero => .zero\n  | .succ n => .succ (ofNat n)\n\ninstance (n : _root_.Nat) : OfNat Nat n := ⟨ofNat n⟩\n\nattribute [pp_nodot] Nat.succ\n\nnamespace Nat\n\ndef one   : Nat := succ zero\n\ndef two   : Nat := succ one\n\ndef three : Nat := succ two\n\ndef four  : Nat := succ three\n\ndef pred (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ n' => n'\n\ndef minusTwo (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ (zero) => zero\n  | succ (succ n') => n'\n\ndef even (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even n'\n\ndef odd (n : Nat) : Bool :=\n  not (even n)\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\nscoped infixl:65 \" + \" => add\n\ntheorem add_zero : ∀ n : Nat, n + zero = n := by\n  sorry\n\ntheorem add_zero_zero : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_explained : ∀ n : Nat, n + zero + zero = n := by\n  sorry\n\ntheorem add_zero_zero_zero : ∀ n : Nat, n + zero + zero + zero = n := by\n  sorry\n\ntheorem add_succ : ∀ n m : Nat, n + (succ m) = succ (n + m) := by\n  sorry\n\ntheorem add_one (n : Nat) : n + (succ zero) = succ n + zero := by\n  sorry\n\nattribute [irreducible] add\n\nnamespace AddPlayground\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\ntheorem add_zero : ∀ (n : Nat), add n zero = n := by\n  sorry\n\ntheorem add_succ : ∀ (n m : Nat), add n (succ m) = succ (add n m) := by\n  sorry\n\nend AddPlayground\n\ntheorem pred_zero : pred zero = zero := by\n  sorry\n\ntheorem pred_succ (n : Nat) : pred (succ n) = n := by\n  sorry\n\nattribute [irreducible] pred\n\ntheorem even_zero : even zero = true := by\n  sorry\n\ntheorem even_one : even (succ zero) = false := by\n  sorry\n\ntheorem even_succ_succ (n : Nat) : even (succ (succ n)) = even n := by\n  sorry\n\nattribute [irreducible] even odd\n\ntheorem one_eq_succ_zero : one = succ zero := by\n  sorry\n\ntheorem two_eq_succ_one : two = succ one := by\n  sorry\n\ntheorem three_eq_succ_two : three = succ two := by\n  sorry\n\ntheorem four_eq_succ_three : four = succ three := by\n  sorry\n\ntheorem one_plus_one_eq_two : one + one = two := by\n  sorry\n\ntheorem two_plus_two_eq_four : two + two = four := by\n  sorry\n\ndef mul (n m : Nat) : Nat :=\n  match m with\n  | zero => zero\n  | succ m' => (mul n m') + n\n\nscoped infixl:70 \" * \" => mul\n\ntheorem mul_zero : ∀ n : Nat, n * zero = zero := by\n  sorry\n\ntheorem mul_succ : ∀ n m : Nat, n * (succ m) = (n * m) + n := by\n  sorry\n\nattribute [irreducible] mul\n\ntheorem zero_add_one : (zero + one : Nat) = one := by\n  sorry\n\ntheorem one_add_one : (one + one : Nat) = two := by\n  sorry\n\ntheorem zero_mul_two : (zero * two : Nat) = zero := by\n  sorry\n\ntheorem one_mul_two : (one * two : Nat) = two := by\n  sorry\n\ntheorem two_mul_two : (two * two : Nat) = four := by\n  sorry\n\ndef beq (n m : Nat) : Bool :=\n  match n with\n  | zero => match m with\n            | zero => true\n            | succ _ => false\n  | succ n' => match m with\n               | zero => false\n               | succ m' => beq n' m'\n\ndef beq' (n m : Nat) : Bool :=\n  match n, m with\n  | zero, zero => true\n  | zero, succ _ => false\n  | succ _, zero => false\n  | succ n', succ m' => beq n' m'\n\ndef ble (n m : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ n' =>\n      match m with\n      | zero => false\n      | succ m' => ble n' m'\n\ntheorem zero_ble (n : Nat) : ble zero n = true := by\n  sorry\n\ntheorem succ_ble_zero (n : Nat) : ble (succ n) zero = false := by\n  sorry\n\ntheorem succ_ble_succ (n m : Nat) : ble (succ n) (succ m) = ble n m := by\n  sorry\n\ndef blt (n m : Nat) : Bool := sorry\n\ntheorem blt_test1 : blt two two = false := by\n  sorry\n\ntheorem blt_test2 : blt two four = true := by\n  sorry\n\ntheorem blt_test3 : blt four two = false := by\n  sorry\n\nattribute [irreducible] blt ble\n\nscoped infixl:30 \" == \" => beq\n\ntheorem zero_beq_zero : (zero == zero) = true := by\n  sorry\n\ntheorem zero_beq_succ (n : Nat) : (zero == (succ n)) = false := by\n  sorry\n\ntheorem succ_beq_zero (n : Nat) : ((succ n) == zero) = false := by\n  sorry\n\ntheorem succ_beq_succ (n m : Nat) : ((succ n) == (succ m)) = (n == m) := by\n  sorry\n\nattribute [irreducible] beq\n\ntheorem add_id_example : ∀ n m : Nat,\n    n = m → n + n = m + m := by\n  sorry\n\ntheorem add_id_exercise : ∀ n m o : Nat,\n    n = m → m = o → n + m = m + o := by\n  sorry\n\ntheorem add_one_neb_zero (n : Nat) : (succ zero + n == zero) = false := by\n  sorry\n\ntheorem not_involutive (b : Bool) : (!!b) = b := by\n  sorry\n\ntheorem and_commutative (b c : Bool) :\n    (b && c) = (c && b) := by\n  sorry\n\ntheorem and3_exchange (b c d : Bool) :\n    ((b && c) && d) = ((b && d) && c) := by\n  sorry\n\ntheorem or_false_true (b : Bool) (h : (b || false) = true) :\n  b = true := by\n  sorry\n\ntheorem zero_neb_add_one (n : Nat) :\n  (zero == (succ zero + n)) = false := by\n  sorry\n\ndef even' (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even' n'\n\ninductive Bin : Type where\n  | z\n  | b0 (n : Bin)\n  | b1 (n : Bin)\n\nattribute [pp_nodot] Bin.b1 Bin.b0\n\ndef incr (m : Bin) : Bin\n  := sorry\n\ndef binToNat (m : Bin) : Nat\n  := sorry\n\ntheorem incr_test1 : incr (.b1 .z) = .b0 (.b1 .z) := by\n  sorry\n\ntheorem incr_test2 : incr (.b0 (.b1 .z)) = .b1 (.b1 .z) := by\n  sorry\n\ntheorem incr_test3 : incr (.b1 (.b1 .z)) = .b0 (.b0 (.b1 .z)) := by\n  sorry\n\ntheorem incr_z : incr .z = .b1 .z := by\n  sorry\n\ntheorem incr_b0 (m : Bin) : incr (.b0 m) = .b1 m := by\n  sorry\n\ntheorem incr_b1 (m : Bin) : incr (.b1 m) = .b0 (incr m) := by\n  sorry\n\ntheorem binToNat_z : binToNat .z = zero := by\n  sorry\n\ntheorem binToNat_b0 (m : Bin) : binToNat (.b0 m) = binToNat m * two := by\n  sorry\n\ntheorem binToNat_b1 (m : Bin) : binToNat (.b1 m) = binToNat m * two + one := by\n  sorry\n\ntheorem binToNat_test1 : binToNat (incr (.b1 .z)) = add one (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test2 : binToNat (incr (incr (.b1 .z))) = add two (binToNat (.b1 .z)) := by\n  sorry\n\ntheorem binToNat_test3 : binToNat (.b0 (.b0 (.b1 .z))) = four := by\n  sorry\n\nattribute [irreducible] incr binToNat\n\nend Nat\n\ntheorem identity_fn_applied_twice (f : Bool → Bool) :\n    (∀ x : Bool, f x = x) →\n    ∀ b : Bool, f (f b) = b := by\n  sorry\n\ntheorem and_eq_or (b c : Bool) : (b && c) = (b || c) → b = c := by\n  sorry\n\nnamespace Airport\n\ninductive BagContent : Type where\n  | prohibited\n  | ordinary\n\ninductive ScreeningStatus : Type where\n  | notScreened\n  | cleared\n  | blocked\n\ninductive Traveler : Type where\n  | noTicket  (bagContent : BagContent)\n  | ticketed  (bagContent : BagContent)\n  | checkedIn (bagContent : BagContent) (screeningStatus : ScreeningStatus)\n\ndef buyTicket (t : Traveler) : Traveler := sorry\n\ntheorem buyTicket_test1 : buyTicket (.noTicket .ordinary) = .ticketed .ordinary := by\n  sorry\n\ntheorem buyTicket_test2 : buyTicket (.checkedIn .prohibited .blocked) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem buyTicket_noTicket (bagContent : BagContent) :\n    buyTicket (.noTicket bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_ticketed (bagContent : BagContent) :\n    buyTicket (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem buyTicket_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    buyTicket (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] buyTicket\n\ntheorem buyTicket_idempotent (t : Traveler) :\n    buyTicket (buyTicket t) = buyTicket t := by\n  sorry\n\ndef checkIn (t : Traveler) : Traveler := sorry\n\ntheorem checkIn_test1 : checkIn (.noTicket .ordinary) = .noTicket .ordinary := by\n  sorry\n\ntheorem checkIn_test2 : checkIn (.ticketed .prohibited) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem checkIn_test3 : checkIn (.checkedIn .ordinary .cleared) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem checkIn_noTicket (bagContent : BagContent) :\n    checkIn (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem checkIn_ticketed (bagContent : BagContent) :\n    checkIn (.ticketed bagContent) = .checkedIn bagContent .notScreened := by\n  sorry\n\ntheorem checkIn_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    checkIn (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := by\n  sorry\n\nattribute [irreducible] checkIn\n\ntheorem buyTicket_then_checkIn (bagContent : BagContent) :\n    checkIn (buyTicket (.noTicket bagContent)) = .checkedIn bagContent .notScreened := by\n  sorry\n\ndef inspectBag (t : Traveler) : Traveler := sorry\n\ntheorem inspectBag_test1 : inspectBag (.ticketed .prohibited) = .ticketed .prohibited := by\n  sorry\n\ntheorem inspectBag_test2 : inspectBag (.checkedIn .ordinary .notScreened) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_test3 : inspectBag (.checkedIn .prohibited .notScreened) = .checkedIn .prohibited .blocked := by\n  sorry\n\ntheorem inspectBag_noTicket (bagContent : BagContent) :\n    inspectBag (.noTicket bagContent) = .noTicket bagContent := by\n  sorry\n\ntheorem inspectBag_ticketed (bagContent : BagContent) :\n    inspectBag (.ticketed bagContent) = .ticketed bagContent := by\n  sorry\n\ntheorem inspectBag_ordinary (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .ordinary screeningStatus) = .checkedIn .ordinary .cleared := by\n  sorry\n\ntheorem inspectBag_prohibited (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .prohibited screeningStatus) = .checkedIn .prohibited .blocked := by\n  sorry\n\nattribute [irreducible] inspectBag\n\ntheorem inspectBag_idempotent (t : Traveler) : inspectBag (inspectBag t) = inspectBag t := by\n  sorry\n\ndef changeBag (newContent : BagContent) (t : Traveler) : Traveler := sorry\n\ntheorem changeBag_test1 : changeBag .prohibited (.ticketed .ordinary) = .ticketed .prohibited := by\n  sorry\n\ntheorem changeBag_test2 : changeBag .prohibited (.checkedIn .ordinary .cleared) = .checkedIn .prohibited .notScreened := by\n  sorry\n\ntheorem changeBag_noTicket (newContent oldContent : BagContent) :\n    changeBag newContent (.noTicket oldContent) = .noTicket newContent := by\n  sorry\n\ntheorem changeBag_ticketed (newContent oldContent : BagContent) :\n    changeBag newContent (.ticketed oldContent) = .ticketed newContent := by\n  sorry\n\ntheorem changeBag_checkedIn (newContent oldContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    changeBag newContent (.checkedIn oldContent screeningStatus) =\n    .checkedIn newContent .notScreened := by\n  sorry\n\nattribute [irreducible] changeBag\n\ntheorem inspectBag_changeBag_comm_noTicket\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.noTicket oldContent)) =\n    changeBag newContent (inspectBag (.noTicket oldContent)) := by\n  sorry\n\ntheorem inspectBag_changeBag_comm_ticketed\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.ticketed oldContent)) =\n    changeBag newContent (inspectBag (.ticketed oldContent)) := by\n  sorry\n\nend Airport\n\nend NatPlayground\n\n",
   "exercises": [
     {
       "name": "nand",
       "stars": 1,
       "flags": [],
-      "context": 1032,
-      "contextEnd": 1415,
+      "context": 997,
+      "contextEnd": 1380,
       "code": "--  The `sorry` keyword is a placeholder for an incomplete proof or\n--  definition. We use it in exercises to indicate the parts that we're\n--  leaving for you — i.e., your job is to replace `sorry` with real\n--  definitions and proofs.\n--\n--  Remove `sorry` below and complete the definition of the function. The\n--  function should return `MyBool.true` if either or both of its inputs\n--  are `MyBool.false`. Make sure that the `example` assertions below can\n--  be verified by Lean.\n\ndef nand (b1 : MyBool) (b2 : MyBool) : MyBool\n  := sorry\n\ntheorem nand_test1 : nand MyBool.true  MyBool.false = MyBool.true  := sorry\ntheorem nand_test2 : nand MyBool.false MyBool.false = MyBool.true  := sorry\ntheorem nand_test3 : nand MyBool.false MyBool.true  = MyBool.true  := sorry\ntheorem nand_test4 : nand MyBool.true  MyBool.true  = MyBool.false := sorry\n",
-      "studentLine": 283,
+      "studentLine": 281,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 405
+      "sourceLine": 409
     },
     {
       "name": "and3",
       "stars": 1,
       "flags": [],
-      "context": 1415,
-      "contextEnd": 1866,
+      "context": 1380,
+      "contextEnd": 1831,
       "code": "--  Do the same for the `and3` function below. This function should return\n--  `MyBool.true` when all of its inputs are `MyBool.true`, and\n--  `MyBool.false` otherwise.\n\ndef and3 (b1 : MyBool) (b2 : MyBool) (b3 : MyBool) : MyBool\n  := sorry\n\ntheorem and3_test1 : and3 MyBool.true  MyBool.true  MyBool.true  = MyBool.true  := sorry\ntheorem and3_test2 : and3 MyBool.false MyBool.true  MyBool.true  = MyBool.false := sorry\ntheorem and3_test3 : and3 MyBool.true  MyBool.false MyBool.true  = MyBool.false := sorry\ntheorem and3_test4 : and3 MyBool.true  MyBool.true  MyBool.false = MyBool.false := sorry\n",
-      "studentLine": 303,
+      "studentLine": 301,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 443
+      "sourceLine": 447
     },
     {
       "name": "false_or_exercise",
       "stars": 1,
       "flags": [],
-      "context": 2096,
-      "contextEnd": 2170,
+      "context": 2061,
+      "contextEnd": 2135,
       "code": "--  Here's a simple proof for you to try. Remove `sorry` and fill in the\n--  proof.\n\ntheorem false_or : ∀ (b : MyBool), (MyBool.false || b) = b := by\n  sorry\n",
-      "studentLine": 445,
+      "studentLine": 443,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 619
+      "sourceLine": 623
     },
     {
       "name": "is_weekend",
       "stars": 1,
       "flags": [],
-      "context": 2979,
-      "contextEnd": 3176,
+      "context": 2944,
+      "contextEnd": 3141,
       "code": "--  Define a function that takes a `Day` and returns `true` iff the day is\n--  a weekend.\n--\n--  Then fill in the right-hand sides of the `example` blocks below. If\n--  you've done both correctly, the blocks will produce no errors and\n--  contain no uses of `sorry`.\n--\n--  Hint: You could write this function by pattern matching on each\n--  possible day of the week, or you could try to come up with a shorter\n--  solution...\n\ndef is_weekend (d : Day) : Bool\n  := sorry\n\ntheorem is_weekend_test1 : is_weekend Day.sunday = Bool.true := sorry\ntheorem is_weekend_test2 : is_weekend Day.friday = Bool.false := sorry\n",
-      "studentLine": 617,
+      "studentLine": 615,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 862
+      "sourceLine": 866
     },
     {
       "name": "isInversion",
       "stars": 1,
       "flags": [],
-      "context": 3176,
-      "contextEnd": 3643,
+      "context": 3141,
+      "contextEnd": 3608,
       "code": "--  Define a function that takes two colors and returns `Bool.true` if the\n--  second color is an *inversion* of the first, and `Bool.false`\n--  otherwise.\n--\n--  Inversion is defined by cases: Black is an inversion of white and vice\n--  versa. Red is an inversion of blue and vice versa. Green is not an\n--  inversion of anything.\n--\n--  As before, write the right-hand sides of the `example` blocks to ensure\n--  they pass with no `sorry`.\n\ndef isInversion (c1 c2 : Color) : Bool\n  := sorry\n\ntheorem isInversion_test1 : isInversion Color.black Color.white = Bool.true := sorry\ntheorem isInversion_test2 : isInversion Color.white Color.black = Bool.true := sorry\ntheorem isInversion_test3 : isInversion (Color.primary RGB.red) (Color.primary RGB.blue) = Bool.true :=\n  sorry\ntheorem isInversion_test4 : isInversion (Color.primary RGB.green) (Color.primary RGB.red) = Bool.false :=\n  sorry\n",
-      "studentLine": 636,
+      "studentLine": 634,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 894
+      "sourceLine": 898
     },
     {
       "name": "custom_namespace_checks",
@@ -66,89 +66,89 @@
       "flags": [
         "Manually graded"
       ],
-      "context": 4621,
-      "contextEnd": 4621,
+      "context": 4586,
+      "contextEnd": 4586,
       "code": "--  Predict the output of each of the statements below. Would their results\n--  change depending on which namespace the statements appear in? How?\n",
-      "studentLine": 847,
+      "studentLine": 845,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1193
+      "sourceLine": 1197
     },
     {
       "name": "nat_eq_rules",
       "stars": 1,
       "flags": [],
-      "context": 7577,
-      "contextEnd": 7701,
+      "context": 7542,
+      "contextEnd": 7666,
       "code": "--  Finish the proof using the `add` rules:\n\ntheorem one_plus_one_eq_two : one + one = two := by\n  rewrite [one_eq_succ_zero]\n  sorry\n\n--  Try the same for `two + two = four`.\n\ntheorem two_plus_two_eq_four : two + two = four := by\n  sorry\n",
-      "studentLine": 1350,
+      "studentLine": 1348,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1909
+      "sourceLine": 1913
     },
     {
       "name": "mul_simpl_rules",
       "stars": 1,
       "flags": [],
-      "context": 7824,
-      "contextEnd": 7988,
+      "context": 7789,
+      "contextEnd": 7953,
       "code": "--  Multiplication, like any function we will prove properties about, also\n--  has simplification rules.\n--\n--  Remove `sorry` and prove the simplification rules for `mul` below. You\n--  will likely find the proofs of the simplification rules for `add` to be\n--  helpful as a model.\n\ntheorem mul_zero : ∀ n : Nat, n * zero = zero := by\n  sorry\n\ntheorem mul_succ : ∀ n m : Nat, n * (succ m) = (n * m) + n := by\n  sorry\n\nattribute [irreducible] mul\n",
-      "studentLine": 1375,
+      "studentLine": 1373,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1956
+      "sourceLine": 1960
     },
     {
       "name": "test_mul_add",
       "stars": 2,
       "flags": [],
-      "context": 8051,
-      "contextEnd": 8299,
+      "context": 8016,
+      "contextEnd": 8264,
       "code": "theorem one_add_one : (one + one : Nat) = two := by\n  rewrite [one_eq_succ_zero]\n  sorry\n\ntheorem zero_mul_two : (zero * two : Nat) = zero := by\n  rewrite [two_eq_succ_one, one_eq_succ_zero]\n  sorry\n\ntheorem one_mul_two : (one * two : Nat) = two := by\n  rewrite [two_eq_succ_one, one_eq_succ_zero]\n  sorry\n\ntheorem two_mul_two : (two * two : Nat) = four := by\n  rewrite [two_eq_succ_one, one_eq_succ_zero]\n  sorry\n",
-      "studentLine": 1409,
+      "studentLine": 1407,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2002
+      "sourceLine": 2006
     },
     {
       "name": "blt",
       "stars": 1,
       "flags": [],
-      "context": 9051,
-      "contextEnd": 9287,
+      "context": 9016,
+      "contextEnd": 9252,
       "code": "--  Define a less-than function in terms of `ble`.\n\ndef blt (n m : Nat) : Bool := sorry\n\ntheorem blt_test1 : blt two two = false := sorry\ntheorem blt_test2 : blt two four = true  := sorry\ntheorem blt_test3 : blt four two = false := sorry\n\nattribute [irreducible] blt ble\n",
-      "studentLine": 1476,
+      "studentLine": 1474,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2101
+      "sourceLine": 2105
     },
     {
       "name": "add_id_exercise",
       "stars": 1,
       "flags": [],
-      "context": 9725,
-      "contextEnd": 9815,
+      "context": 9690,
+      "contextEnd": 9780,
       "code": "--  Remove `sorry` and fill in the proof.\n\ntheorem add_id_exercise : ∀ n m o : Nat,\n    n = m → m = o → n + m = m + o := by\n  sorry\n",
-      "studentLine": 1551,
+      "studentLine": 1549,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2217
+      "sourceLine": 2221
     },
     {
       "name": "or_false_true",
       "stars": 2,
       "flags": [],
-      "context": 10130,
-      "contextEnd": 10217,
+      "context": 10095,
+      "contextEnd": 10182,
       "code": "--  Prove the following claim.\n--\n--  Tip: the simplification rule for `(b || false)` is called\n--  `Bool.or_false`.\n\ntheorem or_false_true (b : Bool) (h : (b || false) = true) :\n  b = true := by\n  sorry\n",
-      "studentLine": 1727,
+      "studentLine": 1725,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2466
+      "sourceLine": 2470
     },
     {
       "name": "zero_neb_add_one",
       "stars": 1,
       "flags": [],
-      "context": 10217,
-      "contextEnd": 10305,
+      "context": 10182,
+      "contextEnd": 10270,
       "code": "theorem zero_neb_add_one (n : Nat) :\n  (zero == (succ zero + n)) = false := by\n  sorry\n",
-      "studentLine": 1738,
+      "studentLine": 1736,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2483
+      "sourceLine": 2487
     },
     {
       "name": "decreasing",
@@ -157,34 +157,34 @@
         "Optional",
         "Manually graded"
       ],
-      "context": 10424,
-      "contextEnd": 10424,
+      "context": 10389,
+      "contextEnd": 10389,
       "code": "--  To get a concrete sense of how termination checking works in Lean, find\n--  a way to write a sensible recursive definition (of a simple function on\n--  numbers, say) that does actually terminate on all inputs, but that Lean\n--  will reject because it cannot automatically prove termination.\n",
-      "studentLine": 1772,
+      "studentLine": 1770,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2529
+      "sourceLine": 2533
     },
     {
       "name": "binary",
       "stars": 3,
       "flags": [],
-      "context": 10424,
-      "contextEnd": 11543,
+      "context": 10389,
+      "contextEnd": 11508,
       "code": "--  We can generalize our unary representation of natural numbers to the\n--  more efficient binary representation by treating a binary number as a\n--  sequence of constructors `b0` and `b1` (representing 0s and 1s),\n--  terminated by a `z`.\n--\n--  For example:\n\n--  decimal                binary   unary\n--        0                     z   zero\n--        1                  b1 z   succ zero\n--        2             b0 (b1 z)   succ (succ zero)\n--        3             b1 (b1 z)   succ (succ (succ zero))\n--        4        b0 (b0 (b1 z))   succ (succ (succ (succ zero)))\n--        5        b1 (b0 (b1 z))   succ (succ (succ (succ (succ zero))))\n--        6        b0 (b1 (b1 z))   succ (succ (succ (succ (succ (succ zero)))))\n--        7        b1 (b1 (b1 z))   succ (succ (succ (succ (succ (succ (succ zero))))))\n--        8   b0 (b0 (b0 (b1 z)))   succ (succ (succ (succ (succ (succ (succ (succ zero)))))))\n\n--  Note that the low-order bit is on the left and the high-order bit is on\n--  the right — the opposite of the way binary numbers are usually written.\n--  This choice makes them easier to manipulate.\n--\n--  (Comprehension check: What unary numeral does `b0 z` represent?)\n\ninductive Bin : Type where\n  | z\n  | b0 (n : Bin)\n  | b1 (n : Bin)\n\n--  THE FOLLOWING DETAILS CAN BE SKIPPED\nattribute [pp_nodot] Bin.b1 Bin.b0\n--  END DETAILS\n\ndef incr (m : Bin) : Bin\n  := sorry\n\ndef binToNat (m : Bin) : Nat\n  := sorry\n\ntheorem incr_test1 : incr (.b1 .z) = .b0 (.b1 .z) := sorry\ntheorem incr_test2 : incr (.b0 (.b1 .z)) = .b1 (.b1 .z) := sorry\ntheorem incr_test3 : incr (.b1 (.b1 .z)) = .b0 (.b0 (.b1 .z)) := sorry\n\ntheorem incr_z : incr .z = .b1 .z := sorry\ntheorem incr_b0 (m : Bin) : incr (.b0 m) = .b1 m := sorry\ntheorem incr_b1 (m : Bin) : incr (.b1 m) = .b0 (incr m) := sorry\n\ntheorem binToNat_z : binToNat .z = zero := sorry\ntheorem binToNat_b0 (m : Bin) : binToNat (.b0 m) = binToNat m * two := sorry\ntheorem binToNat_b1 (m : Bin) : binToNat (.b1 m) = binToNat m * two + one := sorry\n\n--  You may find your previous proofs of `zero_add_one`, `one_add_one`,\n--  `zero_mul_two`, `one_mul_two`, and `two_mul_two` useful here.\n\nexample : binToNat (.b0 (.b1 .z)) = two := sorry\ntheorem binToNat_test1 : binToNat (incr (.b1 .z)) = add one (binToNat (.b1 .z)) := sorry\ntheorem binToNat_test2 : binToNat (incr (incr (.b1 .z))) = add two (binToNat (.b1 .z)) := sorry\ntheorem binToNat_test3 : binToNat (.b0 (.b0 (.b1 .z))) = four := sorry\n\nattribute [irreducible] incr binToNat\n",
-      "studentLine": 1781,
+      "studentLine": 1779,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2556
+      "sourceLine": 2560
     },
     {
       "name": "identity_fn_applied_twice",
       "stars": 1,
       "flags": [],
-      "context": 11552,
-      "contextEnd": 11677,
+      "context": 11517,
+      "contextEnd": 11642,
       "code": "--  You now have a small but rather powerful suite of tactics at your\n--  disposal. As a warmup for the last section of the chapter, use the\n--  tactics you have learned so far to prove the following theorem about\n--  boolean functions.\n--\n--  Hint: You can use `rewrite` with *any* hypothesis that has an `=` in it\n--  as long as the types line up.\n\ntheorem identity_fn_applied_twice (f : Bool → Bool) :\n    (∀ x : Bool, f x = x) →\n    ∀ b : Bool, f (f b) = b := by\n  sorry\n",
-      "studentLine": 1852,
+      "studentLine": 1850,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2671
+      "sourceLine": 2675
     },
     {
       "name": "negation_fn_applied_twice",
@@ -192,12 +192,12 @@
       "flags": [
         "Manually graded"
       ],
-      "context": 11677,
-      "contextEnd": 11677,
+      "context": 11642,
+      "contextEnd": 11642,
       "code": "--  Now state and prove a theorem `negation_fn_applied_twice` similar to\n--  the previous one but where the hypothesis says that the function `f`\n--  has the property that `f x = !x`.\n\n--  FILL IN HERE\n",
-      "studentLine": 1867,
+      "studentLine": 1865,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2693
+      "sourceLine": 2697
     },
     {
       "name": "and_eq_or",
@@ -205,100 +205,100 @@
       "flags": [
         "Optional"
       ],
-      "context": 11677,
-      "contextEnd": 11753,
+      "context": 11642,
+      "contextEnd": 11718,
       "code": "--  Prove the following theorem.\n\ntheorem and_eq_or (b c : Bool) : (b && c) = (b || c) → b = c := by\n  sorry\n",
-      "studentLine": 1875,
+      "studentLine": 1873,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2718
+      "sourceLine": 2722
     },
     {
       "name": "buyTicket",
       "stars": 1,
       "flags": [],
-      "context": 12104,
-      "contextEnd": 12368,
+      "context": 12069,
+      "contextEnd": 12333,
       "code": "def buyTicket (t : Traveler) : Traveler := sorry\ntheorem buyTicket_test1 : buyTicket (.noTicket .ordinary) = .ticketed .ordinary := sorry\ntheorem buyTicket_test2 : buyTicket (.checkedIn .prohibited .blocked) = .checkedIn .prohibited .blocked := sorry\n",
-      "studentLine": 1933,
+      "studentLine": 1931,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2805
+      "sourceLine": 2809
     },
     {
       "name": "buyTicket_idempotent",
       "stars": 2,
       "flags": [],
-      "context": 12868,
-      "contextEnd": 12971,
+      "context": 12833,
+      "contextEnd": 12936,
       "code": "theorem buyTicket_idempotent (t : Traveler) :\n    buyTicket (buyTicket t) = buyTicket t := by\n  sorry\n",
-      "studentLine": 1959,
+      "studentLine": 1957,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2841
+      "sourceLine": 2845
     },
     {
       "name": "checkIn",
       "stars": 1,
       "flags": [],
-      "context": 12971,
-      "contextEnd": 13330,
+      "context": 12936,
+      "contextEnd": 13295,
       "code": "def checkIn (t : Traveler) : Traveler := sorry\n\ntheorem checkIn_test1 : checkIn (.noTicket .ordinary) = .noTicket .ordinary := sorry\ntheorem checkIn_test2 : checkIn (.ticketed .prohibited) = .checkedIn .prohibited .notScreened := sorry\ntheorem checkIn_test3 : checkIn (.checkedIn .ordinary .cleared) = .checkedIn .ordinary .cleared := sorry\n",
-      "studentLine": 1971,
+      "studentLine": 1969,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2868
+      "sourceLine": 2872
     },
     {
       "name": "buyTicket_then_checkIn",
       "stars": 1,
       "flags": [],
-      "context": 13830,
-      "contextEnd": 13988,
+      "context": 13795,
+      "contextEnd": 13953,
       "code": "theorem buyTicket_then_checkIn (bagContent : BagContent) :\n    checkIn (buyTicket (.noTicket bagContent)) = .checkedIn bagContent .notScreened := by\n  sorry\n",
-      "studentLine": 1999,
+      "studentLine": 1997,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2906
+      "sourceLine": 2910
     },
     {
       "name": "inspectBag",
       "stars": 1,
       "flags": [],
-      "context": 13988,
-      "contextEnd": 14386,
+      "context": 13953,
+      "contextEnd": 14351,
       "code": "--  Define `inspectBag`.\n\ndef inspectBag (t : Traveler) : Traveler := sorry\n\ntheorem inspectBag_test1 : inspectBag (.ticketed .prohibited) = .ticketed .prohibited := sorry\ntheorem inspectBag_test2 : inspectBag (.checkedIn .ordinary .notScreened) = .checkedIn .ordinary .cleared := sorry\ntheorem inspectBag_test3 : inspectBag (.checkedIn .prohibited .notScreened) = .checkedIn .prohibited .blocked := sorry\n",
-      "studentLine": 2011,
+      "studentLine": 2009,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2924
+      "sourceLine": 2928
     },
     {
       "name": "inspectBag_idempotent",
       "stars": 2,
       "flags": [],
-      "context": 15026,
-      "contextEnd": 15129,
+      "context": 14991,
+      "contextEnd": 15094,
       "code": "--  Show that inspecting the same unchanged carry-on bag twice has the same\n--  effect as inspecting it once.\n\ntheorem inspectBag_idempotent (t : Traveler) : inspectBag (inspectBag t) = inspectBag t := by\n  sorry\n",
-      "studentLine": 2039,
+      "studentLine": 2037,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2963
+      "sourceLine": 2967
     },
     {
       "name": "changeBag",
       "stars": 1,
       "flags": [],
-      "context": 15129,
-      "contextEnd": 15447,
+      "context": 15094,
+      "contextEnd": 15412,
       "code": "--  Define `changeBag`.\n\ndef changeBag (newContent : BagContent) (t : Traveler) : Traveler := sorry\n\ntheorem changeBag_test1 : changeBag .prohibited (.ticketed .ordinary) = .ticketed .prohibited := sorry\ntheorem changeBag_test2 : changeBag .prohibited (.checkedIn .ordinary .cleared) = .checkedIn .prohibited .notScreened := sorry\n",
-      "studentLine": 2054,
+      "studentLine": 2052,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2997
+      "sourceLine": 3001
     },
     {
       "name": "inspectBag_changeBag_comm",
       "stars": 2,
       "flags": [],
-      "context": 16014,
-      "contextEnd": 16464,
+      "context": 15979,
+      "contextEnd": 16429,
       "code": "theorem inspectBag_changeBag_comm_noTicket\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.noTicket oldContent)) =\n    changeBag newContent (inspectBag (.noTicket oldContent)) := by\n  sorry\n\ntheorem inspectBag_changeBag_comm_ticketed\n    (oldContent newContent : BagContent) :\n    inspectBag (changeBag newContent (.ticketed oldContent)) =\n    changeBag newContent (inspectBag (.ticketed oldContent)) := by\n  sorry\n",
-      "studentLine": 2090,
+      "studentLine": 2088,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 3042
+      "sourceLine": 3046
     }
   ],
   "blocks": [
@@ -375,596 +375,596 @@
     },
     {
       "index": 7,
-      "name": "variable",
-      "code": "variable (b : MyBool) (n m : Nat)\nset_option pp.fieldNotation false\n",
+      "name": "set_option",
+      "code": "set_option pp.fieldNotation false\n",
       "context": 447,
-      "contextEnd": 517,
-      "studentLine": 210,
+      "contextEnd": 482,
+      "studentLine": 209,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 308
+      "sourceLine": 313
     },
     {
       "index": 8,
       "name": "namespace",
       "code": "namespace MyBool\n",
-      "context": 517,
-      "contextEnd": 535,
-      "studentLine": 221,
+      "context": 482,
+      "contextEnd": 500,
+      "studentLine": 219,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 326
+      "sourceLine": 330
     },
     {
       "index": 9,
       "name": "not",
       "code": "def not (b : MyBool) : MyBool :=\n  match b with\n  | MyBool.true => MyBool.false\n  | MyBool.false => MyBool.true\n",
-      "context": 535,
-      "contextEnd": 648,
-      "studentLine": 226,
+      "context": 500,
+      "contextEnd": 613,
+      "studentLine": 224,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 332
+      "sourceLine": 336
     },
     {
       "index": 10,
       "name": "and",
       "code": "def and (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => b2\n  | MyBool.false => MyBool.false\n\ndef or (b1 : MyBool) (b2 : MyBool) : MyBool :=\n  match b1 with\n  | MyBool.true => MyBool.true\n  | MyBool.false => b2\n",
-      "context": 648,
-      "contextEnd": 886,
-      "studentLine": 231,
+      "context": 613,
+      "contextEnd": 851,
+      "studentLine": 229,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 342
+      "sourceLine": 346
     },
     {
       "index": 11,
       "name": "example",
       "code": "example : or MyBool.true  MyBool.false = MyBool.true  := by rfl\nexample : or MyBool.false MyBool.false = MyBool.false := by rfl\nexample : or MyBool.false MyBool.true  = MyBool.true  := by rfl\nexample : or MyBool.true  MyBool.true  = MyBool.true  := by rfl\n",
-      "context": 886,
-      "contextEnd": 886,
-      "studentLine": 247,
+      "context": 851,
+      "contextEnd": 851,
+      "studentLine": 245,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 365
+      "sourceLine": 369
     },
     {
       "index": 12,
       "name": "prefix",
       "code": "local prefix:40 (priority := high) \"!\" => not\nlocal infixl:35 (priority := high) \" && \" => and\nlocal infixl:30 (priority := high) \" || \" => or\n",
-      "context": 886,
-      "contextEnd": 1032,
-      "studentLine": 254,
+      "context": 851,
+      "contextEnd": 997,
+      "studentLine": 252,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 374
+      "sourceLine": 378
     },
     {
       "index": 13,
       "name": "example",
       "code": "example :\n    (MyBool.false || MyBool.false || MyBool.true) = MyBool.true := by rfl\n\nexample : (!MyBool.false) = MyBool.true := by rfl\n",
-      "context": 1032,
-      "contextEnd": 1032,
-      "studentLine": 258,
+      "context": 997,
+      "contextEnd": 997,
+      "studentLine": 256,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 380
+      "sourceLine": 384
     },
     {
       "index": 16,
       "name": "true_and",
       "code": "theorem true_and : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b\n  rfl\n",
-      "context": 1866,
-      "contextEnd": 1939,
-      "studentLine": 348,
+      "context": 1831,
+      "contextEnd": 1904,
+      "studentLine": 346,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 509
+      "sourceLine": 513
     },
     {
       "index": 17,
       "name": "true_and_explained",
       "code": "theorem true_and_explained : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  /- Move your cursor (click) here to see the initial proof state in\n     the InfoView. If you are viewing the book online,\n     click instead on the white button after `by`.\n     The context (before the ⊢) is empty.\n     The goal is `∀ (b : MyBool), (MyBool.true && b) = b`. -/\n  intro b\n  /- Now click here (or the white button after `intro b`)\n     to see the new proof state that results from the\n     tactic. Notice how `intro b` has changed the _context_: it now\n     contains `b : MyBool`.\n\n    The `intro` tactic is used to name variables quantified by a `∀`.\n    Since we are trying to prove a property of all `MyBool`s, we\n    proceed by introducing an unknown `MyBool` `b` and proving\n    the property holds for this particular `b`.  Informally,\n    this move can be read, \"We want to prove <some property> for all\n    `MyBool`s `b`. So suppose `b` is some arbitrary `MyBool`...\n    <and then go on to prove the property for this particular `b`>...\"\n    Since `b` was chosen arbitrarily, we've now proved the property\n    for all `b`.\n\n    A proof of a theorem beginning with a ∀ will typically start with\n    an `intro`.\n\n    As in the `example`s above, we can use the `rfl` tactic,\n    which closes goals about equality where both sides are equal to\n    one another according to the principle of reflexivity. Now,\n    inspecting our goal will show that it is `(MyBool.true && b) = b`,\n    which may not appear to be \"true by reflexivity\", since the two\n    sides of the equality are not textually identical. However, the tactic\n    _evaluates_ both sides of the equality before comparing them. In\n    this case, if we look at the definition of `and`, we can see that,\n    when its first argument is `MyBool.true`, the result is its second\n    argument. So the two terms `MyBool.true && b` and `b` are in fact\n    equal because one evaluates to the other.\n  -/\n  rfl\n  /- The proof is now done! The Lean InfoView tells us there are \"No goals\". -/\n",
-      "context": 1939,
-      "contextEnd": 2022,
-      "studentLine": 372,
+      "context": 1904,
+      "contextEnd": 1987,
+      "studentLine": 370,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 542
+      "sourceLine": 546
     },
     {
       "index": 18,
       "name": "true_and_wrong",
       "code": "theorem true_and_wrong : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b\n    rfl\n",
-      "context": 2022,
-      "contextEnd": 2022,
-      "studentLine": 420,
+      "context": 1987,
+      "contextEnd": 1987,
+      "studentLine": 418,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 591,
+      "sourceLine": 595,
       "standalone": true
     },
     {
       "index": 19,
       "name": "true_and'",
       "code": "theorem true_and' : ∀ (b : MyBool), (MyBool.true && b) = b := by\n  intro b; rfl\n",
-      "context": 2022,
-      "contextEnd": 2096,
-      "studentLine": 442,
+      "context": 1987,
+      "contextEnd": 2061,
+      "studentLine": 440,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 613
+      "sourceLine": 617
     },
     {
       "index": 21,
       "name": "really_bad",
       "code": "theorem really_bad : MyBool.true = MyBool.false := by sorry\n",
-      "context": 2170,
-      "contextEnd": 2170,
-      "studentLine": 464,
+      "context": 2135,
+      "contextEnd": 2135,
+      "studentLine": 462,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 643,
+      "sourceLine": 647,
       "standalone": true
     },
     {
       "index": 22,
       "name": "end",
       "code": "end MyBool\n",
-      "context": 2170,
-      "contextEnd": 2182,
-      "studentLine": 476,
+      "context": 2135,
+      "contextEnd": 2147,
+      "studentLine": 474,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 660
+      "sourceLine": 664
     },
     {
       "index": 23,
       "name": "#check",
       "code": "#check Bool.true\n",
-      "context": 2182,
-      "contextEnd": 2182,
-      "studentLine": 498,
+      "context": 2147,
+      "contextEnd": 2147,
+      "studentLine": 496,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 693
+      "sourceLine": 697
     },
     {
       "index": 24,
       "name": "#check",
       "code": "#check (Bool.true : Bool)\n#check (Bool.not Bool.true : Bool)\n",
-      "context": 2182,
-      "contextEnd": 2182,
-      "studentLine": 507,
+      "context": 2147,
+      "contextEnd": 2147,
+      "studentLine": 505,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 707
+      "sourceLine": 711
     },
     {
       "index": 25,
       "name": "#check",
       "code": "#check Bool.not\n",
-      "context": 2182,
-      "contextEnd": 2182,
-      "studentLine": 520,
+      "context": 2147,
+      "contextEnd": 2147,
+      "studentLine": 518,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 726
+      "sourceLine": 730
     },
     {
       "index": 26,
       "name": "RGB",
       "code": "inductive RGB : Type where\n  | red\n  | green\n  | blue\n\ninductive Color : Type where\n  | black\n  | white\n  | primary (p : RGB)\n",
-      "context": 2182,
-      "contextEnd": 2309,
-      "studentLine": 536,
+      "context": 2147,
+      "contextEnd": 2274,
+      "studentLine": 534,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 753
+      "sourceLine": 757
     },
     {
       "index": 27,
       "name": "monochrome",
       "code": "def monochrome (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary p => Bool.false\n",
-      "context": 2309,
-      "contextEnd": 2454,
-      "studentLine": 562,
+      "context": 2274,
+      "contextEnd": 2419,
+      "studentLine": 560,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 788
+      "sourceLine": 792
     },
     {
       "index": 28,
       "name": "monochrome'",
       "code": "def monochrome' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.true\n  | Color.white => Bool.true\n  | Color.primary _ => Bool.false\n",
-      "context": 2454,
-      "contextEnd": 2600,
-      "studentLine": 575,
+      "context": 2419,
+      "contextEnd": 2565,
+      "studentLine": 573,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 809
+      "sourceLine": 813
     },
     {
       "index": 29,
       "name": "isRed",
       "code": "def isRed (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary RGB.red => Bool.true\n  | Color.primary _ => Bool.false\n",
-      "context": 2600,
-      "contextEnd": 2781,
-      "studentLine": 584,
+      "context": 2565,
+      "contextEnd": 2746,
+      "studentLine": 582,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 819
+      "sourceLine": 823
     },
     {
       "index": 30,
       "name": "isRed'",
       "code": "def isRed' (c : Color) : Bool :=\n  match c with\n  | Color.black => Bool.false\n  | Color.white => Bool.false\n  | Color.primary r =>\n    match r with\n    | RGB.red => Bool.true\n    | _ => Bool.false\n",
-      "context": 2781,
-      "contextEnd": 2979,
-      "studentLine": 600,
+      "context": 2746,
+      "contextEnd": 2944,
+      "studentLine": 598,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 844
+      "sourceLine": 848
     },
     {
       "index": 33,
       "name": "myFoo",
       "code": "def myFoo : Bool := Bool.true\nnamespace Playground\ndef myFoo : RGB := RGB.blue\nend Playground\n\n#check myFoo\n#check Playground.myFoo\n",
-      "context": 3643,
-      "contextEnd": 3741,
-      "studentLine": 672,
+      "context": 3608,
+      "contextEnd": 3706,
+      "studentLine": 670,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 953
+      "sourceLine": 957
     },
     {
       "index": 34,
       "name": "namespace",
       "code": "namespace Playground\ndef myBar : RGB := myFoo\nend Playground\n\n#check Playground.myBar\n",
-      "context": 3741,
-      "contextEnd": 3805,
-      "studentLine": 691,
+      "context": 3706,
+      "contextEnd": 3770,
+      "studentLine": 689,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 977
+      "sourceLine": 981
     },
     {
       "index": 35,
       "name": "namespace",
       "code": "namespace RGB\ndef myBlue : RGB := blue\nend RGB\n",
-      "context": 3805,
-      "contextEnd": 3855,
-      "studentLine": 705,
+      "context": 3770,
+      "contextEnd": 3820,
+      "studentLine": 703,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 999
+      "sourceLine": 1003
     },
     {
       "index": 36,
       "name": "RGB.myOtherBlue",
       "code": "-- The following works because the definition is qualified by `RGB.`\ndef RGB.myOtherBlue : RGB := myBlue\n\n#check RGB.myBlue\n#check RGB.myOtherBlue\n",
-      "context": 3855,
-      "contextEnd": 3892,
-      "studentLine": 712,
+      "context": 3820,
+      "contextEnd": 3857,
+      "studentLine": 710,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1008
+      "sourceLine": 1012
     },
     {
       "index": 37,
       "name": "#check",
       "code": "-- This doesn't work: the identifier is undefined\n#check myBlue\n",
-      "context": 3892,
-      "contextEnd": 3892,
-      "studentLine": 725,
+      "context": 3857,
+      "contextEnd": 3857,
+      "studentLine": 723,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1024,
+      "sourceLine": 1028,
       "standalone": true
     },
     {
       "index": 38,
       "name": "Day.nextWorkingDay'",
       "code": "def Day.nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | monday    => tuesday\n  | tuesday   => wednesday\n  | wednesday => thursday\n  | thursday  => friday\n  | friday    => monday\n  | saturday  => monday\n  | sunday    => monday\n",
-      "context": 3892,
-      "contextEnd": 4125,
-      "studentLine": 734,
+      "context": 3857,
+      "contextEnd": 4090,
+      "studentLine": 732,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1038
+      "sourceLine": 1042
     },
     {
       "index": 39,
       "name": "namespace",
       "code": "namespace MyNamespace\ndef myDef : Bool := Bool.true\nend MyNamespace\n\nopen MyNamespace\n\n#check myDef\n",
-      "context": 4125,
-      "contextEnd": 4214,
-      "studentLine": 748,
+      "context": 4090,
+      "contextEnd": 4179,
+      "studentLine": 746,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1060
+      "sourceLine": 1064
     },
     {
       "index": 40,
       "name": "namespace",
       "code": "namespace MyOtherNamespace\ndef myHiddenDef : Bool := Bool.true\ndef myVisibleDef : Bool := Bool.false\nend MyOtherNamespace\n\nopen MyOtherNamespace (myVisibleDef)\n\n-- `myVisibleDef` is now usable without qualification:\n#check myVisibleDef\n",
-      "context": 4214,
-      "contextEnd": 4378,
-      "studentLine": 762,
+      "context": 4179,
+      "contextEnd": 4343,
+      "studentLine": 760,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1077
+      "sourceLine": 1081
     },
     {
       "index": 41,
       "name": "#check",
       "code": "#check myHiddenDef\n",
-      "context": 4378,
-      "contextEnd": 4378,
-      "studentLine": 779,
+      "context": 4343,
+      "contextEnd": 4343,
+      "studentLine": 777,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1095,
+      "sourceLine": 1099,
       "standalone": true
     },
     {
       "index": 42,
       "name": "#check",
       "code": "#check Bool.true\n#check true\n",
-      "context": 4378,
-      "contextEnd": 4378,
-      "studentLine": 792,
+      "context": 4343,
+      "contextEnd": 4343,
+      "studentLine": 790,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1116
+      "sourceLine": 1120
     },
     {
       "index": 43,
       "name": "nextWorkingDay'",
       "code": "def nextWorkingDay' (d : Day) : Day :=\n  match d with\n  | .monday    => .tuesday\n  | .tuesday   => .wednesday\n  | .wednesday => .thursday\n  | .thursday  => .friday\n  | .friday    => .monday\n  | .saturday  => .monday\n  | .sunday    => .monday\n",
-      "context": 4378,
-      "contextEnd": 4621,
-      "studentLine": 813,
+      "context": 4343,
+      "contextEnd": 4586,
+      "studentLine": 811,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1146
+      "sourceLine": 1150
     },
     {
       "index": 44,
       "name": "#check",
       "code": "#check .monday\n",
-      "context": 4621,
-      "contextEnd": 4621,
-      "studentLine": 831,
+      "context": 4586,
+      "contextEnd": 4586,
+      "studentLine": 829,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1170,
+      "sourceLine": 1174,
       "standalone": true
     },
     {
       "index": 45,
       "name": "#check",
       "code": "#check (nextWorkingDay .monday)\n",
-      "context": 4621,
-      "contextEnd": 4621,
-      "studentLine": 842,
+      "context": 4586,
+      "contextEnd": 4586,
+      "studentLine": 840,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1184
+      "sourceLine": 1188
     },
     {
       "index": 46,
       "name": "namespace",
       "code": "namespace Playground\n",
-      "context": 4621,
-      "contextEnd": 4643,
-      "studentLine": 862,
+      "context": 4586,
+      "contextEnd": 4608,
+      "studentLine": 860,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1226
+      "sourceLine": 1230
     },
     {
       "index": 47,
       "name": "Bit",
       "code": "inductive Bit : Type where\n  | b1\n  | b0\n\ninductive Nibble : Type where\n  | bits (x0 x1 x2 x3 : Bit)\n\n#check Nibble.bits .b1 .b0 .b1 .b0\n",
-      "context": 4643,
-      "contextEnd": 4745,
-      "studentLine": 872,
+      "context": 4608,
+      "contextEnd": 4710,
+      "studentLine": 870,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1245
+      "sourceLine": 1249
     },
     {
       "index": 48,
       "name": "allZero",
       "code": "def allZero (nb : Nibble) : Bool :=\n  match nb with\n  | .bits .b0 .b0 .b0 .b0 => true\n  | .bits _   _   _   _   => false\n\nexample : allZero (.bits .b1 .b0 .b1 .b0) = false := by rfl\nexample : allZero (.bits .b0 .b0 .b0 .b0) = true  := by rfl\n\nend Playground\n",
-      "context": 4745,
-      "contextEnd": 4883,
-      "studentLine": 896,
+      "context": 4710,
+      "contextEnd": 4848,
+      "studentLine": 894,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1280
+      "sourceLine": 1284
     },
     {
       "index": 49,
       "name": "NibbleStruct",
       "code": "structure NibbleStruct : Type where\n  x0 : Playground.Bit\n  x1 : Playground.Bit\n  x2 : Playground.Bit\n  x3 : Playground.Bit\n",
-      "context": 4883,
-      "contextEnd": 5008,
-      "studentLine": 912,
+      "context": 4848,
+      "contextEnd": 4973,
+      "studentLine": 910,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1299
+      "sourceLine": 1303
     },
     {
       "index": 50,
       "name": "#check",
       "code": "#check NibbleStruct.mk .b0 .b0 .b0 .b0\n",
-      "context": 5008,
-      "contextEnd": 5008,
-      "studentLine": 921,
+      "context": 4973,
+      "contextEnd": 4973,
+      "studentLine": 919,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1311
+      "sourceLine": 1315
     },
     {
       "index": 51,
       "name": "zeroNibble",
       "code": "def zeroNibble : NibbleStruct := {\n    x0 := .b0\n    x1 := .b0\n    x2 := .b0\n    x3 := .b0\n  }\n",
-      "context": 5008,
-      "contextEnd": 5104,
-      "studentLine": 931,
+      "context": 4973,
+      "contextEnd": 5069,
+      "studentLine": 929,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1326
+      "sourceLine": 1330
     },
     {
       "index": 52,
       "name": "setFirstTwoBits",
       "code": "def setFirstTwoBits (old : NibbleStruct)\n    (newX0 : Playground.Bit)\n    (newX1 : Playground.Bit) : NibbleStruct :=\n  { old with x0 := newX0, x1 := newX1 }\n",
-      "context": 5104,
-      "contextEnd": 5262,
-      "studentLine": 946,
+      "context": 5069,
+      "contextEnd": 5227,
+      "studentLine": 944,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1348
+      "sourceLine": 1352
     },
     {
       "index": 53,
       "name": "makeNibbleStruct",
       "code": "def makeNibbleStruct (x0 x1 x2 x3 : Playground.Bit) : NibbleStruct :=\n  { x0, x1, x2, x3 }\n",
-      "context": 5262,
-      "contextEnd": 5354,
-      "studentLine": 956,
+      "context": 5227,
+      "contextEnd": 5319,
+      "studentLine": 954,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1366
+      "sourceLine": 1370
     },
     {
       "index": 54,
       "name": "namespace",
       "code": "namespace NatPlayground\n",
-      "context": 5354,
-      "contextEnd": 5379,
-      "studentLine": 971,
+      "context": 5319,
+      "contextEnd": 5344,
+      "studentLine": 969,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1386
+      "sourceLine": 1390
     },
     {
       "index": 55,
       "name": "Nat",
       "code": "inductive Nat : Type where\n  | zero\n  | succ (n : Nat)\n",
-      "context": 5379,
-      "contextEnd": 5435,
-      "studentLine": 1004,
+      "context": 5344,
+      "contextEnd": 5400,
+      "studentLine": 1002,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1428
+      "sourceLine": 1432
     },
     {
       "index": 56,
       "name": "ofNat",
       "code": "def ofNat : _root_.Nat → Nat\n  | .zero => .zero\n  | .succ n => .succ (ofNat n)\n\ninstance (n : _root_.Nat) : OfNat Nat n := ⟨ofNat n⟩\nattribute [pp_nodot] Nat.succ\n",
-      "context": 5435,
-      "contextEnd": 5600,
-      "studentLine": 1014,
+      "context": 5400,
+      "contextEnd": 5565,
+      "studentLine": 1012,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1442
+      "sourceLine": 1446
     },
     {
       "index": 57,
       "name": "namespace",
       "code": "namespace Nat\n\ndef one   : Nat := succ zero\ndef two   : Nat := succ one\ndef three : Nat := succ two\ndef four  : Nat := succ three\n",
-      "context": 5600,
-      "contextEnd": 5734,
-      "studentLine": 1025,
+      "context": 5565,
+      "contextEnd": 5699,
+      "studentLine": 1023,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1461
+      "sourceLine": 1465
     },
     {
       "index": 58,
       "name": "pred",
       "code": "def pred (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ n' => n'\n\ndef minusTwo (n : Nat) : Nat :=\n  match n with\n  | zero => zero\n  | succ (zero) => zero\n  | succ (succ n') => n'\n\n#eval minusTwo four\n",
-      "context": 5734,
-      "contextEnd": 5927,
-      "studentLine": 1034,
+      "context": 5699,
+      "contextEnd": 5892,
+      "studentLine": 1032,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1472
+      "sourceLine": 1476
     },
     {
       "index": 59,
       "name": "#check",
       "code": "#check (succ)\n#check (pred)\n#check (minusTwo)\n",
-      "context": 5927,
-      "contextEnd": 5927,
-      "studentLine": 1049,
+      "context": 5892,
+      "contextEnd": 5892,
+      "studentLine": 1047,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1489
+      "sourceLine": 1493
     },
     {
       "index": 60,
       "name": "even",
       "code": "def even (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even n'\n\nexample : even one = false := by rfl\nexample : even four = true := by rfl\n",
-      "context": 5927,
-      "contextEnd": 6044,
-      "studentLine": 1080,
+      "context": 5892,
+      "contextEnd": 6009,
+      "studentLine": 1078,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1538
+      "sourceLine": 1542
     },
     {
       "index": 61,
       "name": "odd",
       "code": "def odd (n : Nat) : Bool :=\n  not (even n)\n\nexample : odd one = true := by rfl\nexample : odd four = false := by rfl\n",
-      "context": 6044,
-      "contextEnd": 6088,
-      "studentLine": 1092,
+      "context": 6009,
+      "contextEnd": 6053,
+      "studentLine": 1090,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1555
+      "sourceLine": 1559
     },
     {
       "index": 62,
       "name": "add",
       "code": "def add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n",
-      "context": 6088,
-      "contextEnd": 6186,
-      "studentLine": 1100,
+      "context": 6053,
+      "contextEnd": 6151,
+      "studentLine": 1098,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1568
+      "sourceLine": 1572
     },
     {
       "index": 63,
       "name": "#eval",
       "code": "#eval add one two -- succ (succ (succ zero)) -- aka, three!\n",
-      "context": 6186,
-      "contextEnd": 6186,
-      "studentLine": 1105,
+      "context": 6151,
+      "contextEnd": 6151,
+      "studentLine": 1103,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1575
+      "sourceLine": 1579
     },
     {
       "index": 64,
       "name": "infixl",
       "code": "scoped infixl:65 \" + \" => add\n",
-      "context": 6186,
-      "contextEnd": 6217,
-      "studentLine": 1112,
+      "context": 6151,
+      "contextEnd": 6182,
+      "studentLine": 1110,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1585
+      "sourceLine": 1589
     },
     {
       "index": 65,
       "name": "#eval",
       "code": "#eval one + two -- succ (succ (succ zero)) -- aka, three again.\n",
-      "context": 6217,
-      "contextEnd": 6217,
-      "studentLine": 1114,
+      "context": 6182,
+      "contextEnd": 6182,
+      "studentLine": 1112,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1589
+      "sourceLine": 1593
     },
     {
       "index": 66,
       "name": "add_zero",
       "code": "theorem add_zero : ∀ n : Nat, n + zero = n := by\n  intro n\n  rfl\n",
-      "context": 6217,
-      "contextEnd": 6275,
-      "studentLine": 1135,
+      "context": 6182,
+      "contextEnd": 6240,
+      "studentLine": 1133,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1619
+      "sourceLine": 1623
     },
     {
       "index": 67,
       "name": "#check",
       "code": "#check add_zero\n",
-      "context": 6275,
-      "contextEnd": 6275,
-      "studentLine": 1139,
+      "context": 6240,
+      "contextEnd": 6240,
+      "studentLine": 1137,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1625
+      "sourceLine": 1629
     },
     {
       "index": 68,
       "name": "add_zero_zero",
       "code": "theorem add_zero_zero : ∀ n : Nat, n + zero + zero = n := by\n  intro n\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
-      "context": 6275,
-      "contextEnd": 6345,
-      "studentLine": 1147,
+      "context": 6240,
+      "contextEnd": 6310,
+      "studentLine": 1145,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1636
+      "sourceLine": 1640
     },
     {
       "index": 69,
       "name": "add_zero_zero_explained",
       "code": "theorem add_zero_zero_explained : ∀ n : Nat, n + zero + zero = n := by\n  intro n\n  /- After introducing `n`, our goal is `n + zero + zero = n`.\n     What can we do to simplify this expression? If you hover\n     your cursor over the `add_zero` in the rewrite below, you\n     can see its type: `n + zero = n`. So, we can use that\n     simplification rule to transform an appearance of `n + zero`\n     in the goal to `n`. -/\n  rewrite [add_zero]\n  /- Now click here to see the new proof state that results\n     from the tactic. Notice how `n + zero + zero` changes to\n     `n + zero` in the goal. -/\n  rewrite [add_zero]\n  /- Again the goal changes, from `n + zero` to `n`. Now the\n     proof state is an equality with both sides equal, so it\n     can be closed by the tactic `rfl`. -/\n  rfl\n  /- The proof is now done! The Lean InfoView tells us there are\n     \"No goals\". -/\n",
-      "context": 6345,
-      "contextEnd": 6425,
-      "studentLine": 1163,
+      "context": 6310,
+      "contextEnd": 6390,
+      "studentLine": 1161,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1664
+      "sourceLine": 1668
     },
     {
       "index": 70,
       "name": "add_zero_zero_zero",
       "code": "theorem add_zero_zero_zero : ∀ n : Nat, n + zero + zero + zero = n := by\n  intro n\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
-      "context": 6425,
-      "contextEnd": 6507,
-      "studentLine": 1185,
+      "context": 6390,
+      "contextEnd": 6472,
+      "studentLine": 1183,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -972,99 +972,99 @@
       "index": 71,
       "name": "add_succ",
       "code": "theorem add_succ : ∀ n m : Nat, n + (succ m) = succ (n + m) := by\n  intro n m\n  rfl\n",
-      "context": 6507,
-      "contextEnd": 6582,
-      "studentLine": 1217,
+      "context": 6472,
+      "contextEnd": 6547,
+      "studentLine": 1215,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1744
+      "sourceLine": 1748
     },
     {
       "index": 72,
       "name": "add_one",
       "code": "theorem add_one (n : Nat) : n + (succ zero) = succ n + zero := by\n  rewrite [add_succ]\n  rewrite [add_zero]\n  rewrite [add_zero]\n  rfl\n",
-      "context": 6582,
-      "contextEnd": 6657,
-      "studentLine": 1223,
+      "context": 6547,
+      "contextEnd": 6622,
+      "studentLine": 1221,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1752
+      "sourceLine": 1756
     },
     {
       "index": 73,
       "name": "attribute",
       "code": "attribute [irreducible] add\n",
-      "context": 6657,
-      "contextEnd": 6686,
-      "studentLine": 1269,
+      "context": 6622,
+      "contextEnd": 6651,
+      "studentLine": 1267,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1806
+      "sourceLine": 1810
     },
     {
       "index": 74,
       "name": "namespace",
       "code": "namespace AddPlayground\n\ndef add (n : Nat) (m : Nat) : Nat :=\n  match m with\n  | zero => n\n  | succ m' => succ (add n m')\n\ntheorem add_zero : ∀ (n : Nat), add n zero = n := by\n  intro n\n  rfl\n\ntheorem add_succ : ∀ (n m : Nat), add n (succ m) = succ (add n m) := by\n  intro n m\n  rfl\n\nend AddPlayground\n",
-      "context": 6686,
-      "contextEnd": 6971,
-      "studentLine": 1275,
+      "context": 6651,
+      "contextEnd": 6936,
+      "studentLine": 1273,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1813
+      "sourceLine": 1817
     },
     {
       "index": 75,
       "name": "pred_zero",
       "code": "theorem pred_zero : pred zero = zero := by rfl\ntheorem pred_succ (n : Nat) : pred (succ n) = n := by rfl\n",
-      "context": 6971,
-      "contextEnd": 7086,
-      "studentLine": 1306,
+      "context": 6936,
+      "contextEnd": 7051,
+      "studentLine": 1304,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1850
+      "sourceLine": 1854
     },
     {
       "index": 76,
       "name": "attribute",
       "code": "attribute [irreducible] pred\n",
-      "context": 7086,
-      "contextEnd": 7116,
-      "studentLine": 1312,
+      "context": 7051,
+      "contextEnd": 7081,
+      "studentLine": 1310,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1858
+      "sourceLine": 1862
     },
     {
       "index": 77,
       "name": "even_zero",
       "code": "theorem even_zero : even zero = true := by rfl\ntheorem even_one : even (succ zero) = false := by rfl\ntheorem even_succ_succ (n : Nat) : even (succ (succ n)) = even n := by rfl\n\nattribute [irreducible] even odd\n",
-      "context": 7116,
-      "contextEnd": 7341,
-      "studentLine": 1317,
+      "context": 7081,
+      "contextEnd": 7306,
+      "studentLine": 1315,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1865
+      "sourceLine": 1869
     },
     {
       "index": 78,
       "name": "one_eq_succ_zero",
       "code": "theorem one_eq_succ_zero : one = succ zero := by rfl\ntheorem two_eq_succ_one : two = succ one := by rfl\ntheorem three_eq_succ_two : three = succ two := by rfl\ntheorem four_eq_succ_three : four = succ three := by rfl\n",
-      "context": 7341,
-      "contextEnd": 7577,
-      "studentLine": 1341,
+      "context": 7306,
+      "contextEnd": 7542,
+      "studentLine": 1339,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1898
+      "sourceLine": 1902
     },
     {
       "index": 81,
       "name": "mul",
       "code": "def mul (n m : Nat) : Nat :=\n  match m with\n  | zero => zero\n  | succ m' => (mul n m') + n\n\nscoped infixl:70 \" * \" => mul\n",
-      "context": 7701,
-      "contextEnd": 7824,
-      "studentLine": 1368,
+      "context": 7666,
+      "contextEnd": 7789,
+      "studentLine": 1366,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 1948
+      "sourceLine": 1952
     },
     {
       "index": 83,
       "name": "zero_add_one",
       "code": "theorem zero_add_one : (zero + one : Nat) = one := by\n  rewrite [one_eq_succ_zero]\n  rewrite [add_succ, add_zero]\n  rfl\n",
-      "context": 7988,
-      "contextEnd": 8051,
-      "studentLine": 1396,
+      "context": 7953,
+      "contextEnd": 8016,
+      "studentLine": 1394,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -1072,180 +1072,180 @@
       "index": 85,
       "name": "beq",
       "code": "def beq (n m : Nat) : Bool :=\n  match n with\n  | zero => match m with\n            | zero => true\n            | succ _ => false\n  | succ n' => match m with\n               | zero => false\n               | succ m' => beq n' m'\n",
-      "context": 8299,
-      "contextEnd": 8524,
-      "studentLine": 1436,
+      "context": 8264,
+      "contextEnd": 8489,
+      "studentLine": 1434,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2053
+      "sourceLine": 2057
     },
     {
       "index": 86,
       "name": "beq'",
       "code": "def beq' (n m : Nat) : Bool :=\n  match n, m with\n  | zero, zero => true\n  | zero, succ _ => false\n  | succ _, zero => false\n  | succ n', succ m' => beq n' m'\n",
-      "context": 8524,
-      "contextEnd": 8683,
-      "studentLine": 1448,
+      "context": 8489,
+      "contextEnd": 8648,
+      "studentLine": 1446,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2066
+      "sourceLine": 2070
     },
     {
       "index": 87,
       "name": "ble",
       "code": "def ble (n m : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ n' =>\n      match m with\n      | zero => false\n      | succ m' => ble n' m'\n\ntheorem zero_ble (n : Nat) : ble zero n = true := by rfl\ntheorem succ_ble_zero (n : Nat) : ble (succ n) zero = false := by rfl\ntheorem succ_ble_succ (n m : Nat) : ble (succ n) (succ m) = ble n m := by rfl\n\nexample : ble two two = true  := by rfl\nexample : ble two four = true := by rfl\nexample : ble four two = false := by rfl\n",
-      "context": 8683,
-      "contextEnd": 9051,
-      "studentLine": 1460,
+      "context": 8648,
+      "contextEnd": 9016,
+      "studentLine": 1458,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2083
+      "sourceLine": 2087
     },
     {
       "index": 89,
       "name": "infixl",
       "code": "scoped infixl:30 \" == \" => beq\n",
-      "context": 9287,
-      "contextEnd": 9319,
-      "studentLine": 1492,
+      "context": 9252,
+      "contextEnd": 9284,
+      "studentLine": 1490,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2128
+      "sourceLine": 2132
     },
     {
       "index": 90,
       "name": "zero_beq_zero",
       "code": "theorem zero_beq_zero : (zero == zero) = true := by rfl\ntheorem zero_beq_succ (n : Nat) : (zero == (succ n)) = false := by rfl\ntheorem succ_beq_zero (n : Nat) : ((succ n) == zero) = false := by rfl\ntheorem succ_beq_succ (n m : Nat) : ((succ n) == (succ m)) = (n == m) := by rfl\n\nattribute [irreducible] beq\n",
-      "context": 9319,
-      "contextEnd": 9646,
-      "studentLine": 1504,
+      "context": 9284,
+      "contextEnd": 9611,
+      "studentLine": 1502,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2151
+      "sourceLine": 2155
     },
     {
       "index": 91,
       "name": "add_id_example",
       "code": "theorem add_id_example : ∀ n m : Nat,\n    n = m → n + n = m + m := by\n  intro n m\n  intro h\n  rewrite [h]\n  rfl\n",
-      "context": 9646,
-      "contextEnd": 9725,
-      "studentLine": 1544,
+      "context": 9611,
+      "contextEnd": 9690,
+      "studentLine": 1542,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2208
+      "sourceLine": 2212
     },
     {
       "index": 93,
       "name": "#check",
       "code": "#check mul_zero\n#check mul_succ\n",
-      "context": 9815,
-      "contextEnd": 9815,
-      "studentLine": 1564,
+      "context": 9780,
+      "contextEnd": 9780,
+      "studentLine": 1562,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2244
+      "sourceLine": 2248
     },
     {
       "index": 94,
       "name": "example",
       "code": "example (n : Nat) : (succ zero + n == zero) = false := by\n  /-\n    We can't rewrite by any lemmas here: `add`'s definition matches on its\n    *second* argument, and here that argument is the unknown `n`!\n  -/\n",
-      "context": 9815,
-      "contextEnd": 9815,
-      "studentLine": 1601,
+      "context": 9780,
+      "contextEnd": 9780,
+      "studentLine": 1599,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2300,
+      "sourceLine": 2304,
       "standalone": true
     },
     {
       "index": 95,
       "name": "add_one_neb_zero",
       "code": "theorem add_one_neb_zero (n : Nat) : (succ zero + n == zero) = false := by\n  cases n with\n  | zero =>\n    rewrite [add_zero, succ_beq_zero]\n    rfl\n  | succ n' =>\n    rewrite [add_succ, succ_beq_zero]\n    rfl\n",
-      "context": 9815,
-      "contextEnd": 9899,
-      "studentLine": 1610,
+      "context": 9780,
+      "contextEnd": 9864,
+      "studentLine": 1608,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2316
+      "sourceLine": 2320
     },
     {
       "index": 96,
       "name": "not_involutive",
       "code": "theorem not_involutive (b : Bool) : (!!b) = b := by\n  cases b with\n  | false =>\n    rewrite [Bool.not_false, Bool.not_true]\n    rfl\n  | true =>\n    rewrite [Bool.not_true, Bool.not_false]\n    rfl\n",
-      "context": 9899,
-      "contextEnd": 9960,
-      "studentLine": 1630,
+      "context": 9864,
+      "contextEnd": 9925,
+      "studentLine": 1628,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2348
+      "sourceLine": 2352
     },
     {
       "index": 97,
       "name": "and_commutative",
       "code": "theorem and_commutative (b c : Bool) :\n    (b && c) = (c && b) := by\n  cases b with\n  | true =>\n    cases c with\n    | true =>\n      rewrite [Bool.and_self]\n      rfl\n    | false =>\n      rewrite [Bool.and_false, Bool.and_true]\n      rfl\n  | false =>\n    cases c with\n    | true =>\n      rewrite [Bool.and_true, Bool.and_false]\n      rfl\n    | false =>\n      rewrite [Bool.and_self]\n      rfl\n\ntheorem and3_exchange (b c d : Bool) :\n    ((b && c) && d) = ((b && d) && c) := by\n  cases b with\n  | false =>\n    cases c with\n    | true =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_true, Bool.and_self]\n        rfl\n      | true =>\n        rewrite [Bool.and_true]\n        rfl\n    | false =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_self]\n        rfl\n      | true =>\n        rewrite [Bool.and_self, Bool.and_true]\n        rfl\n  | true =>\n    cases c with\n    | true =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_self, Bool.and_false, Bool.and_true]\n        rfl\n      | true =>\n        rewrite [Bool.and_self]\n        rfl\n    | false =>\n      cases d with\n      | false =>\n        rewrite [Bool.and_false]\n        rfl\n      | true =>\n        rewrite [Bool.and_false, Bool.and_true, Bool.and_self]\n        rfl\n",
-      "context": 9960,
-      "contextEnd": 10130,
-      "studentLine": 1648,
+      "context": 9925,
+      "contextEnd": 10095,
+      "studentLine": 1646,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2378
+      "sourceLine": 2382
     },
     {
       "index": 100,
       "name": "even'",
       "code": "def even' (n : Nat) : Bool :=\n  match n with\n  | zero => true\n  | succ (zero) => false\n  | succ (succ n') => even' n'\n",
-      "context": 10305,
-      "contextEnd": 10424,
-      "studentLine": 1748,
+      "context": 10270,
+      "contextEnd": 10389,
+      "studentLine": 1746,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2507
+      "sourceLine": 2511
     },
     {
       "index": 105,
       "name": "end",
       "code": "end Nat\n",
-      "context": 11543,
-      "contextEnd": 11552,
-      "studentLine": 1846,
+      "context": 11508,
+      "contextEnd": 11517,
+      "studentLine": 1844,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2657
+      "sourceLine": 2661
     },
     {
       "index": 109,
       "name": "namespace",
       "code": "namespace Airport\n",
-      "context": 11753,
-      "contextEnd": 11772,
-      "studentLine": 1896,
+      "context": 11718,
+      "contextEnd": 11737,
+      "studentLine": 1894,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2765
+      "sourceLine": 2769
     },
     {
       "index": 110,
       "name": "BagContent",
       "code": "inductive BagContent : Type where\n  | prohibited\n  | ordinary\n",
-      "context": 11772,
-      "contextEnd": 11835,
-      "studentLine": 1902,
+      "context": 11737,
+      "contextEnd": 11800,
+      "studentLine": 1900,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2773
+      "sourceLine": 2777
     },
     {
       "index": 111,
       "name": "ScreeningStatus",
       "code": "inductive ScreeningStatus : Type where\n  | notScreened\n  | cleared\n  | blocked\n",
-      "context": 11835,
-      "contextEnd": 11915,
-      "studentLine": 1909,
+      "context": 11800,
+      "contextEnd": 11880,
+      "studentLine": 1907,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2782
+      "sourceLine": 2786
     },
     {
       "index": 112,
       "name": "Traveler",
       "code": "inductive Traveler : Type where\n  | noTicket  (bagContent : BagContent)\n  | ticketed  (bagContent : BagContent)\n  | checkedIn (bagContent : BagContent) (screeningStatus : ScreeningStatus)\n",
-      "context": 11915,
-      "contextEnd": 12104,
-      "studentLine": 1924,
+      "context": 11880,
+      "contextEnd": 12069,
+      "studentLine": 1922,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 2796
+      "sourceLine": 2800
     },
     {
       "index": 114,
       "name": "buyTicket_noTicket",
       "code": "theorem buyTicket_noTicket (bagContent : BagContent) :\n    buyTicket (.noTicket bagContent) = .ticketed bagContent := sorry\n\ntheorem buyTicket_ticketed (bagContent : BagContent) :\n    buyTicket (.ticketed bagContent) = .ticketed bagContent := sorry\n\ntheorem buyTicket_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    buyTicket (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := sorry\n\nattribute [irreducible] buyTicket\n",
-      "context": 12368,
-      "contextEnd": 12868,
-      "studentLine": 1943,
+      "context": 12333,
+      "contextEnd": 12833,
+      "studentLine": 1941,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -1253,9 +1253,9 @@
       "index": 117,
       "name": "checkIn_noTicket",
       "code": "theorem checkIn_noTicket (bagContent : BagContent) :\n    checkIn (.noTicket bagContent) = .noTicket bagContent := sorry\n\ntheorem checkIn_ticketed (bagContent : BagContent) :\n    checkIn (.ticketed bagContent) = .checkedIn bagContent .notScreened := sorry\n\ntheorem checkIn_checkedIn (bagContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    checkIn (.checkedIn bagContent screeningStatus) = .checkedIn bagContent screeningStatus := sorry\n\nattribute [irreducible] checkIn\n",
-      "context": 13330,
-      "contextEnd": 13830,
-      "studentLine": 1983,
+      "context": 13295,
+      "contextEnd": 13795,
+      "studentLine": 1981,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -1263,9 +1263,9 @@
       "index": 120,
       "name": "inspectBag_noTicket",
       "code": "theorem inspectBag_noTicket (bagContent : BagContent) :\n    inspectBag (.noTicket bagContent) = .noTicket bagContent := sorry\n\ntheorem inspectBag_ticketed (bagContent : BagContent) :\n    inspectBag (.ticketed bagContent) = .ticketed bagContent := sorry\n\ntheorem inspectBag_ordinary (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .ordinary screeningStatus) = .checkedIn .ordinary .cleared := sorry\n\ntheorem inspectBag_prohibited (screeningStatus : ScreeningStatus) :\n    inspectBag (.checkedIn .prohibited screeningStatus) = .checkedIn .prohibited .blocked := sorry\n\nattribute [irreducible] inspectBag\n",
-      "context": 14386,
-      "contextEnd": 15026,
-      "studentLine": 2025,
+      "context": 14351,
+      "contextEnd": 14991,
+      "studentLine": 2023,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -1273,9 +1273,9 @@
       "index": 123,
       "name": "changeBag_noTicket",
       "code": "theorem changeBag_noTicket (newContent oldContent : BagContent) :\n    changeBag newContent (.noTicket oldContent) = .noTicket newContent := sorry\n\ntheorem changeBag_ticketed (newContent oldContent : BagContent) :\n    changeBag newContent (.ticketed oldContent) = .ticketed newContent := sorry\n\ntheorem changeBag_checkedIn (newContent oldContent : BagContent)\n    (screeningStatus : ScreeningStatus) :\n    changeBag newContent (.checkedIn oldContent screeningStatus) =\n    .checkedIn newContent .notScreened := sorry\n\nattribute [irreducible] changeBag\n",
-      "context": 15447,
-      "contextEnd": 16014,
-      "studentLine": 2067,
+      "context": 15412,
+      "contextEnd": 15979,
+      "studentLine": 2065,
       "sourcePath": "LF/Basics.lean",
       "sourceLine": null
     },
@@ -1283,11 +1283,11 @@
       "index": 125,
       "name": "end",
       "code": "end Airport\nend NatPlayground\n",
-      "context": 16464,
-      "contextEnd": 16496,
-      "studentLine": 2106,
+      "context": 16429,
+      "contextEnd": 16461,
+      "studentLine": 2104,
       "sourcePath": "LF/Basics.lean",
-      "sourceLine": 3071
+      "sourceLine": 3075
     }
   ]
 }

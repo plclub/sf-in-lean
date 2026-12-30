@@ -301,11 +301,15 @@ inductive MyBool : Type where
   | false
 ```
 :::full
-We next invoke a couple of Lean directives to help control formatting.  Exactly what these directives mean is not important for present purposes — you can understand everything in the rest of the book without knowing — so we will mark these commands — and similar bits later on — with `THE FOLLOWING DETAILS CAN BE SKIPPED` comments in `.lean` files, and with folded-up segments in the HTML presentation. Feel free to have a peek if you want (click on the triangle in the HTML to unfold it), or just jump down to the following material and keep going.
+We next invoke a Lean directive to help control formatting.  Exactly what this directive means is not important for present purposes — you can understand everything in the rest of the book without knowing — so we will mark this command — and similar bits later on — with `THE FOLLOWING DETAILS CAN BE SKIPPED` comments in `.lean` files, and with folded-up segments in the HTML presentation. Feel free to have a peek if you want (click on the triangle in the HTML to unfold it), or just jump down to the following material and keep going.
+:::
+:::ignore
+```lean -show
+variable (b : MyBool) (n m : Nat)
+```
 :::
 :::details
 ```lean
-variable (b : MyBool) (n m : Nat)
 set_option pp.fieldNotation false
 ```
 :::
