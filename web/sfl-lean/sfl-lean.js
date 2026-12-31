@@ -279,13 +279,18 @@
     return offset;
   }
 
-  // The name around `offset` of a line, as [from, to), or null when the
-  // character there is not part of one.  A dotted name counts as one.
-  const NAME = /[\p{L}\p{N}_'!?]+(?:\.[\p{L}\p{N}_'!?]+)*/gu;
-  function nameAt(lineText, offset) {
-    for (const m of lineText.matchAll(NAME)) {
+  // What Lean's editors take for a word: the `wordPattern` of the VS Code
+  // extension's language-configuration.json (vscode-lean4, Apache-2.0),
+  // copied as it is.  A dot ends a word, and a symbol such as `→` is in one.
+  const WORD = /[^!`~@$%^&*()\-=+\[{\]}⟨⟩⦃⦄⟦⟧⟮⟯‹›<>\\|;:",.\/\s][^`~@$%^&*()\-=+\[{\]}⟨⟩⦃⦄⟦⟧⟮⟯‹›<>\\|;:",.\/\s]*/g;
+
+  // The word at `offset` of a line, as [from, to), or null: the first that
+  // starts at or before it and ends at or after it, so that a point just
+  // after a word is in it, as VS Code has it.
+  function wordAt(lineText, offset) {
+    for (const m of lineText.matchAll(WORD)) {
       if (m.index > offset) break;
-      if (offset < m.index + m[0].length) return [m.index, m.index + m[0].length];
+      if (offset <= m.index + m[0].length) return [m.index, m.index + m[0].length];
     }
     return null;
   }
@@ -1471,11 +1476,12 @@
         let to = m.endLine > m.line ? lineText.length : Math.min(m.endCol, lineText.length);
         // Lean gives some messages only a point: "unknown tactic", one
         // character into the name it could not read, or the end of the
-        // input.  A point in a name gets the whole name, as in Lean's other
-        // editors, and any other point still gets a character to hover.
+        // input.  VS Code draws a point within a line's text under the word
+        // it is at, and so does this; any other point still gets a
+        // character to hover.
         if (to <= from) {
-          const name = nameAt(lineText, from);
-          if (name) [from, to] = name;
+          const word = from < lineText.trimEnd().length ? wordAt(lineText, from) : null;
+          if (word) [from, to] = word;
           else if (from < lineText.length) to = from + 1;
           else if (lineText.length) { from = lineText.length - 1; to = lineText.length; }
         }
