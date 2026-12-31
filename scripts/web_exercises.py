@@ -65,6 +65,8 @@ COMMANDS = DROP | PROOF | MODIFIERS | {
     "elab_rules", "declare_syntax_cat", "declare_config_elab", "mutual",
     "initialize", "builtin_initialize", "add_decl_doc", "deriving",
     "omit", "include", "unseal", "seal", "import", "module",
+    "register_label_attr", "register_simp_attr", "register_option",
+    "register_builtin_option",
 }
 
 EXERCISE_RE = re.compile(

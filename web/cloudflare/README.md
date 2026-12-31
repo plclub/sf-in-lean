@@ -5,8 +5,9 @@ This directory is **only** for deploying the browser-runnable book to
 Cloudflare Pages + R2, the way the public demo (https://sf-lean.pages.dev/) is
 hosted. It is not needed to self-host the book anywhere else — see
 `../README.md` for that — and nothing outside `web/cloudflare/` depends on it.
-**The in-browser editor this deploys is experimental** — see `../README.md`'s
-"Known issues" section for a known bug.
+**The in-browser editor this deploys is experimental** — validate a runtime
+build against a few chapters (see `../README.md`'s "Validate it" step) before
+deploying it.
 
 - `build-pages-dist.sh` — assembles `dist/` (the Pages build output) from a
   built HTML variant and a Lean WebAssembly runtime directory.

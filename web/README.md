@@ -7,22 +7,36 @@ example deployment of it (`cloudflare/`). This file covers hosting it
 yourself, anywhere; `cloudflare/README.md` covers the Cloudflare-specific
 setup used for the project's own public demo.
 
-This feature is _experimental_, and at present there is at least one known
-issue, described below.
+This feature is _experimental_.
+
+## Known issues
+
+- **TS: `register_label_attr`-based attributes fail in `Smallstep` and every
+  later chapter** (`Stlc`, `StlcProp`, `Sub`, `MoreStlc`, `References`) —
+  "Unknown attribute" errors in the in-browser editor, live on any TS release
+  built with the editor enabled.
+  [plclub/sf-in-lean#554](https://github.com/plclub/sf-in-lean/issues/554)
+- **HL: the `Hoare2/hoare_havoc_weakest` exercise fails** (a book-content bug,
+  not a runtime one), and a related bug corrupts solutions-variant testing
+  data for `Imp.lean`'s `Bexp.evalSC_and`.
+  [plclub/sf-in-lean#555](https://github.com/plclub/sf-in-lean/issues/555)
+- **LF: 4 exercises fail under WASM but pass natively** — a
+  definitional-equality/reduction discrepancy (e.g. `rfl` failing on a goal
+  it closes natively).
+  [cauli/lean4#7 (comment)](https://github.com/cauli/lean4/pull/7#issuecomment-8238206421)
+
+Once a fix for any of these lands, re-validate with the two checks
+`../scripts/README.md`'s "Testing the in-browser exercise editor" section
+covers: the native `check_web_exercises.py <vol>` for a quick recheck, and
+`web-smoke-test/sweep.mjs` for a full sweep against the real WebAssembly
+runtime — only the latter can confirm a WASM-specific bug (like the LF one
+above) is actually gone, since the native check can't see it.
 
 ## Not hosting it at all
 
 A plain book with no in-browser proof-checking is the default. To add
 the feature, build with `SFL_WEB_LEAN=1` (also accepts `true`/`on`, any case)
 instead — everything below is for projects that do want it.
-
-## Known issues
-
-A bug in the WASM fork this feature depends on
-([cauli/lean4](https://github.com/cauli/lean4/tree/wasm-v4.35.0)) can make
-some chapters' later exercises fail in the editor with a spurious "Unknown
-constant `_private.0...`" error. Root cause and a proposed fix are at
-[cauli/lean4#7](https://github.com/cauli/lean4/pull/7#issuecomment-8201883603).
 
 ## What hosting it needs
 
@@ -52,6 +66,13 @@ https://github.com/cauli/lean4-wasm-in-browser) or `library-packs.json` +
 below). It's a local dev convenience only: it binds to `127.0.0.1`, not meant
 for production use. See "Getting the Lean WebAssembly runtime" below for how
 to build or obtain a runtime directory in the first place.
+
+A release built with `SFL_LEAN_RUNTIME` set (see "Putting a copy on your own
+server" below) bakes in that exact path instead of the default
+`/sfl-lean/runtime/`, so testing such a build locally needs that same path
+passed as `serve_web.py`'s 4th argument (`python3 scripts/serve_web.py
+<html dir> <runtime dir> <port> <that same SFL_LEAN_RUNTIME path>`) — otherwise
+the runtime 404s and Lean never starts, with no other symptom.
 
 ## Getting the Lean WebAssembly runtime
 
@@ -122,6 +143,14 @@ runtime: in one measured build, copying everything came to ~2.1 GB, versus
 ~620 MB (including `lean.js`/`lean.wasm` themselves) for only what's actually
 served.
 
+Each of `Init`, `Std` and `Lean` is both a directory of per-module files
+*and* a top-level aggregator file one level up (`Init.olean`, `Std.olean`,
+`Lean.olean`, plus their own `.olean.server`/`.ir`/`.ir.sig` siblings) that
+re-exports the whole namespace; a `find Init Std Lean` would only descend
+into the directories and silently miss these three siblings, leaving the
+runtime unable to import `Init`/`Std`/`Lean` at all. The `-path` filter below
+catches both:
+
 ```
 SRC="$(pwd)/lean-<version>-linux_wasm32/lib/lean"
 DST="$(pwd)/runtime"
@@ -129,9 +158,9 @@ mkdir -p "$DST/lean-lib"
 cp "$(pwd)/lean-<version>-linux_wasm32/bin/lean.js" \
    "$(pwd)/lean-<version>-linux_wasm32/bin/lean.wasm" "$DST/"
 
-(cd "$SRC" && find Init Std Lean \
+(cd "$SRC" && find . \( -path './Init*' -o -path './Std*' -o -path './Lean*' \) \
     \( -name '*.olean' -o -name '*.olean.server' -o -name '*.ir' -o -name '*.ir.sig' \) \
-    -type f) | while read -r f; do
+    -type f | sed 's|^\./||') | while read -r f; do
   mkdir -p "$DST/lean-lib/$(dirname "$f")"
   cp "$SRC/$f" "$DST/lean-lib/$f"
 done
@@ -153,10 +182,10 @@ make web-smoke-test VOL=lf CHAPTER=<Chapter> EXERCISE=<name> LEAN_RUNTIME=<path 
 ```
 
 Try more than one exercise, from more than one chapter, before trusting a
-build for real students — see the warning above about this fork's branch,
-and "Known issues" above for a specific, currently-open bug of exactly this
-kind (correct, previously-working student code falsely reported as having
-"errors").
+build for real students — see the warning above about this fork's branch
+being under active development: a bad build can fail silently, by reporting
+phantom errors on otherwise-correct student code, rather than refusing to
+start.
 
 ## Putting a copy on your own server
 
