@@ -279,6 +279,22 @@
     return offset;
   }
 
+  // What Lean's editors take for a word: the `wordPattern` of the VS Code
+  // extension's language-configuration.json (vscode-lean4, Apache-2.0),
+  // copied as it is.  A dot ends a word, and a symbol such as `→` is in one.
+  const WORD = /[^!`~@$%^&*()\-=+\[{\]}⟨⟩⦃⦄⟦⟧⟮⟯‹›<>\\|;:",.\/\s][^`~@$%^&*()\-=+\[{\]}⟨⟩⦃⦄⟦⟧⟮⟯‹›<>\\|;:",.\/\s]*/g;
+
+  // The word at `offset` of a line, as [from, to), or null: the first that
+  // starts at or before it and ends at or after it, so that a point just
+  // after a word is in it, as VS Code has it.
+  function wordAt(lineText, offset) {
+    for (const m of lineText.matchAll(WORD)) {
+      if (m.index > offset) break;
+      if (offset <= m.index + m[0].length) return [m.index, m.index + m[0].length];
+    }
+    return null;
+  }
+
   // The file the playground link and the download hold: the reader's code as
   // they last left it in the editor, which saves it as they type, in the
   // context the editor checks it in, so that Lean there says what it says here.
@@ -1458,10 +1474,15 @@
         if (suggestions(m)) mark(m.line, 'sfl-g-fix');
         let from = Math.min(m.col, lineText.length);
         let to = m.endLine > m.line ? lineText.length : Math.min(m.endCol, lineText.length);
-        // A message about a point (say, the end of the input) still gets a
+        // Lean gives some messages only a point: "unknown tactic", one
+        // character into the name it could not read, or the end of the
+        // input.  VS Code draws a point within a line's text under the word
+        // it is at, and so does this; any other point still gets a
         // character to hover.
         if (to <= from) {
-          if (from < lineText.length) to = from + 1;
+          const word = wordAt(lineText, from);
+          if (word) [from, to] = word;
+          else if (from < lineText.length) to = from + 1;
           else if (lineText.length) { from = lineText.length - 1; to = lineText.length; }
         }
         if (to > from) this.squiggles.push({ line: m.line, from, to, kind, message: m });
