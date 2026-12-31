@@ -279,6 +279,17 @@
     return offset;
   }
 
+  // The name around `offset` of a line, as [from, to), or null when the
+  // character there is not part of one.  A dotted name counts as one.
+  const NAME = /[\p{L}\p{N}_'!?]+(?:\.[\p{L}\p{N}_'!?]+)*/gu;
+  function nameAt(lineText, offset) {
+    for (const m of lineText.matchAll(NAME)) {
+      if (m.index > offset) break;
+      if (offset < m.index + m[0].length) return [m.index, m.index + m[0].length];
+    }
+    return null;
+  }
+
   // The file the playground link and the download hold: the reader's code as
   // they last left it in the editor, which saves it as they type, in the
   // context the editor checks it in, so that Lean there says what it says here.
@@ -1458,10 +1469,14 @@
         if (suggestions(m)) mark(m.line, 'sfl-g-fix');
         let from = Math.min(m.col, lineText.length);
         let to = m.endLine > m.line ? lineText.length : Math.min(m.endCol, lineText.length);
-        // A message about a point (say, the end of the input) still gets a
-        // character to hover.
+        // Lean gives some messages only a point: "unknown tactic", one
+        // character into the name it could not read, or the end of the
+        // input.  A point in a name gets the whole name, as in Lean's other
+        // editors, and any other point still gets a character to hover.
         if (to <= from) {
-          if (from < lineText.length) to = from + 1;
+          const name = nameAt(lineText, from);
+          if (name) [from, to] = name;
+          else if (from < lineText.length) to = from + 1;
           else if (lineText.length) { from = lineText.length - 1; to = lineText.length; }
         }
         if (to > from) this.squiggles.push({ line: m.line, from, to, kind, message: m });
