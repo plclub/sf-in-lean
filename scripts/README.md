@@ -52,6 +52,18 @@ checks cover it from different angles:
   `../web/README.md`'s "Getting the Lean WebAssembly runtime" for how to
   build or obtain a runtime directory).
 
+* **`web-smoke-test/sweep.mjs`** runs `smoke.mjs`'s same real/wrong-answer
+  check over every exercise in a whole volume (or one chapter), against a
+  served HTML build and a volume's `web_exercises.py` solutions data
+  (`_out/<vol>/solutions/html/sfl-lean/data/`). It isolates a failing
+  exercise on a fresh page before recording it as a real bug, since one
+  exercise hitting a WASM-level bug can leave the rest of that page's shared
+  worker corrupted (see the script's own header comment). Usage:
+  `node sweep.mjs <base-url> <solutions-data-dir> [chapter-filter]
+  [report.json]`. Good for validating a whole book (or a whole release
+  build) against a runtime before trusting it, beyond the single
+  chapter/exercise `smoke.mjs` checks.
+
 ## Releasing with the in-browser exercise editor
 
 `package_release.py` reads a `"_web_lean"` entry from its config
@@ -60,9 +72,9 @@ includes the in-browser exercise editor, and if so where its built HTML
 should expect to find the Lean WebAssembly runtime. By default there's no
 active `"runtime"` key, so a release is packaged without the editor — the
 same opt-in posture as the book's own build. **The editor is experimental**
-— see `web/README.md`'s "Known issues" section for a known bug before
-releasing with it enabled. The real course-site path is
-kept on hand as a disabled default:
+— validate a runtime build against a few chapters (see `web/README.md`'s
+"Validate it" step) before releasing with it enabled. The real course-site
+path is kept on hand as a disabled default:
 
 ```json
 "_web_lean": { "_runtime_default": "/~cis5000/current/lean/" }

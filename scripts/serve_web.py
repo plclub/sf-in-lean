@@ -17,7 +17,15 @@ Two things differ from `python3 -m http.server`:
   `lean-lib/`, as in the `public/lean-wasm/` directory of the
   lean4-wasm-in-browser project.
 
-Usage: python3 scripts/serve_web.py <html dir> <runtime dir> [port]
+A release built with `SFL_LEAN_RUNTIME` set (see ../scripts/README.md's
+"Releasing with the in-browser exercise editor") bakes in that exact URL path
+instead of `/sfl-lean/runtime/` — e.g. the real course-site path
+`/~cis5000/current/lean/` — and neither default mount matches it, so the
+runtime 404s and Lean never starts. To test such a build as-is (rather than
+rebuilding it without `SFL_LEAN_RUNTIME`), pass that same path as a 4th
+argument and it's mounted too.
+
+Usage: python3 scripts/serve_web.py <html dir> <runtime dir> [port] [extra mount prefix]
 """
 
 import functools
@@ -32,6 +40,7 @@ MOUNTS = ("/sfl-lean/runtime/", "/lean/")
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     runtime: Path = None
+    mounts: tuple = MOUNTS
 
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -42,7 +51,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         clean = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
-        for mount in MOUNTS:
+        for mount in self.mounts:
             if clean.startswith(mount):
                 # Unlike the base class's own translate_path (used below for
                 # `directory`), a plain join here would let a `../` segment
@@ -68,6 +77,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     html, runtime = Path(sys.argv[1]), Path(os.path.expanduser(sys.argv[2])).resolve()
     port = int(sys.argv[3]) if len(sys.argv) > 3 else 8000
+    extra_mount = sys.argv[4] if len(sys.argv) > 4 else None
     for needed in ["lean.js", "lean.wasm"]:
         if not (runtime / needed).exists():
             sys.exit(f"{runtime} has no {needed}")
@@ -75,6 +85,10 @@ def main():
     if not any((runtime / index).exists() and (runtime / files).is_dir() for index, files in layouts):
         sys.exit(f"{runtime} has neither library-packs.json and library/ nor lean-lib-files.json and lean-lib/")
     Handler.runtime = runtime
+    if extra_mount:
+        if not extra_mount.endswith("/"):
+            sys.exit(f"extra mount prefix {extra_mount!r} must end with '/'")
+        Handler.mounts = MOUNTS + (extra_mount,)
     handler = functools.partial(Handler, directory=str(html))
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
         print(f"Serving {html} with Lean from {runtime} at http://localhost:{port}/")
