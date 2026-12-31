@@ -1,5 +1,7 @@
 import SFLMeta
 
+import LF.CustomTactics
+
 set_option autoImplicit false
 
 open Verso.Genre Manual
