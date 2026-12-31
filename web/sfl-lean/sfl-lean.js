@@ -1480,7 +1480,7 @@
         // it is at, and so does this; any other point still gets a
         // character to hover.
         if (to <= from) {
-          const word = from < lineText.trimEnd().length ? wordAt(lineText, from) : null;
+          const word = wordAt(lineText, from);
           if (word) [from, to] = word;
           else if (from < lineText.length) to = from + 1;
           else if (lineText.length) { from = lineText.length - 1; to = lineText.length; }
